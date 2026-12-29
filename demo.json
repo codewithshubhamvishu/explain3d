@@ -1,0 +1,1003 @@
+{
+ "title": "What is RAG? (example)",
+ "summary": "RAG means Retrieval-Augmented Generation. Before a language model writes an answer, a search step retrieves related text from a knowledge source, and the model uses that text as additional context.\n\nThe term comes from a 2020 research paper by Patrick Lewis and colleagues. In that paper the model's own trained knowledge is called parametric memory, and the searchable index is called non-parametric memory.\n\nWHY. A language model alone answers from the data it was trained on. It has not seen a company's private documents, and it does not know what changed after its training. It can also write a wrong statement that sounds right. This is called hallucination. With RAG, the knowledge can be updated by changing the index, without training the model again, and the retrieved text can be inspected and shown as the source.\n\nHOW, part one, preparing the documents. Documents are split into smaller pieces called chunks. An embedding model turns each chunk into a long list of numbers, called an embedding or a vector. The length of this list is fixed for each model: all-MiniLM-L6-v2 gives 384 numbers, all-mpnet-base-v2 gives 768, and the model used in this example (Universal Sentence Encoder Lite) gives 512. The vectors are stored in a vector database together with the text of the chunk. Texts with a similar meaning get vectors that lie close together. Real vectors have hundreds of dimensions, a drawing can only show three.\n\nHOW, part two, answering a question. The question is turned into a vector by the same embedding model. The database compares it with the stored vectors and gives each chunk a similarity score, and the chunks with the highest scores are retrieved.\n\nComparing the question with every single vector becomes slow for very large collections. Many vector databases therefore use an approximate index such as HNSW, Hierarchical Navigable Small World. HNSW is a graph with several layers. The bottom layer contains all points, and each higher layer contains fewer points. A search starts at the top layer, moves to the neighbour that is closest to the question until no neighbour is closer, and then continues in the layer below. The result is approximate: it is usually very good, but the true nearest point can be missed.\n\nRe-ranking is an optional second stage. The first search can retrieve chunks that are not that relevant. A re-ranker, often a cross-encoder, reads the question and one chunk together and gives a relevance score. It is more accurate but slower, so it is used only on the few chunks that the first search found. The chunks are sorted by the new score and only the best ones are kept.\n\nThe text of the best chunks, not their vectors, is put into the prompt together with the question. The language model reads the prompt and writes the answer based on that text.\n\nMEASURED FOR THIS EXAMPLE. First numbers of the three chunk vectors: -0.027 -0.038 0.059; 0.026 -0.007 0.061; -0.043 0.059 0.052. Similarity of the customer's question to each chunk: shoes unworn 0.49, sale items 0.43, regular items 0.39, gift cards 0.31, delivery 0.29, opening hours 0.25, payment 0.17. The words High, Medium and Low in the re-ranking scene are only an illustration.\n\nLIMITS. RAG lowers the risk of wrong answers but does not remove it. If the search brings the wrong chunk, the answer can be wrong too, so the search and the answer should be tested separately.\n\nUSES. Typical uses are customer support that answers from help articles, search in company documents, and study helpers that answer from course notes.",
+ "refs": [
+  {
+   "title": "Lewis et al. 2020: Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "url": "https://arxiv.org/abs/2005.11401"
+  },
+  {
+   "title": "Sentence Transformers: Retrieve & Re-Rank",
+   "url": "https://sbert.net/examples/applications/retrieve_rerank/README.html"
+  },
+  {
+   "title": "Wikipedia: Hierarchical navigable small world",
+   "url": "https://en.wikipedia.org/wiki/Hierarchical_navigable_small_world"
+  }
+ ],
+ "story": {
+  "title": "What is RAG?",
+  "scenes": [
+   {
+    "part": "what",
+    "title": "RAG in one picture",
+    "anim": "flow",
+    "data": {
+     "nodes": [
+      {
+       "label": "Question",
+       "kind": "person"
+      },
+      {
+       "label": "Search",
+       "kind": "magnifier"
+      },
+      {
+       "label": "Documents",
+       "kind": "books"
+      },
+      {
+       "label": "AI model",
+       "kind": "robot"
+      },
+      {
+       "label": "Answer",
+       "kind": "laptop",
+       "text": "7 days"
+      }
+     ]
+    },
+    "lines": [
+     {
+      "text": "RAG means Retrieval-Augmented Generation. The AI looks things up first, and then it answers.",
+      "hi": "RAG का मतलब है Retrieval-Augmented Generation. यानी AI पहले जानकारी ढूँढता है, फिर जवाब देता है।",
+      "source": "a search step retrieves related text from a knowledge source, and the model uses that text as additional context",
+      "step": "show",
+      "item": null,
+      "terms": [
+       "RAG"
+      ]
+     },
+     {
+      "text": "Someone asks a question. It does not go straight to the AI model. It goes to a search first.",
+      "hi": "कोई सवाल पूछता है। सवाल सीधे AI model के पास नहीं जाता। पहले search के पास जाता है।",
+      "source": "Before a language model writes an answer, a search step retrieves related text",
+      "step": "go",
+      "item": 1,
+      "terms": []
+     },
+     {
+      "text": "The search looks through your documents and brings back the related text.",
+      "hi": "Search आपके documents में देखता है, और उससे जुड़ा text निकाल कर लाता है।",
+      "source": "a search step retrieves related text from a knowledge source",
+      "step": "go",
+      "item": 2,
+      "terms": []
+     },
+     {
+      "text": "The AI model reads that text together with the question.",
+      "hi": "AI model उस text को सवाल के साथ पढ़ता है।",
+      "source": "the model uses that text as additional context",
+      "step": "go",
+      "item": 3,
+      "terms": [
+       "LLM"
+      ]
+     },
+     {
+      "text": "Now it writes an answer that is based on your documents.",
+      "hi": "अब वो जो जवाब लिखता है, वो आपके documents पर आधारित होता है।",
+      "source": "The language model reads the prompt and writes the answer based on that text",
+      "step": "go",
+      "item": 4,
+      "terms": []
+     }
+    ]
+   },
+   {
+    "part": "why",
+    "title": "Why not ask the AI directly?",
+    "anim": "compare",
+    "data": {
+     "left": {
+      "label": "AI model alone",
+      "kind": "robot",
+      "points": [
+       "Knows only its training data",
+       "Never saw your documents",
+       "Can sound right and be wrong"
+      ]
+     },
+     "right": {
+      "label": "AI model with RAG",
+      "kind": "books",
+      "points": [
+       "Reads your documents first",
+       "Easy to update",
+       "Can show the source"
+      ]
+     },
+     "winner": "right"
+    },
+    "lines": [
+     {
+      "text": "An AI model alone answers only from the data it was trained on. It has never seen your private documents.",
+      "hi": "अकेला AI model सिर्फ़ उसी data से जवाब देता है, जिस पर वो train हुआ था। उसने आपके private documents कभी नहीं देखे।",
+      "source": "A language model alone answers from the data it was trained on. It has not seen a company's private documents",
+      "step": "left",
+      "item": null,
+      "terms": [
+       "Training data"
+      ]
+     },
+     {
+      "text": "It can even write something wrong that sounds completely right. This is called hallucination.",
+      "hi": "वो ऐसी गलत बात भी लिख सकता है जो बिल्कुल सही लगे। इसे hallucination कहते हैं।",
+      "source": "It can also write a wrong statement that sounds right. This is called hallucination",
+      "step": "look",
+      "item": null,
+      "terms": [
+       "Hallucination"
+      ]
+     },
+     {
+      "text": "With RAG, the model reads the right text first, and you can see where the answer came from.",
+      "hi": "RAG के साथ model पहले सही text पढ़ता है, और आप देख सकते हैं कि जवाब कहाँ से आया।",
+      "source": "the retrieved text can be inspected and shown as the source",
+      "step": "right",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "When your documents change, you update the search index. The model does not have to be trained again.",
+      "hi": "जब documents बदलते हैं, तो आप सिर्फ़ search index update करते हैं। Model को दोबारा train नहीं करना पड़ता।",
+      "source": "the knowledge can be updated by changing the index, without training the model again",
+      "step": "verdict",
+      "item": null,
+      "terms": [
+       "Index"
+      ]
+     }
+    ]
+   },
+   {
+    "part": "how",
+    "title": "Step 1: Cut into chunks",
+    "anim": "split",
+    "data": {
+     "source": {
+      "label": "Shop handbook"
+     },
+     "parts": [
+      {
+       "label": "Chunk 1",
+       "text": "Regular items can be returned within 30 days."
+      },
+      {
+       "label": "Chunk 2",
+       "text": "Sale items can be returned within 7 days."
+      },
+      {
+       "label": "Chunk 3",
+       "text": "Shoes must be unworn to be returned."
+      }
+     ]
+    },
+    "lines": [
+     {
+      "text": "Let us follow one real example. This is a page from a shop's handbook.",
+      "hi": "चलो एक असली example देखते हैं। ये एक दुकान की handbook का page है।",
+      "source": "example",
+      "step": "show",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "First, the page is cut into small pieces. Each piece is called a chunk.",
+      "hi": "सबसे पहले, page को छोटे टुकड़ों में काटा जाता है। हर टुकड़े को chunk कहते हैं।",
+      "source": "Documents are split into smaller pieces called chunks",
+      "step": "split",
+      "item": null,
+      "terms": [
+       "Chunk"
+      ]
+     },
+     {
+      "text": "Now every rule stands alone, so it can be found alone.",
+      "hi": "अब हर rule अलग है, इसलिए उसे अलग से ढूँढा जा सकता है।",
+      "source": "example",
+      "step": "spread",
+      "item": null,
+      "terms": []
+     }
+    ]
+   },
+   {
+    "part": "how",
+    "title": "Step 2: Text becomes numbers",
+    "anim": "transform",
+    "data": {
+     "machine": "Embedding model",
+     "inputs": [
+      {
+       "label": "Chunk 1",
+       "text": "Regular items: 30 days"
+      },
+      {
+       "label": "Chunk 2",
+       "text": "Sale items: 7 days"
+      },
+      {
+       "label": "Chunk 3",
+       "text": "Shoes must be unworn"
+      }
+     ],
+     "outputs": [
+      {
+       "label": "Vector 1",
+       "values": [
+        "-0.027",
+        "-0.038",
+        "0.059"
+       ]
+      },
+      {
+       "label": "Vector 2",
+       "values": [
+        "0.026",
+        "-0.007",
+        "0.061"
+       ]
+      },
+      {
+       "label": "Vector 3",
+       "values": [
+        "-0.043",
+        "0.059",
+        "0.052"
+       ]
+      }
+     ],
+     "more": "... 512 numbers"
+    },
+    "lines": [
+     {
+      "text": "A computer cannot compare meaning directly. So each chunk goes into an embedding model.",
+      "hi": "Computer मतलब को सीधे compare नहीं कर सकता। इसलिए हर chunk एक embedding model में जाता है।",
+      "source": "An embedding model turns each chunk into a long list of numbers",
+      "step": "show",
+      "item": null,
+      "terms": [
+       "Embedding model"
+      ]
+     },
+     {
+      "text": "The model turns each chunk into a long list of numbers. This list is called an embedding, or a vector.",
+      "hi": "Model हर chunk को numbers की एक लंबी list में बदल देता है। इस list को embedding, या vector कहते हैं।",
+      "source": "turns each chunk into a long list of numbers, called an embedding or a vector",
+      "step": "run",
+      "item": null,
+      "terms": [
+       "Embedding",
+       "Vector"
+      ]
+     },
+     {
+      "text": "These are the real first numbers for our three chunks. This model gives 512 numbers for every chunk.",
+      "hi": "ये हमारे तीन chunks के असली शुरुआती numbers हैं। ये model हर chunk के लिए पाँच सौ बारह numbers देता है।",
+      "source": "the model used in this example gives 512",
+      "step": "result",
+      "item": null,
+      "terms": []
+     }
+    ]
+   },
+   {
+    "part": "how",
+    "title": "Step 3: Store and search",
+    "anim": "space",
+    "data": {
+     "query": "Question",
+     "top": 3,
+     "points": [
+      {
+       "label": "Shoes unworn",
+       "group": "returns",
+       "score": 0.49
+      },
+      {
+       "label": "Sale: 7 days",
+       "group": "returns",
+       "score": 0.43
+      },
+      {
+       "label": "Regular: 30 days",
+       "group": "returns",
+       "score": 0.39
+      },
+      {
+       "label": "Gift cards",
+       "group": "pay",
+       "score": 0.31
+      },
+      {
+       "label": "Payment",
+       "group": "pay",
+       "score": 0.17
+      },
+      {
+       "label": "Delivery",
+       "group": "ship",
+       "score": 0.29
+      },
+      {
+       "label": "Opening hours",
+       "group": "store",
+       "score": 0.25
+      }
+     ]
+    },
+    "lines": [
+     {
+      "text": "Think of those numbers as a place in space. Real vectors have hundreds of directions. We can draw only three.",
+      "hi": "इन numbers को space में एक जगह समझो। असली vectors में सैकड़ों directions होती हैं। हम सिर्फ़ तीन बना सकते हैं।",
+      "source": "Real vectors have hundreds of dimensions, a drawing can only show three",
+      "step": "axes",
+      "item": null,
+      "terms": [
+       "Dimension"
+      ]
+     },
+     {
+      "text": "Every chunk becomes one point in a vector database. Texts with similar meaning lie close together.",
+      "hi": "हर chunk, vector database में एक point बन जाता है। मिलते-जुलते मतलब वाले text पास-पास होते हैं।",
+      "source": "Texts with a similar meaning get vectors that lie close together",
+      "step": "store",
+      "item": null,
+      "terms": [
+       "Vector database"
+      ]
+     },
+     {
+      "text": "A customer asks: how many days do I have to return shoes I bought on sale?",
+      "hi": "एक customer पूछता है: sale में खरीदे जूते लौटाने के लिए मेरे पास कितने दिन हैं?",
+      "source": "example",
+      "step": "look",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "The same embedding model turns this question into a point too.",
+      "hi": "वही embedding model इस सवाल को भी एक point में बदल देता है।",
+      "source": "The question is turned into a vector by the same embedding model",
+      "step": "query",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "Now the database gives every chunk a similarity score. A higher score means a closer meaning.",
+      "hi": "अब database हर chunk को एक similarity score देता है। ज़्यादा score मतलब ज़्यादा मिलता-जुलता मतलब।",
+      "source": "The database compares it with the stored vectors and gives each chunk a similarity score",
+      "step": "measure",
+      "item": null,
+      "terms": [
+       "Similarity score"
+      ]
+     },
+     {
+      "text": "The chunks with the highest scores are picked. Here, these are the three rules about returns.",
+      "hi": "सबसे ज़्यादा score वाले chunks चुने जाते हैं। यहाँ ये वापसी के तीन rules हैं।",
+      "source": "the chunks with the highest scores are retrieved",
+      "step": "pick",
+      "item": null,
+      "terms": [
+       "Retrieval"
+      ]
+     }
+    ]
+   },
+   {
+    "part": "how",
+    "title": "Step 4: Fast search in layers",
+    "anim": "layers",
+    "data": {
+     "layers": [
+      "Top layer: few points",
+      "Middle layer: more points",
+      "Bottom layer: all points"
+     ],
+     "target": "Question"
+    },
+    "lines": [
+     {
+      "text": "With a very large collection, checking every point is slow. So many databases use a graph with layers, called HNSW.",
+      "hi": "बहुत बड़े collection में हर point को check करना slow होता है। इसलिए कई databases layers वाला graph इस्तेमाल करते हैं, जिसे HNSW कहते हैं।",
+      "source": "Many vector databases therefore use an approximate index such as HNSW",
+      "step": "show",
+      "item": null,
+      "terms": [
+       "HNSW"
+      ]
+     },
+     {
+      "text": "The search starts in the top layer, where there are only a few points.",
+      "hi": "Search सबसे ऊपर वाली layer से शुरू होता है, जहाँ थोड़े ही points होते हैं।",
+      "source": "A search starts at the top layer",
+      "step": "enter",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "It jumps to the neighbour closest to the question. When no neighbour is closer, it goes down one layer.",
+      "hi": "वो उस पड़ोसी point पर जाता है जो सवाल के सबसे पास है। जब कोई और पास नहीं मिलता, तो वो एक layer नीचे जाता है।",
+      "source": "moves to the neighbour that is closest to the question until no neighbour is closer, and then continues in the layer below",
+      "step": "search",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "At the bottom it finds a very close point quickly. This is approximate: sometimes the true nearest point is missed.",
+      "hi": "सबसे नीचे उसे जल्दी से बहुत पास का point मिल जाता है। ये approximate है: कभी-कभी सबसे पास वाला point छूट भी सकता है।",
+      "source": "The result is approximate: it is usually very good, but the true nearest point can be missed",
+      "step": "found",
+      "item": null,
+      "terms": [
+       "Approximate search"
+      ]
+     }
+    ]
+   },
+   {
+    "part": "how",
+    "title": "Step 5: Re-ranking",
+    "anim": "rank",
+    "data": {
+     "judge": "Re-ranker",
+     "keep": 2,
+     "items": [
+      {
+       "label": "Shoes must be unworn",
+       "before": 0.49,
+       "after": 2,
+       "after_label": "Medium"
+      },
+      {
+       "label": "Sale items: 7 days",
+       "before": 0.43,
+       "after": 3,
+       "after_label": "High"
+      },
+      {
+       "label": "Regular items: 30 days",
+       "before": 0.39,
+       "after": 1,
+       "after_label": "Low"
+      }
+     ]
+    },
+    "lines": [
+     {
+      "text": "Look closely. The first result is about unworn shoes. It does not say how many days. The first search is not perfect.",
+      "hi": "ध्यान से देखो। पहला result unworn जूतों के बारे में है। उसमें दिनों की बात नहीं है। पहला search perfect नहीं होता।",
+      "source": "The first search can retrieve chunks that are not that relevant",
+      "step": "show",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "So a re-ranker reads the question and each chunk together, and gives a new relevance score.",
+      "hi": "इसलिए एक re-ranker, सवाल और हर chunk को साथ में पढ़ता है, और एक नया relevance score देता है।",
+      "source": "reads the question and one chunk together and gives a relevance score",
+      "step": "score",
+      "item": null,
+      "terms": [
+       "Re-ranker"
+      ]
+     },
+     {
+      "text": "In our example, the rule about sale items moves to the top.",
+      "hi": "हमारे example में, sale items वाला rule सबसे ऊपर आ जाता है।",
+      "source": "example",
+      "step": "reorder",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "Only the best chunks are kept. The others are left out.",
+      "hi": "सिर्फ़ सबसे अच्छे chunks रखे जाते हैं। बाकी छोड़ दिए जाते हैं।",
+      "source": "The chunks are sorted by the new score and only the best ones are kept",
+      "step": "keep",
+      "item": null,
+      "terms": []
+     }
+    ]
+   },
+   {
+    "part": "how",
+    "title": "Step 6: The AI writes the answer",
+    "anim": "merge",
+    "data": {
+     "into": "Prompt",
+     "machine": "AI model",
+     "parts": [
+      {
+       "label": "Question",
+       "text": "How many days to return sale shoes?"
+      },
+      {
+       "label": "Chunk 2",
+       "text": "Sale items can be returned within 7 days."
+      },
+      {
+       "label": "Chunk 3",
+       "text": "Shoes must be unworn to be returned."
+      }
+     ],
+     "answer": "You have 7 days to return them. The shoes must be unworn.",
+     "answer_label": "Answer"
+    },
+    "lines": [
+     {
+      "text": "Now we take the text of the best chunks, not their numbers, and the question.",
+      "hi": "अब हम सबसे अच्छे chunks का text लेते हैं, उनके numbers नहीं, और साथ में सवाल।",
+      "source": "The text of the best chunks, not their vectors, is put into the prompt together with the question",
+      "step": "show",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "Everything is put together into one message for the model. This message is called the prompt.",
+      "hi": "सब कुछ मिला कर model के लिए एक message बनता है। इस message को prompt कहते हैं।",
+      "source": "is put into the prompt together with the question",
+      "step": "join",
+      "item": null,
+      "terms": [
+       "Prompt"
+      ]
+     },
+     {
+      "text": "The AI model reads the whole prompt.",
+      "hi": "AI model पूरा prompt पढ़ता है।",
+      "source": "The language model reads the prompt",
+      "step": "run",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "And it writes the answer: seven days, and the shoes must be unworn. Both facts come from the handbook.",
+      "hi": "और वो जवाब लिखता है: सात दिन, और जूते पहने हुए नहीं होने चाहिए। दोनों बातें handbook से आई हैं।",
+      "source": "writes the answer based on that text",
+      "step": "answer",
+      "item": null,
+      "terms": [
+       "Generation"
+      ]
+     }
+    ]
+   },
+   {
+    "part": "example",
+    "title": "Where RAG is used",
+    "anim": "tree",
+    "data": {
+     "root": "RAG",
+     "branches": [
+      {
+       "label": "Customer support",
+       "text": "Answers from help articles"
+      },
+      {
+       "label": "Company search",
+       "text": "Answers from company documents"
+      },
+      {
+       "label": "Study helper",
+       "text": "Answers from course notes"
+      }
+     ]
+    },
+    "lines": [
+     {
+      "text": "The same six steps work for many jobs.",
+      "hi": "यही छह steps बहुत सारे कामों में चलते हैं।",
+      "source": "example",
+      "step": "show",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "Customer support answers from help articles. A company searches its own documents. A study helper answers from course notes.",
+      "hi": "Customer support, help articles से जवाब देता है। Company अपने documents में search करती है। Study helper, course notes से जवाब देता है।",
+      "source": "customer support that answers from help articles, search in company documents, and study helpers that answer from course notes",
+      "step": "grow",
+      "item": null,
+      "terms": []
+     }
+    ]
+   },
+   {
+    "part": "recap",
+    "title": "The whole path",
+    "anim": "flow",
+    "data": {
+     "nodes": [
+      {
+       "label": "Chunks",
+       "kind": "blocks"
+      },
+      {
+       "label": "Vectors",
+       "kind": "chip"
+      },
+      {
+       "label": "Search",
+       "kind": "magnifier"
+      },
+      {
+       "label": "Re-rank",
+       "kind": "scale"
+      },
+      {
+       "label": "Prompt",
+       "kind": "document",
+       "text": "Question + chunks"
+      },
+      {
+       "label": "Answer",
+       "kind": "robot"
+      }
+     ]
+    },
+    "lines": [
+     {
+      "text": "Remember the path: chunks, vectors, search, re-ranking, prompt, answer.",
+      "hi": "रास्ता याद रखो: chunks, vectors, search, re-ranking, prompt, answer.",
+      "source": "example",
+      "step": "show",
+      "item": null,
+      "terms": []
+     },
+     {
+      "text": "One warning. If the search brings the wrong chunk, the answer can be wrong too.",
+      "hi": "एक बात का ध्यान रखो। अगर search गलत chunk लाया, तो जवाब भी गलत हो सकता है।",
+      "source": "If the search brings the wrong chunk, the answer can be wrong too",
+      "step": "go",
+      "item": 2,
+      "terms": []
+     },
+     {
+      "text": "So always test the search and the answer separately.",
+      "hi": "इसलिए search और जवाब, दोनों को हमेशा अलग-अलग test करो।",
+      "source": "the search and the answer should be tested separately",
+      "step": "all",
+      "item": null,
+      "terms": []
+     }
+    ]
+   }
+  ],
+  "glossary": [
+   {
+    "term": "RAG",
+    "aliases": [
+     "Retrieval-Augmented Generation",
+     "रैग",
+     "आर ए जी",
+     "rack",
+     "rag system"
+    ],
+    "answer": "RAG means Retrieval-Augmented Generation. A search step finds related text first, and the AI model uses that text to write its answer.",
+    "hi": "RAG का मतलब है Retrieval-Augmented Generation. पहले search उससे जुड़ा text ढूँढता है, फिर AI model उसी text से जवाब लिखता है।",
+    "points": [
+     "Search first, then write",
+     "Works with your own documents",
+     "The model is not trained again"
+    ],
+    "example": "Like an open-book exam: first find the right page, then write the answer.",
+    "why": "A plain AI model knows only its training data and may guess. RAG lets it use your own documents.",
+    "how": "Cut documents into chunks. Turn them into vectors. Find the chunks nearest to the question. Give them to the AI model, which writes the answer."
+   },
+   {
+    "term": "Chunk",
+    "aliases": [
+     "chunks",
+     "chunking",
+     "चंक",
+     "चंक्स"
+    ],
+    "answer": "A chunk is a small piece of a document. Documents are cut into chunks so the search can bring back only the part that matters.",
+    "hi": "Chunk किसी document का एक छोटा टुकड़ा होता है। Document को chunks में काटते हैं, ताकि search सिर्फ़ काम का हिस्सा लाए।",
+    "points": [
+     "Too big: extra text comes along",
+     "Too small: the meaning can get lost"
+    ],
+    "example": "One rule from a shop's handbook.",
+    "why": "The AI model gets only the part that matters, not the whole book.",
+    "how": "Split the document at sensible places. Keep each piece small. Store every piece with its vector."
+   },
+   {
+    "term": "Embedding",
+    "aliases": [
+     "embeddings",
+     "एम्बेडिंग",
+     "एंबेडिंग"
+    ],
+    "answer": "An embedding is a long list of numbers that stands for the meaning of a text. Texts with a similar meaning get similar numbers.",
+    "hi": "Embedding numbers की एक लंबी list है, जो text के मतलब को दिखाती है। मिलते-जुलते मतलब वाले text के numbers भी मिलते-जुलते होते हैं।",
+    "points": [
+     "Made by an embedding model",
+     "The length is fixed for each model, for example 384, 512 or 768"
+    ],
+    "example": "\"Return shoes\" and \"send shoes back\" get similar numbers.",
+    "why": "A computer cannot compare meanings, but it can compare numbers.",
+    "how": "The text goes into an embedding model. A list of numbers comes out. Similar texts get similar lists."
+   },
+   {
+    "term": "Embedding model",
+    "aliases": [
+     "एम्बेडिंग मॉडल"
+    ],
+    "answer": "An embedding model is an AI model that reads a text and gives back a list of numbers for its meaning. It does not write answers.",
+    "hi": "Embedding model एक AI model है, जो text पढ़ कर उसके मतलब के लिए numbers की list देता है। वो जवाब नहीं लिखता।",
+    "points": [
+     "The same model is used for the chunks and for the question"
+    ],
+    "example": "all-MiniLM-L6-v2 gives 384 numbers for a text.",
+    "why": "Without it, a search could only match equal words.",
+    "how": "It reads the text. It turns the meaning into a fixed number of values. The same model does this for chunks and questions."
+   },
+   {
+    "term": "Vector",
+    "aliases": [
+     "vectors",
+     "वेक्टर"
+    ],
+    "answer": "A vector is a list of numbers. It can be seen as a point in space, so a computer can measure how close two texts are.",
+    "hi": "Vector numbers की एक list है। इसे space में एक point समझ सकते हैं, इसलिए computer माप सकता है कि दो text कितने पास हैं।",
+    "points": [
+     "An embedding is a vector",
+     "Close points mean similar meaning"
+    ],
+    "example": "On a map, two numbers give a place. Here it is hundreds of numbers.",
+    "why": "Distances between vectors show how similar two texts are.",
+    "how": "Write the meaning as numbers. See the numbers as a point. Measure how close two points are."
+   },
+   {
+    "term": "Dimension",
+    "aliases": [
+     "dimensions",
+     "डायमेंशन"
+    ],
+    "answer": "A dimension is one position in the list of numbers. A vector with 512 numbers has 512 dimensions.",
+    "hi": "Dimension उस list में एक number की जगह है। पाँच सौ बारह numbers वाले vector में पाँच सौ बारह dimensions होते हैं।",
+    "points": [
+     "We can only draw three dimensions"
+    ],
+    "example": "A map has two dimensions, a room has three.",
+    "why": "More dimensions leave room for finer differences in meaning.",
+    "how": "Each number in the list is one dimension. Together they give the place of the text."
+   },
+   {
+    "term": "Vector database",
+    "aliases": [
+     "vector db",
+     "vector store",
+     "वेक्टर डेटाबेस"
+    ],
+    "answer": "A vector database stores the vectors together with the text of each chunk, and quickly finds the vectors that are closest to a question.",
+    "hi": "Vector database हर chunk का vector और उसका text रखता है, और सवाल के सबसे पास वाले vectors जल्दी ढूँढता है।",
+    "points": [
+     "Stores vector and text",
+     "Finds similar meaning, not only equal words"
+    ],
+    "example": "It finds \"return\" rules even if you write \"send back\".",
+    "why": "It finds the right text by meaning, even when the words are different.",
+    "how": "It stores each vector with its chunk. The question becomes a vector too. It returns the nearest chunks."
+   },
+   {
+    "term": "Similarity score",
+    "aliases": [
+     "similarity",
+     "weight",
+     "score",
+     "सिमिलैरिटी"
+    ],
+    "answer": "The similarity score says how close the meaning of a chunk is to the question. A higher score means closer. It is measured for each question, it is not a stored weight.",
+    "hi": "Similarity score बताता है कि chunk का मतलब सवाल के कितना पास है। ज़्यादा score मतलब ज़्यादा पास। ये हर सवाल के लिए अलग से निकाला जाता है।",
+    "points": [
+     "Often measured with cosine similarity",
+     "The highest scores are picked"
+    ],
+    "example": "In this video, the rule about sale items gets 0.43 and payment gets 0.17.",
+    "why": "It decides which chunks are used for the answer.",
+    "how": "Compare the question vector with each chunk vector. Give each one a score. Take the highest ones."
+   },
+   {
+    "term": "Retrieval",
+    "aliases": [
+     "retrieve",
+     "retriever",
+     "रिट्रीवल"
+    ],
+    "answer": "Retrieval is the search step: it brings back the chunks that fit the question best.",
+    "hi": "Retrieval यानी search वाला step: ये वो chunks लाता है जो सवाल से सबसे ज़्यादा मेल खाते हैं।",
+    "points": [
+     "The R in RAG",
+     "Happens for every question"
+    ],
+    "example": "Finding the right page before you answer.",
+    "why": "Without the right text, the AI model has to guess.",
+    "how": "Turn the question into a vector. Look for the nearest chunks. Pass them on."
+   },
+   {
+    "term": "HNSW",
+    "aliases": [
+     "Hierarchical Navigable Small World",
+     "multilayer vector",
+     "layers",
+     "एच एन एस डब्ल्यू"
+    ],
+    "answer": "HNSW is a graph with several layers that makes vector search fast. The search starts at the top with few points and goes down to the bottom layer, which has all points.",
+    "hi": "HNSW कई layers वाला graph है, जो vector search को तेज़ बनाता है। Search ऊपर से, थोड़े points से शुरू होता है, और नीचे वाली layer तक जाता है, जहाँ सारे points होते हैं।",
+    "points": [
+     "Top layer: few points",
+     "Bottom layer: all points",
+     "Fast, but approximate"
+    ],
+    "example": "Like taking the highway first, and small streets at the end.",
+    "why": "Checking every point would be slow in a large collection.",
+    "how": "Start in the top layer with few points. Move to the nearest one. Go one layer down and repeat."
+   },
+   {
+    "term": "Approximate search",
+    "aliases": [
+     "approximate",
+     "ann"
+    ],
+    "answer": "Approximate search does not check every point. It is much faster on large collections, but it can sometimes miss the true nearest point.",
+    "hi": "Approximate search हर point को check नहीं करता। बड़े collection में ये तेज़ होता है, पर कभी-कभी सबसे पास वाला point छूट सकता है।",
+    "points": [
+     "Fast",
+     "Usually very good, not perfect"
+    ],
+    "example": "Asking for directions instead of checking every street.",
+    "why": "On large collections, an exact search takes too long.",
+    "how": "Follow links to nearer points. Stop when nothing nearer is found."
+   },
+   {
+    "term": "Re-ranker",
+    "aliases": [
+     "reranker",
+     "re-ranking",
+     "reranking",
+     "cross-encoder",
+     "री रैंकिंग",
+     "री-रैंकिंग"
+    ],
+    "answer": "A re-ranker reads the question and one chunk together and gives a new relevance score. Then the chunks are sorted again.",
+    "hi": "Re-ranker सवाल और एक chunk को साथ में पढ़ कर नया relevance score देता है। फिर chunks दोबारा sort होते हैं।",
+    "points": [
+     "More accurate than the first search",
+     "Slower, so it checks only a few chunks",
+     "Optional step"
+    ],
+    "example": "The first search finds ten books. The re-ranker opens them and picks the best two.",
+    "why": "The first search is fast but rough. The best chunk may not be on top.",
+    "how": "Take the best few chunks. Read each one together with the question. Give new scores and sort again."
+   },
+   {
+    "term": "LLM",
+    "aliases": [
+     "large language model",
+     "ai model",
+     "language model",
+     "एल एल एम"
+    ],
+    "answer": "An LLM is a large language model: an AI model that reads text and writes text. In RAG it writes the final answer.",
+    "hi": "LLM यानी large language model: ऐसा AI model जो text पढ़ता है और text लिखता है। RAG में आख़िरी जवाब वही लिखता है।",
+    "points": [
+     "Learned from a lot of text",
+     "Gets text, not vectors, in the prompt"
+    ],
+    "example": "The model behind a chat assistant.",
+    "why": "It turns the found text into a clear answer in normal language.",
+    "how": "It reads the prompt as tokens. It predicts the next token. It repeats this until the answer is complete."
+   },
+   {
+    "term": "Prompt",
+    "aliases": [
+     "प्रॉम्प्ट"
+    ],
+    "answer": "The prompt is the full message the AI model gets: the question plus the text of the best chunks.",
+    "hi": "Prompt वो पूरा message है जो AI model को मिलता है: सवाल, और सबसे अच्छे chunks का text.",
+    "points": [
+     "Contains question and chunks"
+    ],
+    "example": "\"Answer the question using these two rules.\"",
+    "why": "The AI model only knows what stands in the prompt.",
+    "how": "Take the question. Add the best chunks. Send both to the model together."
+   },
+   {
+    "term": "Hallucination",
+    "aliases": [
+     "hallucinate",
+     "हैलुसिनेशन"
+    ],
+    "answer": "Hallucination means the AI writes something wrong that sounds right. RAG lowers this risk, but does not remove it.",
+    "hi": "Hallucination का मतलब है, AI कुछ गलत लिखता है जो सही लगता है। RAG इस खतरे को कम करता है, पूरी तरह ख़त्म नहीं करता।",
+    "points": [
+     "Sounds sure, but is wrong",
+     "Check the source"
+    ],
+    "example": "The AI says thirty days, but the shop's rule is seven.",
+    "why": "It sounds sure, so people may believe it.",
+    "how": "The model writes likely text and does not look up the truth. Good sources in the prompt lower the risk."
+   },
+   {
+    "term": "Training data",
+    "aliases": [
+     "training",
+     "ट्रेनिंग डेटा"
+    ],
+    "answer": "Training data is the text a model learned from. What is not in it, the model does not know by itself.",
+    "hi": "Training data वो text है जिससे model ने सीखा। जो उसमें नहीं है, वो model को अपने आप नहीं पता।",
+    "points": [
+     "Ends at a certain date",
+     "Does not contain your private documents"
+    ],
+    "example": "A student who read only old books.",
+    "why": "It sets the limits of what the model knows by itself.",
+    "how": "A lot of text is collected. The model learns patterns from it. After that, new facts are missing."
+   },
+   {
+    "term": "Index",
+    "aliases": [
+     "indexing",
+     "इंडेक्स"
+    ],
+    "answer": "The index is the prepared collection of chunks and vectors that the search uses. When documents change, the index is updated.",
+    "hi": "Index, chunks और vectors का तैयार collection है, जिसमें search होता है। Documents बदलने पर index update होता है।",
+    "points": [
+     "Built once, updated when documents change"
+    ],
+    "example": "Like the index at the back of a book.",
+    "why": "It makes the search fast, because the work is done before the question comes.",
+    "how": "Cut the documents into chunks. Make the vectors. Store them. Update them when a document changes."
+   },
+   {
+    "term": "Generation",
+    "aliases": [
+     "generate",
+     "जनरेशन"
+    ],
+    "answer": "Generation is the last step: the AI model writes the answer from the prompt.",
+    "hi": "Generation आख़िरी step है: AI model, prompt से जवाब लिखता है।",
+    "points": [
+     "The G in RAG"
+    ],
+    "example": "Writing the answer after finding the page.",
+    "why": "The user wants an answer, not a list of text pieces.",
+    "how": "The model reads the question and the chunks. It writes the answer word by word."
+   }
+  ],
+  "summary": {
+   "what": [
+    "RAG means Retrieval-Augmented Generation: search first, then write."
+   ],
+   "why": [
+    "An AI model alone knows only its training data and may guess.",
+    "RAG lets it use your own documents."
+   ],
+   "how": [
+    "Cut the documents into chunks.",
+    "Turn each chunk into a vector, a list of numbers.",
+    "Store the vectors and find those nearest to the question.",
+    "Sort them again with a re-ranker.",
+    "The AI model writes the answer from the best chunks."
+   ],
+   "example": [
+    "A shop question: how many days to return sale shoes? The rule in the handbook says 7 days."
+   ]
+  }
+ }
+}

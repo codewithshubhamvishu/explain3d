@@ -1,0 +1,293 @@
+@ cd-09-workflow | Agent Architecture | Workflow or Agent? | Choose the simplest pattern that solves the job. | EFF, GUI
+N in:Request:envelope@A, one:Claude call 1:robot@B, two:Claude call 2:robot@C, out:Result:i:circle-check@D, gate:Gate:i:door-enter@F, w1:Worker 1:robot@G, w2:Worker 2:robot@H, rt:Router:i:route@E
+F Workflows orchestrate models and tools through predefined code paths. Agents direct their own process.
+F Prompt chaining runs steps in sequence, with optional checks between them.
+F Routing classifies an input and sends it to a specialised follow-up task.
+F Parallelization has two forms: sectioning splits independent parts, voting runs the same task several times.
+F In orchestrator-workers a central model splits the task dynamically, because the subtasks cannot be predicted.
+F In evaluator-optimizer one model writes and another one gives feedback in a loop. It needs clear criteria.
+F Start with the simplest solution and add complexity only when it helps.
+S what | A Road or a Compass
+L +in,one,two,out; >in,one; >one,two; >two,out; %one,road,pulse || A workflow is a road that you have built. The order goes from station to station, always the same way. || Workflow एक सड़क है जो आपने बनाई है। Order हमेशा उसी रास्ते से एक station से दूसरे तक जाता है। || 0 || Workflow
+L %two,compass,turn; #two; "two,I choose the way || An agent has a compass. It chooses the way itself. That is powerful, but slower and harder to predict. || Agent के पास compass है। वह रास्ता खुद चुनता है। यह ताक़तवर है, पर धीमा है और अनुमान लगाना मुश्किल है। || 0 || Agent
+S why | The Exam Asks for the Simplest
+L %out,certificate,pulse,good; =out || In the exam, two answers often work. The right one is the simplest that meets the need. || Exam में अक्सर दो जवाब काम करते हैं। सही वह है जो सबसे आसान हो और ज़रूरत पूरी करे। || 6 || Simplest solution
+S how | Pattern 1: Prompt Chaining
+L ~out; +gate; >one,gate,Draft; >gate,two; %gate,door-enter,pulse; =gate || Chaining: one step after the other. In between, a gate in code checks if the draft is good enough. || Chaining: एक कदम के बाद दूसरा। बीच में code का एक gate देखता है कि draft ठीक है या नहीं। || 1 || Prompt chaining, Gate
+S how | Pattern 2: Routing
+L -gate; +rt; >in,rt; >rt,one,Refund; >rt,two,Tech question; %rt,route,shake; =rt || Routing: first decide what kind of request it is, then send it to the right place. Easy ones can go to a small model. || Routing: पहले तय कीजिए कि request किस तरह की है, फिर सही जगह भेजिए। आसान वाली छोटे model को जा सकती है। || 2 || Routing
+S how | Pattern 3: Parallelization
+L ~rt; -rt; +w1,w2; *; >one,w1,Part A; >one,w2,Part B; %one,arrows-split-2,pulse || Sectioning: independent parts run at the same time. That saves time. || Sectioning: अलग-अलग हिस्से एक साथ चलते हैं। इससे समय बचता है। || 3 || Sectioning
+L *; >one,w1,Same question; >one,w2,Same question; >w1,two,Yes; >w2,two,Yes; %two,thumb-up,pulse,good || Voting: the same question goes to several calls, and the majority counts. That gives more certainty. || Voting: वही सवाल कई calls को जाता है, और बहुमत माना जाता है। इससे भरोसा बढ़ता है। || 3 || Voting
+S how | Patterns 4 and 5: Boss and Critic
+L %one,hierarchy-2,turn; >one,w1,Subtask; >one,w2,Subtask; >w1,one; >w2,one; "one,I split it live || Orchestrator and workers: a boss model splits the task while it runs, because nobody knows the parts before. || Orchestrator और workers: boss model काम चलते-चलते बाँटता है, क्योंकि हिस्से पहले से पता नहीं होते। || 4 || Orchestrator-workers
+L -w1,w2; >one,two,Draft; >two,one,Make it shorter; >one,two,New draft; %two,gavel,shake || Evaluator and optimizer: one writes, one criticises, until the rules are met. This needs clear criteria. || Evaluator और optimizer: एक लिखता है, दूसरा कमियाँ बताता है, जब तक शर्तें पूरी न हों। इसके लिए साफ़ criteria चाहिए। || 5 || Evaluator-optimizer
+S example | Mails in a Shop
+L +rt; >in,rt; >rt,one,Where is my order?; >one,out,Template; >rt,two,Angry complaint; %rt,mail,pulse; =rt,out || A shop gets a thousand mails a day. Three kinds are always the same. So routing is enough, and only strange cases go to an agent. || एक shop को दिन में हज़ार mails मिलते हैं। तीन तरह के mails हमेशा एक जैसे हैं। इसलिए routing काफ़ी है, और सिर्फ़ अजीब cases agent को जाते हैं। || - || Routing
+S recap | Which Pattern?
+L ~rt,out; P PICK A PATTERN/Fixed steps | chaining/Clear types | routing/Independent parts | sectioning/Need certainty | voting/Parts unknown | orchestrator/Clear criteria | evaluator loop/Path unknown | agent/= Simplest one that works || Look at the task: are the steps known, the types clear, the parts independent? Then the pattern chooses itself. || काम को देखिए: कदम पता हैं, types साफ़ हैं, हिस्से अलग हैं? फिर pattern अपने आप चुन जाता है। || - || Prompt chaining, Voting
+U what|Workflow: code decides the path. Agent: the model decides the path.
+U why|Too much freedom costs money, time and safety.
+U how|Write down the steps. If you can, build a workflow.|Choose chaining, routing, parallel, orchestrator or evaluator.|Use an agent only for unknown paths.
+U example|Translate and check: chaining.|Refund, technical, other: routing.|Security review by three prompts: voting.|Change many unknown files: orchestrator-workers.|Polish a text by a style guide: evaluator-optimizer.
+G Workflow|Road|A workflow is a path that is written in code.|It is easy to test.|Step by step. The model fills single steps.|Draft, check, send.|Workflow यानी code में लिखा रास्ता।
+G Agent|I choose the way|An agent chooses its own steps.|Good for open problems.|Goal, loop, result.|Find the reason for a crash.|Agent अपने कदम खुद चुनता है।
+G Simplest solution|Simple first|The simplest solution is the one with the fewest moving parts.|Fewer parts, fewer failures.|Try one good prompt. Then a workflow. Then an agent.|One call with a good example.|सबसे आसान हल यानी सबसे कम हिस्सों वाला।
+G Prompt chaining|Chaining|Prompt chaining puts calls one after the other.|Each call has a small, clear job.|Call one. Check. Call two.|Outline, then text.|Prompt chaining यानी एक के बाद एक calls।
+G Gate|Check|A gate is a check in code between two steps.|A bad draft does not go on.|Test length, format or facts. Go on or repeat.|Is the JSON valid?|Gate यानी दो कदमों के बीच की जाँच।
+G Routing|Router|Routing sends each request to the right place.|Special prompts work better than one for all.|Classify. Choose. Send.|Refund to A, technical to B.|Routing यानी request को सही जगह भेजना।
+G Sectioning|Part A, Part B|Sectioning splits work into independent parts.|They run at the same time.|Split. Run. Join.|One call answers, one checks for bad content.|Sectioning यानी अलग हिस्से एक साथ।
+G Voting|Same question|Voting runs the same task several times.|Several opinions are more certain than one.|Ask three times. Count.|Three reviews for one security question.|Voting यानी एक ही काम कई बार, फिर बहुमत।
+G Orchestrator-workers|I split it live, Boss|An orchestrator splits a task while it runs and gives parts to workers.|The parts are not known before.|Plan. Give out. Collect. Join.|Change an unknown number of files.|Orchestrator काम को चलते-चलते बाँटता है।
+G Evaluator-optimizer|Critic|One model writes, another one judges, in a loop.|The text gets better step by step.|Write. Judge. Improve. Stop when the criteria are met.|A translation with a strict critic.|एक लिखता है, दूसरा जाँचता है, बार-बार।
+Q 5|A task changes an unknown number of files, and nobody knows them before. Which pattern fits?|Orchestrator-workers|Prompt chaining|Sectioning with fixed parts|A single template|The parts are found while it runs.
+Q 2|A fixed report has always the same five steps. A colleague wants an agent. What do you say?|A chain with checks is enough|Take ten agents|Take the biggest model|Remove all checks|Known steps need no agent.
+Q 4|You need more certainty for one risky yes-or-no decision. What helps?|Voting|Routing|A longer prompt with jokes|A smaller window|Several independent answers are compared.
+Q 5|An evaluator loop never ends, and the text does not get better. What is probably missing?|Clear criteria and a limit for the rounds|A second logo|More users|A cache|The critic needs something to measure.
+Q 3|80 percent of the requests are simple, 20 percent are hard. How do you save money without losing quality?|Route easy ones to a small model|Send all to the biggest model|Send all to the smallest model|Vote on every request|Routing gives each request what it needs.
+R 0|Who decides the path in a workflow?|The code|The model|The customer|Chance|It is fixed.
+R 0|What is the price of the freedom of an agent?|More cost and less predictability|A smaller logo|No tests are possible|Nothing|Use it when it is worth it.
+R 0|Can a workflow contain Claude calls?|Yes, in single steps|No, never|Only one|Only at night|The path is fixed, not the text.
+R 1|Two solutions work. Which one is right in the exam?|The simpler one that meets the need|The one with more agents|The longer one|The more expensive one|Look for the simplest effective control.
+R 1|What do you try first?|One good prompt|A team of agents|Your own model|A new language|Often it is enough.
+R 1|When do you add complexity?|When a measurement shows that it helps|Always|On Fridays|When it looks modern|Not before.
+R 2|What does a gate do?|It checks a result before the next step|It opens the window|It deletes the prompt|It pays the bill|A bad draft stops here.
+R 2|Which job fits chaining?|Outline, check, then full text|Three unknown problems|One single word|A phone call|Clear order.
+R 2|What is a disadvantage of a long chain?|Each step adds time|It is never correct|It has no checks|It needs an agent|Latency grows with each call.
+R 3|What is the first step of routing?|Classify the request|Write the answer|Vote|Send a refund|Then choose the path.
+R 3|The router sends angry mails to the wrong team. What do you test?|The classification|The logo|The weather|The API key|Measure how often the type is right.
+R 3|What do you do with a request of no known type?|Send it to a general path or a person|Delete it|Guess loudly|Repeat it|Always plan a rest group.
+R 4|When can parts run at the same time?|When they do not need each other|Always|Never|Only with images|Independent is the key word.
+R 4|Voting runs ...|the same task several times|different tasks once|no task|the oldest task|Then you compare.
+R 4|One call answers, a second one checks for bad content at the same time. This is ...|sectioning|chaining|an evaluator loop|a refusal|Two different parts in parallel.
+R 5|Why an orchestrator and not fixed sections?|The parts are not known before|It is cheaper|It has a nicer name|It needs no model|It splits live.
+R 5|What does the evaluator need?|Clear criteria|A phone|A second key|Many colors|Otherwise it only has an opinion.
+R 5|What ends the evaluator loop?|Criteria met or a limit|Nothing|A power cut|The user leaves|Always set a limit.
+R 6|Why was routing enough for the shop?|Most mails belong to a few clear types|Agents are forbidden|There are no mails|The team is big|Known types, known answers.
+R 6|What goes to the agent?|Only strange cases|All mails|No mails|Only spam|There the freedom is worth its price.
+R 6|What do you measure after the start?|How often the router is right|How pretty the mail is|The age of the customers|Nothing|A wrong route means a wrong answer.
+C The agent for invoices is slow and wrong|An agent decided the steps of a fixed process again and again.|Replace it with a chain and a check after each step.|Same steps every time, and errors are easy to find.
+C One prompt for everything|Refunds, bugs and praise used the same long prompt. Every change broke something else.|Route by type and give each type its own prompt.|Changes stay local and can be tested one by one.
+C The critic never stops|The evaluator asked for improvements forever.|Write three measurable criteria and allow at most three rounds.|Good texts at a known price.
+
+@ cd-10-multi | Agent Architecture | Multi-Agent Patterns | Let several agents work together without chaos. | MUL, EFF, GUI
+N you:User:person@A, lead:Lead agent:i:crown@B, a1:Subagent 1:robot@F, a2:Subagent 2:robot@G, a3:Subagent 3:robot@H, res:Shared notes:i:notebook@C, chk:Checker:i:zoom-check@D
+F A lead agent plans and starts subagents that work in parallel, each with its own context window.
+F Agents use about 4 times the tokens of a chat, multi-agent systems about 15 times.
+F A good fit are broad questions with independent parts, and information that is larger than one context window.
+F A poor fit are tasks in which all agents need the same context or depend on each other. Many coding tasks are like this.
+F Every subagent needs an objective, an output format, guidance on tools and sources, and clear boundaries.
+F Early failures: 50 subagents for a simple question, endless search for sources that do not exist, and too many messages between agents.
+F Simple fact-finding gets 1 agent with 3 to 10 tool calls.
+S what | A Head Chef and Three Cooks
+L +you,lead; >you,lead,Compare 3 vendors; %lead,crown,pulse || A big question arrives: compare three vendors. The lead agent makes a plan. || एक बड़ा सवाल आता है: तीन vendors की तुलना कीजिए। Lead agent plan बनाता है। || - || Lead agent
+L +a1,a2,a3; *; >lead,a1,Vendor A; >lead,a2,Vendor B; >lead,a3,Vendor C || It starts three subagents. They work at the same time, and each has its own table, its own context window. || वह तीन subagents शुरू करता है। वे एक साथ काम करते हैं, और हर एक की अपनी table है, यानी अपनी context window। || 0 || Subagent
+S why | More Eyes, but Also More Money
+L *; >a1,lead,Short result; >a2,lead,Short result; >a3,lead,Short result; =lead || Together they read far more than one agent could hold. The lead gets only the short results. || मिलकर वे इतना पढ़ लेते हैं जितना एक agent रख नहीं सकता। Lead को सिर्फ़ छोटे results मिलते हैं। || 2 || Context isolation
+L ~lead; !lead; %lead,coins,shake,bad; "lead,About 15 times the tokens || But it is expensive: about 15 times the tokens of a chat. The question must be worth it. || लेकिन यह महँगा है: chat से लगभग 15 गुना tokens। सवाल इसके लायक होना चाहिए। || 1 || Token cost
+S how | Give Clear Orders
+L ~lead; >lead,a1,Goal, format, sources, limits; =a1; %lead,clipboard-check,pulse || A good order has four parts: the goal, the output format, the tools and sources, and the limits. || अच्छे order के चार हिस्से हैं: लक्ष्य, output का format, tools और sources, और सीमाएँ। || 4 || Delegation
+L ~a1; >lead,a2,Look at chips; >lead,a3,Look at chips; !a2,a3; #a2,a3 || With a vague order, two cooks make the same soup, and nobody makes the rice. || अधूरे order से दो cooks एक ही soup बनाते हैं, और चावल कोई नहीं बनाता। || - || Duplicate work
+S how | Share Results, Not Everything
+L ~a2,a3; +res; >a1,res,Notes with sources; >a2,res; >a3,res; >res,lead; %res,notebook,pulse; =res || Subagents write their findings into shared notes and send the lead only a short pointer. So nothing gets lost on the way. || Subagents अपनी खोज shared notes में लिखते हैं और lead को सिर्फ़ छोटा pointer भेजते हैं। रास्ते में कुछ खोता नहीं। || - || Handoff
+S how | What Can Go Wrong?
+L ~res; !a1,a2,a3; #a1,a2,a3; %lead,alert-triangle,shake,bad || Known failures are fifty helpers for a simple question, and an endless search for a source that does not exist. || जानी-पहचानी गलतियाँ: आसान सवाल के लिए पचास helpers, और ऐसे source की अंतहीन खोज जो है ही नहीं। || - || Runaway agents
+L ~a1,a2,a3; =lead; %lead,adjustments,shake; "lead,Simple: 1 agent || So write rules for the size: a simple fact gets 1 agent with 3 to 10 tool calls. || इसलिए size के rules लिखिए: एक आसान तथ्य के लिए 1 agent और 3 से 10 tool calls। || 6 || Effort scaling
+S how | When Not to Use a Team
+L ~lead; %a1,messages,shake; >a1,a2,Did you change this?; >a2,a3,And you?; >a3,a1,Conflict; !a1,a2,a3 || If all parts depend on each other, a team gets in its own way. Then one agent is better. || अगर सारे हिस्से एक-दूसरे पर निर्भर हैं, तो team खुद के रास्ते में आती है। तब एक ही agent बेहतर है। || 3 || Shared context
+S example | A Market Study
+L ~a1,a2,a3; +chk; *; >a1,res,Prices; >a2,res,Reviews; >a3,res,Laws; =res || A company wants to sell scooters. One agent reads prices, one reads reviews, one reads the laws. || एक company scooters बेचना चाहती है। एक agent prices पढ़ता है, एक reviews, और एक कानून। || - || Subagent
+L >res,chk; >chk,lead,Every claim has a source; >lead,you,Report; =chk,you; %chk,zoom-check,pulse || At the end, a checker compares each claim with its source. Then the report goes to the customer. || अंत में एक checker हर बात को उसके source से मिलाता है। फिर report customer को जाती है। || - || Checker
+S recap | Team or Single Agent?
+L ~res,chk,you; P ONE OR MANY?/Independent parts | team/Too much to read | team/Parts depend | one agent/Simple fact | one agent/Order | goal, format, tools, limits/Price | about 15 times a chat/= Team only if it pays || A team is good for broad and independent work. For small or tightly connected work, take one agent. || Team बड़े और अलग-अलग हिस्सों वाले काम के लिए अच्छी है। छोटे या जुड़े हुए काम के लिए एक agent लीजिए। || - || Delegation, Subagent
+U what|A lead agent splits work, subagents do the parts, the lead joins them.
+U why|Each subagent has its own context, and they work in parallel.
+U how|Check if the parts are independent.|Give goal, format, sources and limits.|Collect short results in shared notes.|Check claims at the end.
+U example|Research on ten companies at once.|Search in three big code areas.|Compare laws of five countries.|Not good: five agents change the same file.
+G Lead agent|Orchestrator|The lead agent plans, delegates and joins the results.|Someone must keep the whole picture.|Plan. Start helpers. Read results. Decide.|The head chef.|Lead agent plan बनाता है और results जोड़ता है।
+G Subagent|Vendor A, Vendor B, Vendor C|A subagent does one part in its own context.|It does not fill the table of the lead.|Get an order. Work. Return a short result.|Read all reviews of one product.|Subagent अपने context में एक हिस्सा करता है।
+G Context isolation|Short result, Own table|Context isolation means that each agent sees only its own material.|Details do not disturb the others.|Separate windows. Only results travel.|Three tables in the kitchen.|Context isolation यानी हर agent का अलग context।
+G Token cost|About 15 times the tokens|A multi-agent run uses many more tokens than a chat.|The value must be higher than the price.|Estimate before. Measure after.|Good for a market study, bad for a phone number.|Token cost यानी tokens का खर्च।
+G Delegation|Goal, format, sources, limits|Delegation is giving a clear order to a subagent.|Vague orders bring gaps and double work.|Goal. Format. Tools and sources. Limits.|Find three prices, as a table, only from official pages.|Delegation यानी साफ़ काम सौंपना।
+G Duplicate work||Duplicate work means that two agents do the same.|You pay twice and still have a gap.|Give each agent its own area.|Two agents read the same page.|Duplicate work यानी एक ही काम दो बार।
+G Handoff|Notes with sources|A handoff is the passing of work or results.|Details get lost here most often.|Write to a shared place. Send a pointer.|The notes are in the file prices.|Handoff यानी काम या result सौंपना।
+G Runaway agents||Runaway agents start too many helpers or never stop.|They burn money fast.|Limit helpers, rounds and cost.|Fifty helpers for one question.|Runaway agents यानी बेकाबू agents।
+G Effort scaling|Simple: 1 agent|Effort scaling means that the team size fits the question.|Small questions stay cheap.|Write rules: simple, medium, big.|One agent for one fact.|Effort scaling यानी सवाल के हिसाब से team।
+G Shared context|Did you change this?|Shared context is knowledge that all parts need at the same time.|Then separate agents work badly.|Keep it in one agent, or split differently.|One small file with many connections.|Shared context यानी सबको चाहिए वही जानकारी।
+G Checker|Every claim has a source|A checker tests the result against its sources.|Joined results can hold errors.|Take a claim. Open the source. Compare.|Is the price really on that page?|Checker result को source से मिलाता है।
+Q 5|A task is one small module in which every line depends on the others. What fits best?|One agent|Five agents in parallel|A vote of ten agents|A subagent per line|The parts need the same context.
+Q 2|Two subagents returned the same page, and one topic is missing. What do you repair?|The orders: clear areas and limits|The API key|The temperature|The logo|Vague delegation causes double work and gaps.
+Q 1|When is about 15 times the token use acceptable?|When the value of a broad question is high|Always|For every phone number|Never|Price and value must fit.
+Q 3|Long reports lose details on the way through the lead agent. What helps?|Subagents write to shared notes and pass a pointer|Longer chats between agents|A smaller window|No sources|Less copying, less loss.
+Q 4|A simple question started 50 subagents. What was missing?|Rules that scale the effort to the question|A bigger budget|A faster network|More tools|Limits and size rules stop this.
+R 0|What does the lead agent do?|Plan, delegate, join|Read every page itself|Only print|Nothing|It keeps the overview.
+R 0|Why can three subagents be faster?|They work at the same time|They skip the work|They use no tokens|They never fail|Independent parts run in parallel.
+R 0|What does each subagent have?|Its own context window|The same table|A person|A password list|Details stay separate.
+R 1|What does the lead receive?|Short results|All pages|Nothing|Only pictures|Its own window stays free.
+R 1|What is the main disadvantage?|High token use|No parallel work|No tools|It is always slower|About 15 times a chat.
+R 1|Which question is worth a team?|A market study with many sources|What is 2 plus 2?|The capital of France|A spelling check|Broad and valuable.
+R 2|Which part is NOT needed in an order?|The favourite color of the lead|The goal|The output format|The limits|Four parts are enough.
+R 2|What happens with "look at chips" as an order?|Double work and gaps|Perfect results|A refund|A refusal|It is too vague.
+R 2|Why name the output format?|The lead can join the results easily|It looks nice|It saves the key|It is the law|Same form, easy to compare.
+R 3|Where do long findings belong?|Into shared notes|Into the chat of every agent|Into the logo|Nowhere|Then send a pointer.
+R 3|What is a handoff?|Passing work or results|A type of error|A new model|A price|Here details get lost easily.
+R 3|What should stand next to each finding?|Its source|A smiley|The weather|A password|So it can be checked.
+R 4|An agent searches a page that does not exist for one hour. What helps?|A limit and permission to say "not found"|More agents|A longer hour|Silence|Then it can stop honestly.
+R 4|How many agents for a simple fact?|1|15|50|100|Scale the effort.
+R 4|What do you watch in production?|Number of helpers, rounds and cost|Only the logo|The room|Nothing|Runaway runs become visible.
+R 5|Agents ask each other all the time. What does this show?|The parts are not independent|They are friends|All is perfect|The cache works|Use one agent or split differently.
+R 5|Five agents change the same file. What do you expect?|Conflicts|Five times better code|No tests|A free run|They need the same context.
+R 5|What is the first question before you build a team?|Are the parts independent?|What is the logo?|Who is the boss at home?|Is it Monday?|Only then a team pays.
+R 6|How was the scooter study split?|Prices, reviews, laws|Page one, two, three|By color|By chance|Independent topics.
+R 6|What did the checker do?|Compare claims with sources|Write the plan|Sell scooters|Pay the agents|Errors are caught before the customer sees them.
+R 6|Who talks to the customer?|The lead agent|Every subagent|The checker only|Nobody|One voice.
+C The bill of one night|A bug let each subagent start three more subagents.|Forbid helpers of helpers, limit the number, and stop at a cost limit.|The worst case has a known price.
+C Three reports, three formats|One result was a table, one a story, one a list of links.|Give one output format with fields for claim, source and date.|The lead joins the results in one step.
+C A team for a bug fix|Four agents changed the same two files and broke each other's work.|One agent changes the code. Subagents only search and report.|No conflicts, and the search is still fast.
+
+@ cd-11-durable | Agent Architecture | Checkpoints: Work That Survives a Crash | Save the state so that an agent can go on after a failure. | HAR, MUL, GUI
+N ag:Agent:robot@A, run:Runner:laptop@B, st:State store:database@C, sys:Real system:server@D, log:Progress file:i:file-text@F, git:Git commits:i:git-commit@G, idk:Unique key:i:key@H
+F Errors compound in long-running agents. The research system resumes from the point of failure and does not restart.
+F A new session has no memory of the earlier one. A progress file and git commits show it what was done.
+F The initializer creates a script to start the project, a progress file, a feature list and the first commit.
+F Each session works on one feature at a time and leaves clean code.
+F A feature is marked as done only after an end-to-end test.
+F Rainbow deployments shift traffic slowly from the old version to the new one, so that running agents are not disturbed.
+F The exam guide lists persistence, checkpointing and resumability as parts of durable execution.
+S what | The Power Goes Out
+L +ag,run,sys; >ag,run; >run,sys,Step 1; >run,sys,Step 2; >run,sys,Step 3; %run,activity,pulse || An agent has worked for three hours. Forty steps are done. || एक agent तीन घंटे से काम कर रहा है। चालीस कदम हो चुके हैं। || - ||
+L !run; #run,ag; %run,bolt-off,shake,bad; "run,Everything is gone || Then the server restarts. Without a saved state, all of it is gone, and the agent begins at zero. || तभी server restart हो जाता है। State save नहीं थी, तो सब चला गया, और agent शून्य से शुरू करता है। || - || State
+S why | Long Work Will Be Interrupted
+L ~run; %ag,clock-24,spin || A short chat rarely breaks. But over hours, something always happens: a restart, a limit, a new version. || छोटी chat कम ही टूटती है। लेकिन घंटों के काम में कुछ न कुछ होता ही है: restart, limit, नया version। || - || Durable execution
+S how | Step 1: Save After Every Step
+L +st; >run,st,Step 40 done; %st,device-floppy,pulse; =st || A checkpoint is a photo of the work: what is done, what is next, which data we have. || Checkpoint काम की एक photo है: क्या हो गया, आगे क्या है, कौन सा data हमारे पास है। || 6 || Checkpoint
+L >st,run,Go on at step 41; =run; %run,rotate-clockwise-2,spin || After the crash, the runner reads the last photo and goes on at the next step. It does not start again. || Crash के बाद runner आखिरी photo पढ़ता है और इकतालीसवें कदम से आगे बढ़ता है। शुरू से नहीं। || 0 || Resume
+S how | Step 2: Do Not Pay Twice
+L ~run,st; >run,sys,Pay 500; !sys; >run,sys,Pay 500 again?; #sys; %sys,cash,shake,bad || A trap: the crash came after the payment, but before the photo. Now the same payment could run twice. || एक trap: crash payment के बाद, पर photo से पहले हुआ। अब वही payment दो बार हो सकती है। || - || Side effect
+L +idk; >idk,run; >run,sys,Pay 500, key A7; ~sys; =sys,idk; "run,Key known: already done || So give each action a unique key. The system sees the key again and does nothing. This is idempotency. || इसलिए हर action को एक unique key दीजिए। System वही key दोबारा देखता है और कुछ नहीं करता। इसे idempotency कहते हैं। || - || Idempotency
+S how | Step 3: Notes for the Next Shift
+L ~sys; -idk; +log,git; >ag,log,Done, open, next; >ag,git,Small commit; =log,git; %log,file-text,pulse || A new session remembers nothing. So the old shift writes a progress file and saves its work in small commits. || नए session को कुछ याद नहीं रहता। इसलिए पुरानी shift एक progress file लिखती है और काम को छोटे commits में save करती है। || 1 || Progress file, Commit
+L >log,ag,Read this first; >git,ag; %ag,book,turn; "ag,One feature at a time || The new shift reads the notes first, takes one feature, and tests it to the end before it marks it as done. || नई shift पहले notes पढ़ती है, एक feature लेती है, और पूरा test करने के बाद ही उसे done लिखती है। || 3 || One feature at a time
+S how | Step 4: A New Version While Agents Run
+L ~log,git; -log,git; "run,Old version and new version; %run,versions,pulse; >run,sys || If you update everything at once, running agents break. Let old runs finish on the old version and send new ones to the new version. || सब कुछ एक साथ update किया, तो चल रहे agents टूट जाते हैं। पुराने काम पुराने version पर पूरे होने दीजिए, नए काम नए version पर भेजिए। || 5 || Rainbow deployment
+S example | A Data Move over Night
+L >run,sys,Block 700 of 1,000; >run,st,700 saved; %run,bolt-off,shake,bad; !run || An agent moves a thousand blocks of data. At block seven hundred the connection breaks. || एक agent data के हज़ार blocks ले जा रहा है। सात सौवें block पर connection टूट जाता है। || - ||
+L ~run; >st,run,Go on at 701; >run,sys,701 to 1,000; =run,sys; %sys,circle-check,pulse,good || It reads the checkpoint and goes on at the next block. Nothing is lost, and nothing is moved twice. || वह checkpoint पढ़ता है और अगले block से आगे बढ़ता है। कुछ खोया नहीं, और कुछ दो बार नहीं गया। || - || Checkpoint, Resume
+S recap | Durable Work
+L ~run,sys; P SURVIVE A CRASH/Checkpoint | after every step/Resume | from the last photo/Unique key | no double action/Progress file | for the next session/Small commits | easy to go back/New version | shift slowly/= Never start at zero || Save after each step, use unique keys for actions, and leave notes for the next session. || हर कदम के बाद save कीजिए, actions के लिए unique key रखिए, और अगले session के लिए notes छोड़िए। || - || Checkpoint, Idempotency
+U what|Durable execution means that work survives crashes and restarts.
+U why|Long runs will be interrupted sooner or later.
+U how|Save the state after every step.|Resume from the last checkpoint.|Give each action a unique key.|Write a progress file for the next session.
+U example|Data move: go on at block 701.|Payment: the same key, only one payment.|Coding over days: progress file and small commits.|Order process: the approval may come tomorrow, the state stays saved.
+G State|Everything is gone|State is all that the agent needs to go on.|If it lives only in memory, a crash deletes it.|Goal, done steps, next step, data. Save it outside.|Step 40 of 100 is done.|State यानी आगे बढ़ने के लिए ज़रूरी सब जानकारी।
+G Durable execution||Durable execution means that work can survive interruptions.|Hours of work are too expensive to lose.|Save. Crash. Read. Go on.|A nightly job after a restart.|Durable execution यानी काम रुकावट के बाद भी बचा रहे।
+G Checkpoint|Step 40 done|A checkpoint is a saved state at one moment.|From here you can go on.|Save after each step, outside of the process.|A save point in a video game.|Checkpoint यानी एक पल की save की हुई state।
+G Resume|Go on at step 41|Resume means to go on from the last checkpoint.|You do not pay for old steps again.|Read the state. Skip what is done. Go on.|Start at block 701.|Resume यानी वहीं से आगे बढ़ना।
+G Side effect|Pay 500|A side effect is a change in the real world.|It cannot simply be repeated.|Send, pay, delete, book.|A payment.|Side effect यानी असली दुनिया में बदलाव।
+G Idempotency|Key known: already done, Unique key|Idempotency means that a repeated action has only one effect.|Retries and restarts become safe.|Give a unique key. The system remembers it. The second call does nothing.|Two clicks, one order.|Idempotency यानी दोहराने पर भी असर एक ही बार।
+G Progress file|Done, open, next|A progress file tells the next session what happened.|A new session has no memory.|Done. Open. Next. Problems.|Login works, export is open.|Progress file अगले session को बताती है कि क्या हुआ।
+G Commit|Small commit|A commit is a saved version of the code.|You can go back to a good state.|Small change. Clear message. Commit.|Add price check.|Commit यानी code का save किया हुआ version।
+G One feature at a time||One feature at a time keeps the work small and testable.|Half-built things confuse the next session.|Choose one. Build. Test to the end. Mark it.|First the login, then the export.|एक बार में एक ही feature।
+G Rainbow deployment|Old version and new version|A rainbow deployment runs old and new versions side by side.|Running agents can finish.|New runs go to the new version. Old runs end on the old one.|Version 7 and 8 at the same time.|Rainbow deployment यानी पुराने और नए version साथ चलना।
+Q 3|A crash happened after "send money" and before the checkpoint. How do you make the retry safe?|Use a unique key for each action|Repeat it faster|Ask the model to remember|Delete the log|The system recognises the key and pays only once.
+Q 5|A new version goes live while 200 long runs are active. What is best?|Let them finish on the old version and send new runs to the new one|Stop all runs|Update everything at once|Never update|Old runs are not disturbed.
+Q 4|A coding agent runs for days over many sessions. What should each new session do first?|Read the progress file and the git history|Start the project again|Ask for a bigger window|Delete old commits|A new session remembers nothing.
+Q 2|Where should the checkpoint be stored?|Outside the process, in a store|In the memory of the process|In the prompt only|On paper|A crash deletes the memory of the process.
+Q 4|An agent marks features as done, but users find errors. Which rule helps?|Mark as done only after an end-to-end test|Mark everything as done at the start|Write longer commits|Use more agents|Tested to the end means really done.
+R 0|What was lost in the crash?|The state of the work|The laptop|The key|The model|It was only in memory.
+R 0|What is state?|All facts that are needed to go on|A country|A password|A color|Goal, done, next, data.
+R 0|Why is starting again bad?|It costs time and money and may repeat actions|It is too fast|It is forbidden|It makes no logs|Forty steps would run twice.
+R 1|Which run is interrupted most easily?|A run of many hours|A single short answer|A greeting|A test of one second|More time, more risk.
+R 1|Which event does NOT interrupt a run?|A green test|A restart|A network break|A spend limit|It is good news.
+R 1|What does durable mean?|It survives|It is cheap|It is secret|It is new|Work goes on after a break.
+R 2|When do you save?|After every important step|Once a year|Only at the end|Never|Then you lose at most one step.
+R 2|What stands in a checkpoint?|Done steps, next step, data|Only the date|The logo|The price|Enough to go on.
+R 2|What does resume mean?|Go on from the last saved point|Delete all|Ask the user again|Sleep|Not from zero.
+R 3|Which action needs a unique key?|Create an order|Read a page|Count words|Show a list|It changes the real world.
+R 3|The same key arrives twice. What does the system do?|Nothing the second time|It pays twice|It crashes|It changes the key|One effect only.
+R 3|What is the word for this?|Idempotency|Latency|Jitter|Routing|Same key, same effect.
+R 4|What belongs into a progress file?|Done, open, next, problems|All passwords|Every token|Jokes|Short notes for the next shift.
+R 4|Why small commits?|You can go back easily|They look nice|They are longer|They hide errors|A bad change is easy to undo.
+R 4|Why one feature at a time?|Half-built things confuse the next session|It is slower|The law says so|To use more tokens|Finish and test, then the next.
+R 5|What breaks if you change prompts and tools in the middle of a run?|The run no longer fits its own history|Nothing|The keyboard|The weather|Old steps were made with old tools.
+R 5|What does rainbow deployment avoid?|Disturbing running agents|Tests|Colors|Costs of all kinds|Both versions live for some time.
+R 5|When can you turn off the old version?|When its last run is finished|Immediately|Never|After one minute|Then nobody uses it.
+R 6|At which block did the data move go on?|701|1|1,000|350|After the last saved block.
+R 6|How do you check that nothing was moved twice?|Compare the number of blocks and their keys|Look at the clock|Ask the agent nicely|Do nothing|Count and compare.
+R 6|What was the most important thing in this example?|The saved number 700|The night|The color of the server|The user|Without it, the move starts again.
+C The customer paid twice|The server crashed after the payment. The retry paid again.|Send a unique key with every payment and check it in the payment system.|A retry is now harmless.
+C Every morning at zero|A nightly agent had to stop at 6 am and began again the next night.|Save a checkpoint per file and resume there.|The job is finished in three nights.
+C The new session destroyed old work|It saw half a feature and thought it was rubbish.|Progress file, feature list and clean commits at the end of each session.|The next session knows what is finished and what is open.
+
+@ cd-12-memory | Agent Architecture | Context and Memory Policies | Decide what stays on the table, what is summarised and what is stored. | COM, MEM, TSE, CTX, GUI
+N ag:Agent:robot@B, tab:Context window:i:layers-intersect@C, tools:200 tools:gear@A, sum:Summary:i:file-text@F, mem:Memory store:database@G, find:Tool search:i:search@E, new:Next session:robot@D, old:Old results:books@H
+F Compaction replaces older turns with a summary that Claude writes on the server.
+F Threshold compaction runs when the input tokens reach a trigger. Compaction on demand runs when your app asks for it.
+F The default summary may drop something that a later turn needs. A custom prompt can say what must stay.
+F Context editing clears old tool results or old thinking blocks by rule, without a summary.
+F The memory tool stores files across conversations. Your application stores them and runs the operations.
+F Your handler must check every path. A path such as /memories/../../secrets.env must be refused.
+F Tool selection gets worse beyond about 30 to 50 available tools. Tool search loads only the 3 to 5 tools that are needed.
+F Five servers can use about 55,000 tokens for tool definitions. Tool search cuts this by more than 85 percent.
+F Compaction keeps the active context small. Memory keeps information that must survive the summary.
+S what | Three Places for Knowledge
+L +ag,tab,mem; >ag,tab,Now; >ag,mem,For later; %tab,layers-intersect,pulse; =mem || An agent has a small table and a big store room. The table is the context window, the store room is the memory. || Agent के पास एक छोटी table और एक बड़ा store room है। Table यानी context window, store room यानी memory। || - || Context window, Memory store
+S why | The Table Is Always Full
+L ~mem; +old,tools; >old,tab; >tools,tab,Definitions; !tab; #tab; %tab,alert-triangle,shake,bad || Tool definitions, old results and a long chat push onto the table. The important goal lies at the bottom. || Tool definitions, पुराने results और लंबी chat table पर भीड़ कर देते हैं। असली लक्ष्य सबसे नीचे दब जाता है। || - || Context rot
+S how | Policy 1: Clear Old Results
+L ~tab; -old; %tab,trash,shake; "tab,By rule, no summary || The easiest policy: old tool results leave the table by a fixed rule. This is context editing. || सबसे आसान policy: पुराने tool results एक तय rule से table से हटते हैं। इसे context editing कहते हैं। || 3 || Context editing
+S how | Policy 2: Summarise
+L +sum; >tab,sum,300 messages; >sum,tab,One page; =sum; %sum,file-text,pulse || Compaction: Claude writes a summary, and the summary replaces the old messages. || Compaction: Claude एक सार लिखता है, और वह सार पुराने messages की जगह ले लेता है। || 0 || Compaction
+L ~sum; !sum; #sum; "tab,Order number lost! || Danger: a summary can drop a detail. So tell it what must stay: order numbers, decisions, open tasks. || ख़तरा: सार में कोई बात छूट सकती है। इसलिए बताइए कि क्या ज़रूर रहना चाहिए: order numbers, फैसले, बाकी काम। || 2 || Custom summary prompt
+S how | Policy 3: Store It
+L ~sum; >ag,mem,Customer likes short answers; =mem; %mem,device-floppy,pulse || What must survive for weeks goes into the memory. Claude asks, but your application stores the file. || जो बात हफ़्तों तक रहनी चाहिए, वह memory में जाती है। Claude कहता है, पर file आपका app रखता है। || 4 || Memory tool
+L +new; >mem,new,Read first; !mem; "ag,../../secrets.env? No!; %ag,shield-lock,pulse,bad || The next session reads it first. But check every path, because a tricked agent could ask for a secret file. || अगला session इसे पहले पढ़ता है। पर हर path जाँचिए, क्योंकि ठगा हुआ agent कोई secret file माँग सकता है। || 5 || Path traversal
+S how | Policy 4: Load Tools Only When Needed
+L ~mem; -new; +find; >tools,find; >find,ag,These 3 fit; =find; %find,search,shake || With very many tools, Claude chooses badly. Tool search shows only the 3 to 5 tools that fit now. || बहुत सारे tools हों, तो Claude गलत चुनता है। Tool search सिर्फ़ वे 3 से 5 tools दिखाता है जो अभी चाहिए। || 6 || Tool search
+S example | A Support Agent over Weeks
+L ~find; >mem,ag,Name, open ticket; >ag,tab; >tab,sum,After 100 messages; >sum,tab; =ag,mem,sum || A customer comes back after two weeks. The open ticket comes from the memory. Today's long chat is summarised, and the ticket number always stays. || Customer दो हफ़्ते बाद लौटता है। खुला ticket memory से आता है। आज की लंबी chat का सार बनता है, और ticket number हमेशा रहता है। || - || Memory store, Compaction
+S recap | What Goes Where?
+L ~ag,mem,sum; P MEMORY POLICY/Needed now | context window/Old tool results | clear by rule/Long chat | compaction/Weeks later | memory store/Many tools | tool search/Must never be lost | memory, not summary/= Small table, good store || Clear, summarise, store, search. And what must never be lost does not belong only in a summary. || हटाइए, सार बनाइए, store कीजिए, खोजिए। और जो कभी खोना नहीं चाहिए, वह सिर्फ़ सार में मत छोड़िए। || - || Compaction, Tool search
+U what|A context policy decides what an agent sees, forgets and stores.
+U why|A full table makes answers weak, slow and expensive.
+U how|Clear old tool results.|Compact long chats and name what must stay.|Store lasting facts in memory.|Load tools with tool search.
+U example|Coding agent: old file prints are cleared.|Support chat: the ticket number stays in memory.|Research: summary after each chapter.|Company agent with 200 tools: tool search.
+G Context window|Now|The context window is all that the agent sees now.|It is limited.|Put in what is needed for the next step.|The kitchen table.|Context window यानी agent जो अभी देख रहा है।
+G Memory store|For later, Memory|The memory store keeps facts across sessions.|A new session starts without memory.|Write small files. Read them at the start.|Customer likes short answers.|Memory store बातें कई sessions तक रखता है।
+G Context rot|Full table|Context rot means weaker answers in a very full context.|Details get lost.|Clear, compact, store.|The goal lies under 200 pages.|Context rot यानी भरे context में कमज़ोर जवाब।
+G Context editing|Clear old results|Context editing removes old tool results or thinking by rule.|It is simple and exact.|Set a rule: keep the last three results.|Old search pages go away.|Context editing पुराने tool results rule से हटाता है।
+G Compaction|One page, Summary|Compaction replaces old messages by a summary.|A long talk can go on.|At a trigger, or when your app asks.|300 messages become one page.|Compaction पुराने messages को सार से बदलता है।
+G Custom summary prompt|Order number lost!|A custom prompt says what the summary must keep.|The default may drop a needed detail.|List numbers, decisions and open tasks.|Always keep the order number.|Custom prompt बताता है कि सार में क्या ज़रूर रहे।
+G Memory tool|Customer likes short answers|The memory tool lets Claude read and write memory files.|Knowledge survives the session.|Claude asks. Your code checks and stores.|A file for each customer.|Memory tool से Claude memory files पढ़ता और लिखता है।
+G Path traversal|../../secrets.env? No!|Path traversal is a trick with a path that leaves the allowed folder.|Secrets could be read.|Make the path clean. Check that it stays inside. Refuse the rest.|/memories/../../secrets.env|Path traversal यानी path से दूसरी जगह पहुँचने की चाल।
+G Tool search|These 3 fit|Tool search loads tool definitions only when they are needed.|Fewer tokens and better choices.|Mark tools as deferred. Claude searches. The hits are loaded.|3 of 200 tools.|Tool search ज़रूरत पर ही tools लाता है।
+Q 3|After compaction, the agent no longer knows the order number. What is the best fix?|Name it in a custom summary prompt and keep it in memory|A bigger window|More tools|Turn off the log|What must stay should not depend on a default summary.
+Q 5|An agent has 180 tools and often picks the wrong one. What helps most?|Tool search with deferred tools|A longer answer|Compaction|More examples of poems|Only the fitting tools are loaded.
+Q 4|Claude asks to read /memories/../../secrets.env. What must your handler do?|Refuse it, because the path leaves the folder|Read it|Ask Claude to be careful|Rename the file|Path checks belong in code.
+Q 2|Old search pages fill the context. You need no summary of them. Which policy fits?|Context editing|Compaction|A second agent|A new key|Clear old results by rule.
+Q 4|Which fact belongs into the memory store?|The customer wants invoices as PDF|The last tool result|The current second|The full log of today|It is needed again in weeks.
+R 0|What is the table in our picture?|The context window|The database|The harness|The user|It shows what the agent sees now.
+R 0|What is the store room?|The memory|The tokenizer|The API|The cache price|It keeps facts for later.
+R 0|Does a new session see the old table?|No|Yes, always|Only in Hindi|Only with images|So facts must be stored.
+R 1|Which three things fill the table?|Tool definitions, old results, long chat|Logo, color, font|Key, lock, door|Names, ages, cities|They crowd out the goal.
+R 1|What is the danger?|The important goal is overlooked|The table breaks|The key is lost|Nothing|This is context rot.
+R 1|What do you do first?|Look at what really fills the context|Buy more|Guess|Restart|Measure, then choose the policy.
+R 2|How does context editing remove things?|By a fixed rule|By a summary|By voting|By hand each time|No text is written for it.
+R 2|What is a good rule?|Keep the last three tool results|Delete the goal|Keep all|Delete every second word|Old results are rarely needed.
+R 2|When is it NOT enough?|When old talk is still important|When results are old|When the table is full|Always|Then you need a summary.
+R 3|Who writes the summary in compaction?|Claude|The user|The printer|The router|It happens on the server.
+R 3|What can go wrong?|A needed detail is dropped|The model gets a cold|The price is zero|The window gets smaller|So name what must stay.
+R 3|What belongs into the custom prompt?|Numbers, decisions, open tasks|The weather|Compliments|The old chat again|These are needed later.
+R 4|Who stores the files of the memory tool?|Your application|Anthropic, always|The user on paper|Nobody|It is a client tool.
+R 4|What do you check in every command?|The path|The font|The weather|The length of the name|It must stay inside the folder.
+R 4|When does a new session read the memory?|At the start|After the goodbye|Never|Only on errors|Then it knows the past.
+R 5|From how many tools does the choice get worse?|About 30 to 50|2|5,000|1|Too many options confuse.
+R 5|What does tool search save?|Tokens for definitions|Electricity only|The API key|Users|Only fitting tools are loaded.
+R 5|Which tools stay loaded all the time?|The few that are used most|All|None|The oldest|The rest is searched.
+R 6|Where did the open ticket come from?|From the memory store|From the summary of today|From a guess|From the logo|It was two weeks old.
+R 6|Why was the chat summarised?|It became long|It was rude|It was in Hindi|The key was old|So the table stays small.
+R 6|What stayed in any case?|The ticket number|Every smile|All greetings|The first tool result|It is needed until the end.
+C The agent forgot a decision|After compaction it asked the customer again for the address.|Custom summary prompt with fixed fields, and important facts in memory.|The customer never has to repeat himself.
+C 55,000 tokens before the first word|Five MCP servers loaded all their tools in each request.|Turn on tool search and keep only four tools loaded.|Cheaper calls and better choices.
+C Memory became a rubbish heap|The agent stored every small thing, also wrong facts.|Write rules for what may be stored, with a date, and clean it up regularly.|The memory stays short and true.
+C A secret file was read|The memory handler did not check the path.|Make each path clean, compare it with the allowed folder, refuse the rest.|The trick no longer works.

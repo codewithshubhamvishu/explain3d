@@ -1,0 +1,523 @@
+@ cd-20-rootcause | Debugging and Incidents | Find the Real Cause | Look behind four doors before you change the prompt. | REF, STO, ERR, GUI
+N bad:Wrong answer:i:mood-sad@A, eng:Engineer:person@B, mod:Model:robot@E, har:Harness:laptop@F, tool:Tools:gear@G, dat:Data:database@H, tr:Trace:i:timeline@C, fix:Repair:i:circle-check@D
+F The exam guide asks for a diagnosis across model, harness, tools and data, including refusals and retrieval failures.
+F A refusal arrives as a normal response with status 200, so error handlers do not see it.
+F model_context_window_exceeded means that the response was cut because the window was full.
+F The same input can give different outputs, so repeat a case several times before you judge.
+S what | A Bot Gives a Wrong Price
+L +bad,eng; >bad,eng,Price: 0 rupees; !bad; %eng,question-mark,shake || A shop bot tells a customer: the shoes cost zero rupees. Everybody says: the AI is stupid. || एक shop bot customer से कहता है: जूते शून्य रुपये के हैं। सब कहते हैं: AI बेवकूफ़ है। || - || Symptom
+L +mod,har,tool,dat; >eng,mod; >eng,har; >eng,tool; >eng,dat; %eng,door-enter,pulse || But the mistake can sit behind four doors: the model, the harness, the tools, or the data. || लेकिन गलती चार दरवाज़ों के पीछे हो सकती है: model, harness, tools या data। || 0 || Four doors
+S why | The Wrong Repair Costs a Week
+L >eng,mod,New prompt; >eng,mod,New prompt; >eng,mod,New prompt; !mod; %eng,repeat,spin,bad || Many teams change the prompt first. Three versions later, the price is still zero, because the prompt was never the reason. || बहुत सी teams पहले prompt बदलती हैं। तीन versions बाद भी price शून्य है, क्योंकि वजह prompt थी ही नहीं। || - || Root cause
+S how | Step 1: Make It Happen Again
+L ~mod; %eng,dice-5,tumble; "eng,10 runs: 7 wrong || First repeat the case, ten times with the same input. Models vary, so one run proves nothing. || पहले case दोहराइए, एक ही input के साथ दस बार। Models के जवाब बदलते हैं, इसलिए एक run से कुछ साबित नहीं होता। || - || Reproduce, Nondeterminism
+S how | Step 2: Walk Along the Trace
+L +tr; >eng,tr; >tr,eng,First wrong step?; =tr; %tr,timeline,pulse || Open the trace and go from left to right. Look for the first step that is wrong. All later ones may only follow it. || Trace खोलिए और शुरू से आगे बढ़िए। पहला गलत कदम ढूँढिए। बाद के कदम शायद बस उसी का नतीजा हैं। || - || First wrong step
+S how | Step 3: Doors One and Two
+L ~tr; >eng,dat,Is the price there?; >dat,eng,Yes: 2,499; =dat || Door one, the data: the right price is in the database. This door is fine. || दरवाज़ा एक, data: सही price database में है। यह दरवाज़ा ठीक है। || - || Data fault
+L >eng,tool,What came back?; >tool,eng,{}; !tool; #tool; "eng,Empty result! || Door two, the tool: it gave an empty result, because the search had a time limit. Here is the first wrong step. || दरवाज़ा दो, tool: उसने खाली result दिया, क्योंकि search की time limit खत्म हो गई थी। पहला गलत कदम यही है। || - || Tool fault
+S how | Step 4: Doors Three and Four
+L >tool,har,{}; >har,mod,Price: ?; !har; %eng,filter-off,shake || Door three, the harness: it passed the empty result on, without any word. Door four, the model filled the gap with a zero. || दरवाज़ा तीन, harness: उसने खाली result बिना कुछ बताए आगे भेज दिया। दरवाज़ा चार, model ने खाली जगह शून्य से भर दी। || - || Harness fault, Model fault
+S how | Step 5: Change One Thing Only
+L ~har,tool; >eng,tool,Clear error text; =tool; %eng,adjustments,shake; "eng,One change, 10 runs || Now change exactly one thing, and run the ten tests again. If you change three things, you learn nothing. || अब सिर्फ़ एक चीज़ बदलिए, और दसों tests फिर चलाइए। तीन चीज़ें एक साथ बदलीं, तो कुछ पता नहीं चलेगा। || - || One change
+S how | Exam Trap: Silent Failures
+L ~tool; >mod,har,refusal, status 200; >mod,har,window full; !har; %eng,eye-off,shake,bad || Some failures make no noise: a refusal with status 200, a cut answer, a search with the wrong page. Look for them on purpose. || कुछ गलतियाँ चुपचाप होती हैं: status 200 के साथ refusal, कटा हुआ जवाब, गलत page वाली खोज। इन्हें जानबूझकर ढूँढिए। || 1 || Silent failure
+S example | The Price Is Back
+L ~har; +fix; -bad; >eng,fix; >fix,eng,10 of 10 right; =fix,tool; %eng,circle-check,pulse,good || The tool now says: price not available, try again. The bot asks again and gets the price. Ten of ten runs are right. || Tool अब कहता है: price नहीं मिली, फिर कोशिश करें। Bot दोबारा पूछता है और price मिल जाती है। दस में से दस सही। || - || Root cause, Reproduce
+S recap | The Way of a Detective
+L ~fix,tool; P ROOT CAUSE/1 Repeat | many runs/2 Trace | first wrong step/3 Data | is it right?/4 Tool | what came back?/5 Harness | what was passed on?/6 Model | only now the prompt/= One change at a time || Repeat, trace, four doors, one change. The prompt comes last, not first. || दोहराइए, trace देखिए, चार दरवाज़े, एक बदलाव। Prompt आखिर में, सबसे पहले नहीं। || - || First wrong step, One change
+U what|Root cause analysis finds the first wrong step.
+U why|A change at the wrong place costs time and hides the problem.
+U how|Repeat the case many times.|Walk along the trace.|Check data, tool, harness, then model.|Change one thing and test again.
+U example|Zero price: the tool returned nothing.|Old rule in the answer: old document in the store.|Half answer: the harness ignored max_tokens.|Wrong tool: two descriptions sound alike.
+G Symptom|Price: 0 rupees|A symptom is what the user sees.|It is not yet the reason.|Write it down exactly. Then look behind it.|Fever is not the illness.|Symptom यानी जो user को दिखता है।
+G Four doors|Door|The four doors are model, harness, tools and data.|Every failure starts behind one of them.|Open them one after the other.|The tool door was open.|चार दरवाज़े: model, harness, tools, data।
+G Root cause||The root cause is the first reason in the chain.|Repair it and the rest disappears.|Ask why again and again.|The time limit of the search.|Root cause यानी असली वजह।
+G Reproduce|10 runs: 7 wrong|To reproduce means to make the failure happen again.|Without it you cannot test a repair.|Same input, same versions, many runs.|7 of 10 are wrong.|Reproduce यानी गलती को दोबारा करवाना।
+G Nondeterminism|Dice|Nondeterminism means that the same input can give different outputs.|One good run is no proof.|Run ten times. Count.|3 good, 7 bad.|Nondeterminism यानी एक ही input पर अलग जवाब।
+G First wrong step|First wrong step?|The first wrong step is the earliest mistake in the trace.|Later mistakes often follow from it.|Read from the start. Stop at the first wrong thing.|The empty tool result.|पहला गलत कदम।
+G Data fault|Is the price there?|A data fault means that the source itself is wrong or old.|The best model repeats a wrong fact.|Look into the source.|An old price list.|Data fault यानी source ही गलत है।
+G Tool fault|Empty result!|A tool fault means that the tool failed or returned nonsense.|Claude can only use what it gets.|Read the raw output.|An empty object.|Tool fault यानी tool ने गलत या खाली दिया।
+G Harness fault||A harness fault sits in the program around the model.|It can cut, mix up or hide things.|Compare what came in with what was passed on.|It ignored the error.|Harness fault यानी आसपास के program की गलती।
+G Model fault||A model fault means that the model got all it needed and still failed.|Only here a better prompt helps.|Check the full input first.|It misread a clear table.|Model fault यानी सब मिलने पर भी model चूका।
+G One change|One change, 10 runs|One change means that you change only one thing between two tests.|Then you know what helped.|Change. Run. Compare. Keep or undo.|Only the error text.|एक बार में एक बदलाव।
+G Silent failure|refusal, status 200, window full|A silent failure gives no error.|Dashboards stay green.|Count stop reasons. Check samples.|A refusal with status 200.|Silent failure यानी चुपचाप हुई गलती।
+Q 3|A trace has 12 steps and the final answer is wrong. Where do you begin?|At the first step that looks wrong|At the last step|At the longest step|At the prompt in any case|Later steps may only follow the first mistake.
+Q 5|The database is right, the tool returned an empty result, the answer is invented. What do you repair first?|The tool and its error message|The temperature|The logo|The database|The first wrong step is the empty result.
+Q 2|A failure appears in 7 of 10 runs. After your change, one run is good. What do you say?|Run it more often before you decide|It is repaired|It is worse|Delete the test|One run proves nothing.
+Q 7|Users get empty answers, but there are no errors in the log. What is a likely reason?|Refusals that nobody counts|A broken screen|A wrong time zone|Too many users|They have status 200.
+Q 6|You change prompt, model and tool at once, and it works. What is the problem?|You do not know which change helped|It is too fast|The bill|There is none|Change one thing at a time.
+R 0|What is a symptom?|What the user sees|The reason|The repair|The test|The reason lies behind it.
+R 0|Which are the four doors?|Model, harness, tools, data|User, boss, team, bank|Red, blue, green, black|Key, lock, wall, roof|Each can be the source.
+R 0|"The AI is stupid" is ...|no diagnosis|the root cause|a repair|a metric|It names no door.
+R 1|What do many teams change first?|The prompt|The database|The tool|The network|Often too early.
+R 1|Why did three prompts not help?|The prompt was not the reason|They were too short|They were in English|They were too polite|The tool was.
+R 1|What costs the most time?|Repairing the wrong place|Reading a trace|Running ten tests|Asking a colleague|A week was lost.
+R 2|Why ten runs?|The output varies|It is a tradition|To use more tokens|To annoy the server|One run is luck.
+R 2|What must stay the same when you repeat?|Input and versions|The weather|The user|Nothing|Otherwise you test something else.
+R 2|7 of 10 are wrong. What do you note?|A failure rate of 70 percent|It works|It never works|Nothing|You can compare later.
+R 3|How do you read a trace?|From the start to the first wrong step|From the end|Only the title|Every tenth line|The first mistake matters.
+R 3|Step 4 is wrong, step 9 too. Which one first?|Step 4|Step 9|Both at once|None|Step 9 may only be a result.
+R 3|What do you compare at each step?|What came in and what went out|Two colors|Two users|Two days|The mistake is where it changes.
+R 4|What was behind the data door?|The right price|An empty box|An old price|A refusal|The data was fine.
+R 4|Why was the tool result empty?|The time limit was over|The price was zero|The user was wrong|The key was new|The search was too slow.
+R 4|What should a tool return when it fails?|A clear error text|Nothing|A zero|A joke|Then Claude knows it.
+R 5|What did the harness do wrong?|It passed on the empty result without a word|It asked a person|It stopped|It wrote a log|A check was missing.
+R 5|What did the model do?|It filled the gap|It called the police|It deleted the price|It waited|Gaps invite guessing.
+R 5|When is it really the model?|When it had all facts and still failed|Always|Never|When it is slow|Check the input first.
+R 6|How many things do you change?|1|3|10|All|Then you learn something.
+R 6|What do you do after the change?|Run the same tests again|Go home|Change the next thing|Delete the trace|Compare the numbers.
+R 6|The change did not help. What now?|Undo it and try the next idea|Keep it anyway|Give up|Change five things|Keep the system clean.
+R 7|Which failure is silent?|A cut answer|Error 500|A red alarm|A crash|The text looks normal.
+R 7|How do you find silent failures?|Count stop reasons and check samples|Read the error log only|Ask the logo|Not at all|They leave other signs.
+R 7|The search returns the wrong page. Is there an error message?|No|Yes, always|Yes, error 404|Yes, error 529|So measure the search itself.
+R 8|What was changed in the example?|The error text of the tool|The whole prompt|The model|The database|One change.
+R 8|How was the success proven?|10 of 10 runs were right|The boss smiled|One run was fine|The bill was low|Same test, better number.
+R 8|What should become of this case?|A regression test|A secret|A new prompt|Nothing|It will be tested for ever.
+C The bot quotes an old rule|The team changed the prompt four times. The store still had last year's document.|Check the retrieved page first. Delete old versions and store a valid-until date.|The right rule is quoted, with the old prompt.
+C It works on my laptop|The failure came only with long chats, where the window was full.|Repeat the case with the real history, not with a short example.|The team sees the cut answer and compacts earlier.
+C An agent chose the wrong customer|A search tool returned five customers with the same name, without a warning.|Return a clear message: five hits, ask for the number.|The agent asks back instead of guessing.
+
+@ cd-21-incident | Debugging and Incidents | Incident Response | First stop the damage, then learn from it. | SRE, GUI, REF
+N al:Alarm:i:bell-ringing@A, lead:Incident lead:person@B, svc:AI service:laptop@C, us:Customers:person@D, back:Old version:i:arrow-back-up@F, page:Status page:i:speakerphone@G, pm:Postmortem:document@H, test:New test:i:test-pipe@E
+F The exam guide lists triage, mitigation, rollback and communication, and turning incidents into evals, monitors and postmortems.
+F Postmortems should be blameless and look at process and technology, not at people.
+S what | 14:05, the Alarm Rings
+L +al,lead,svc,us; >al,lead,14:05; >svc,us,Wrong refunds; !svc,al; #svc; %al,bell-ringing,shake || Five past two. The support agent promises refunds that nobody ordered. Every minute, more customers get one. || दो बजकर पाँच मिनट। Support agent ऐसे refund का वादा कर रहा है जो किसी ने तय नहीं किए। हर मिनट और customers को मिल रहा है। || - || Incident
+S why | In Stress, People Look for the Reason
+L %lead,search,spin; >lead,svc,Why? Why?; !us || The natural reaction is to search for the reason. But while you search, the damage grows. || स्वाभाविक है कि लोग पहले वजह ढूँढते हैं। लेकिन जब तक आप ढूँढते हैं, नुकसान बढ़ता रहता है। || - || Mitigation
+S how | Step 1: How Bad Is It?
+L ~us,al; %lead,urgent,pulse; "lead,Money + many = level 1; =lead || Triage: who is affected, how many, is money or safety involved? From this follows the level, and who must come. || Triage: कौन प्रभावित है, कितने लोग, क्या पैसा या सुरक्षा शामिल है? इसी से level तय होता है, और किसे आना है। || - || Triage, Severity
+S how | Step 2: Stop the Damage
+L ~lead; +back; >lead,back,Prompt 41 again; >back,svc; =back; ~svc; =svc; %back,arrow-back-up,shake || What was changed last? Go back to the old version at once. You need no reason for that. || आखिरी बार क्या बदला था? तुरंत पुराने version पर लौटिए। इसके लिए वजह जानना ज़रूरी नहीं। || - || Rollback, Mitigation
+L %svc,toggle-left,pulse; "svc,Refund tool: off || If you cannot go back, turn off the dangerous part. The bot may still answer, but it may not refund. || अगर लौट नहीं सकते, तो ख़तरनाक हिस्सा बंद कीजिए। Bot जवाब दे सकता है, पर refund नहीं कर सकता। || - || Kill switch
+S how | Step 3: Tell People
+L ~back; +page; >lead,page,What, who, next update; >page,us; =page; %page,speakerphone,shake || Write short and honest: what happens, who is affected, and when the next message comes. Silence makes people angry. || छोटा और सच्चा लिखिए: क्या हो रहा है, कौन प्रभावित है, अगली खबर कब आएगी। चुप्पी लोगों को नाराज़ करती है। || - || Status update
+S how | Step 4: Now Look for the Reason
+L ~page; >lead,svc,Trace; >svc,lead,Sentence removed; %lead,zoom-check,pulse; "lead,The limit was cut out || The damage is stopped. Now you have time. The trace shows it: in prompt forty-two, one sentence about limits was missing. || नुकसान थम गया। अब समय है। Trace दिखाता है: prompt बयालीस में limits वाला एक वाक्य छूट गया था। || - || Root cause
+S how | Step 5: Learn Without Blame
+L +pm; >lead,pm,Report with reason and actions; =pm; #pm || The postmortem asks: which guard was missing? Not: who was it? It is blameless, otherwise nobody tells the truth. || Postmortem पूछता है: कौन सी सुरक्षा नहीं थी? यह नहीं कि गलती किसकी थी। इसमें किसी को दोष नहीं देते, वरना कोई सच नहीं बताएगा। || 1 || Postmortem, Blameless
+L +test; >pm,test,30 refund cases; >test,svc,Before each release; =test; %test,test-pipe,pulse || An incident is over only when it became a test and an alarm. Then the same mistake is caught before the release. || Incident तभी खत्म होता है जब वह एक test और एक alarm बन जाए। तब वही गलती release से पहले पकड़ी जाती है। || 0 || Regression test
+S example | The Time Line
+L ~pm,test; "lead,14:05 alarm, 14:09 rollback; >lead,svc; =svc,us; %us,circle-check,pulse,good || Alarm at five past two, rollback four minutes later, message to the customers at a quarter past. The reason was found at three. || Alarm दो बजकर पाँच पर, चार मिनट बाद rollback, सवा दो पर customers को खबर। वजह तीन बजे मिली। || - || Time line
+L %lead,trophy,pulse,good; "lead,4 minutes, not 55 || The damage lasted four minutes. With the search for the reason first, it would have been almost an hour. || नुकसान चार मिनट चला। पहले वजह ढूँढते, तो लगभग एक घंटा लगता। || - || Mitigation
+S recap | In This Order
+L ~svc,us; P INCIDENT/1 Triage | how bad, who?/2 Mitigate | rollback or switch off/3 Communicate | short, honest/4 Diagnose | now the reason/5 Postmortem | blameless/6 Prevent | test and alarm/= Stop first, explain later || Stop first, explain later, and never end without a new test. || पहले रोकिए, बाद में समझाइए, और नए test के बिना कभी खत्म मत कीजिए। || - || Triage, Postmortem
+U what|An incident is an event that hurts users right now.
+U why|Each minute counts, and stress makes people do things in the wrong order.
+U how|Triage: how bad is it?|Mitigate: roll back or switch off.|Tell people.|Find the reason.|Postmortem, test, alarm.
+U example|Wrong refunds: old prompt back in 4 minutes.|Data leak: turn off the tool and change the keys.|API overload: fallback model and a message.|Quality drop after an update: old model version.
+G Incident||An incident is an event that hurts users or the company now.|It needs a leader and an order.|Notice. Lead. Stop. Explain. Learn.|Wrong refunds.|Incident यानी घटना जो अभी नुकसान कर रही है।
+G Triage|Money + many = level 1|Triage decides quickly how bad it is.|Not each problem needs all people.|Who, how many, money, safety.|The nurse at the entrance of a hospital.|Triage यानी जल्दी तय करना कि कितना गंभीर है।
+G Severity|Level 1|Severity is the level of an incident.|It decides who is called.|Level 1: many users or money. Level 3: small.|Level 1 at 14:05.|Severity यानी गंभीरता का level।
+G Mitigation|Stop the damage|Mitigation reduces the damage now, also without the reason.|Users are helped first.|Roll back. Switch off. Use a fallback.|Turn off the water before you look for the hole.|Mitigation यानी अभी नुकसान कम करना।
+G Rollback|Prompt 41 again|A rollback brings back the last good version.|It is often the fastest help.|One switch to the old prompt, model or tool.|From 42 to 41.|Rollback यानी पुराने अच्छे version पर लौटना।
+G Kill switch|Refund tool: off|A kill switch turns off one function at once.|The rest can go on.|Prepare it before. Test it.|Refunds off, answers on.|Kill switch एक function तुरंत बंद करता है।
+G Status update|What, who, next update|A status update tells people what is going on.|Silence costs trust.|What happens. Who is affected. When is the next message?|Next news at 14:45.|Status update यानी लोगों को बताना कि क्या हो रहा है।
+G Root cause|Sentence removed|The root cause is the first reason of the incident.|Repair it, or it comes back.|Trace. First wrong step. Why?|A missing sentence in prompt 42.|Root cause यानी असली वजह।
+G Postmortem|Report with reason and actions|A postmortem is a report after the incident.|The whole team learns.|Time line. Reason. What helped? Which actions, who, until when?|Two pages.|Postmortem यानी घटना के बाद की report।
+G Blameless||Blameless means that nobody is blamed.|People tell the truth only without fear.|Ask for missing guards, not for the guilty person.|The release had no check.|Blameless यानी किसी को दोष न देना।
+G Regression test|30 refund cases|A regression test checks that the old failure does not come back.|Memory fades, tests do not.|Take the real cases. Run them before each release.|30 refund questions.|Regression test यानी पुरानी गलती का पक्का test।
+G Time line|14:05 alarm, 14:09 rollback|A time line lists what happened when.|You see where time was lost.|Note times during the incident.|14:05, 14:09, 14:15.|Time line यानी कब क्या हुआ।
+Q 3|A new prompt went live an hour ago, and now the bot gives dangerous advice. What is the first action?|Go back to the old prompt|Write the postmortem|Find the exact sentence|Train a new model|Stop the damage before you explain it.
+Q 6|Which question fits a good postmortem?|Which check could have caught this?|Who is guilty?|Who works on weekends?|How do we hide it?|It looks at process and technology.
+Q 6|When is an incident really finished?|When a test and an alarm exist for it|When nobody talks about it|After the rollback|After one day|Otherwise it can come back.
+Q 3|A rollback is not possible. What else stops wrong refunds quickly?|Turn off the refund tool|Ask the bot to be careful|Shut down the company page|Do nothing until the morning|A kill switch for the dangerous part.
+Q 4|You do not know the reason yet. What do you tell the customers?|What happens, who is affected, when the next message comes|Nothing|That all is fine|A guess about the reason|Honest and short, with a time.
+R 0|What was the damage?|Refunds that nobody ordered|A slow page|A wrong color|A long text|Money is involved.
+R 0|Who noticed it?|An alarm|Nobody|The logo|A newspaper|That is what alarms are for.
+R 0|What makes it an incident?|Users are hurt now|It is afternoon|It is a bot|It is loud|It cannot be left until tomorrow.
+R 1|What is the wrong first reaction?|A long search for the reason|A rollback|A call to the team|A note of the time|The damage grows meanwhile.
+R 1|What does mitigation mean?|Reduce the damage now|Find the guilty person|Write a report|Buy a server|The reason comes later.
+R 1|Do you need the reason for a rollback?|No|Yes, always|Yes, in writing|Only on Mondays|Go back first.
+R 2|What does triage ask?|Who, how many, how bad?|Who is guilty?|What is the logo?|How is the weather?|Then you know the level.
+R 2|Which case is worst?|Wrong payments for many customers|A typing error|A slow report at night|An old picture|Money and many people.
+R 2|Who leads?|One named person|Everybody|Nobody|The bot|One person decides.
+R 3|What do you go back to?|The last good version|The newest version|The oldest version|Any version|It worked before.
+R 3|What does a kill switch do?|It turns off one function|It deletes the data|It ends the company|It calls the police|The rest goes on.
+R 3|When do you test the way back?|Before you need it|During the incident|Never|After it|Practice saves minutes.
+R 4|Which message is best?|We stopped wrong refunds. Next news at 14:45.|All is fine.|An error occurred.|No comment.|Clear, honest, with a time.
+R 4|What makes customers angry?|Silence|A short message|An apology|A date|They feel forgotten.
+R 4|Who writes the message?|A person named before|The bot by itself|The customer|Nobody|So the leader can work.
+R 5|When do you search for the reason?|After the damage has stopped|First of all|Never|Before the alarm|Now you have time.
+R 5|What was the reason?|A sentence was missing in the new prompt|The API was down|A customer lied|The key was old|The trace showed it.
+R 5|What do you compare?|Prompt 41 and prompt 42|Two customers|Two days|Two laptops|The difference explains it.
+R 6|What does blameless mean?|Nobody is blamed|Nobody works|Nobody learns|The boss decides|Then people tell the truth.
+R 6|What belongs to each action?|A name and a date|A joke|A color|Nothing|Otherwise nobody does it.
+R 6|What came out of this incident?|30 test cases|30 meetings|A new logo|A fine|They run before each release.
+R 7|How long did the damage last?|4 minutes|55 minutes|3 days|1 second|Because of the quick rollback.
+R 7|What does the time line show?|Where time was lost|Who is guilty|The bill|The weather|Next time it can be faster.
+R 7|What was found last?|The reason|The alarm|The rollback|The customers|That is the right order.
+C 55 minutes of wrong refunds|The team searched for the reason, and nobody dared to roll back.|A written rule: with money at risk, roll back within five minutes, without asking.|The next incident lasted four minutes.
+C The same failure three months later|The report was written, but no test and no alarm.|Each postmortem needs at least one test and one alarm, with a name and a date.|The second attempt was stopped by the test.
+C Nobody admits the mistake|In the last meeting a colleague was blamed.|Write "the release had no check" instead of names.|People report near misses early.
+
+@ cd-22-golden | Evaluation and QA | Golden Sets and Release Gates | Test an AI before every release, like any other software. | EVA, DEV, GUI
+N real:Real cases:books@A, gold:Golden set:i:list-check@B, app:New version:laptop@C, gr:Graders:i:checklist@G, gate:Release gate:i:barrier-block@D, reg:Regression suite:i:shield-check@F, us:Users:person@H
+F A task has inputs and success criteria. A trial is one attempt. A grader scores the result.
+F Start with 20 to 50 simple tasks from real failures. You do not need hundreds.
+F Capability evals start with a low pass rate. Regression evals should stay near 100 percent.
+F pass@k is the chance of at least one success in k trials. pass^k is the chance that all k trials succeed.
+F With 75 percent success per trial, all 3 trials succeed in about 42 percent of the cases.
+F Grade the result, not the exact path. A task with 0 percent over many trials is often a broken task.
+F Test also the cases in which the behaviour should not happen.
+F Graders can be code, a model or a human.
+F Good success criteria are specific and measurable, for example an F1 score of at least 0.85.
+S what | "It Looks Good" Is Not a Test
+L +app; +gate; >app,gate,Looks good to me; !gate; %app,eye,shake,bad || A developer tries three questions, likes the answers, and wants to release. That is a feeling, not a test. || एक developer तीन सवाल आज़माता है, जवाब पसंद आते हैं, और वह release करना चाहता है। यह एहसास है, test नहीं। || - || Golden set
+L ~gate; +gold; >gold,app,50 questions; >app,gold,46 right; =gold; %gold,list-check,pulse || A golden set is a fixed list of questions, each with a clear idea of a good answer. || Golden set सवालों की एक पक्की list है, और हर सवाल के साथ साफ़ लिखा है कि अच्छा जवाब कैसा होता है। || - || Golden set
+S why | Every Change Can Break Something
+L ~gold; %app,arrows-shuffle,shake; >gold,app; >app,gold,41 right?; !app || You repair one answer, and five others get worse. Without the list, you would not notice it. || आप एक जवाब ठीक करते हैं, और पाँच दूसरे बिगड़ जाते हैं। List के बिना पता भी नहीं चलेगा। || - || Regression
+S how | Step 1: Collect Real Cases
+L ~app; +real; >real,gold,20 to 50 cases; =real; %gold,hand-grab,pulse || Start with 20 to 50 cases from real failures. You do not need thousands. || असली गलतियों से 20 से 50 cases लेकर शुरू कीजिए। हज़ारों की ज़रूरत नहीं। || 1 || Task
+L >real,gold,Also: do NOT refund; %gold,scale,shake || And test both sides: cases where the bot should act, and cases where it must not. || और दोनों तरफ़ के cases रखिए: जहाँ bot को काम करना चाहिए, और जहाँ बिल्कुल नहीं करना चाहिए। || 6 || Balanced cases
+S how | Step 2: Who Gives the Marks?
+L ~real; +gr; >app,gr,Answer; >gr,gold; =gr; %gr,checklist,pulse || Code checks what is clear, for example a number. A model judges style. A person checks the hard cases. || Code वह जाँचता है जो साफ़ है, जैसे कोई number। Model style परखता है। मुश्किल cases इंसान देखता है। || 7 || Grader
+S how | Step 3: Once Is Not Enough
+L ~gr; >gold,app,Trial 1; >gold,app,Trial 2; >gold,app,Trial 3; %app,dice-3,tumble; "app,75 percent each time || An agent is right in 75 percent of its trials. All 3 in a row? Only about 42 percent. || एक agent 75 percent बार सही है। लगातार तीनों, यानी 3 बार सही? सिर्फ़ लगभग 42 percent। || 4 || Trial, Pass hat k
+L "app,Customer: every time!; %app,user-check,pulse || If one hit is enough, use pass at k. If it must work each time, as with customers, use pass hat k. || एक बार सही होना काफ़ी है, तो pass at k देखिए। हर बार सही चाहिए, जैसे customers के साथ, तो pass hat k। || 3 || Pass at k, Pass hat k
+S how | Step 4: The Gate
+L +reg; >reg,app; >app,gate,98 percent; =gate; %gate,door-enter,pulse || The tests run at each change in the pipeline. Below the line, the gate stays closed, whatever the boss says. || हर बदलाव पर pipeline में tests चलते हैं। तय line से नीचे, तो gate बंद, चाहे boss कुछ भी कहे। || - || Release gate
+L =reg; "app,New skill: 30 percent is fine || Keep two lists. New skills may start low. Old skills must stay near 100 percent. || दो lists रखिए। नई skills कम से शुरू हो सकती हैं। पुरानी skills 100 percent के पास रहनी चाहिए। || 2 || Capability eval, Regression eval
+S example | The Refund Bot
+L ~reg,gate; >gold,app,Refund after 40 days?; >app,gr,Yes!; !gr,gate; #gate; %gate,ban,shake,bad || Version seven is friendlier, but it allows a refund after forty days. The rule says thirty. The gate stays closed. || Version सात ज़्यादा friendly है, पर चालीस दिन बाद भी refund दे देता है। नियम तीस दिन का है। Gate बंद रहता है। || - || Release gate
+L ~gr,gate; +us; >gold,app; >app,gr,No, 30 days; =gr,gate,us; >app,us || Version eight is friendly and follows the rule. All old cases pass, and it may go to the users. || Version आठ friendly भी है और नियम भी मानता है। सारे पुराने cases pass हैं, और वह users तक जा सकता है। || - || Regression eval
+S recap | Test Like an Engineer
+L ~gr,gate,us; P GOLDEN SET/Start | 20 to 50 real cases/Both sides | do and do not/Graders | code, model, person/Many trials | pass@k, pass^k/Old skills | near 100 percent/Gate | in the pipeline/= No numbers, no release || Real cases, clear graders, many trials, and a gate that really closes. || असली cases, साफ़ graders, कई trials, और एक gate जो सच में बंद होता है। || - || Golden set, Release gate
+U what|A golden set is a fixed list of test cases with clear success criteria.
+U why|AI outputs vary, and every change can break old answers.
+U how|Collect real failures.|Add cases where nothing should happen.|Choose graders.|Run several trials.|Put a gate into the pipeline.
+U example|Refund bot: 30 days yes, 40 days no.|Search: is the right page among the first five?|Coding agent: do the tests pass at the end?|Summary: are all numbers from the source?
+G Golden set|50 questions|A golden set is a fixed list of cases with a known good result.|You can compare versions.|Collect. Write the criteria. Run at each change.|50 real questions.|Golden set यानी पक्के test cases की list।
+G Regression|41 right?|A regression is something that worked before and is now broken.|Users feel it at once.|Run the old cases after each change.|Five answers got worse.|Regression यानी जो पहले चलता था, अब टूट गया।
+G Task|20 to 50 cases|A task is one test with input and success criteria.|Unclear tasks give useless numbers.|Input. What is good? How is it checked?|Refund after 40 days: answer no.|Task यानी input और शर्तों वाला एक test।
+G Balanced cases|Also: do NOT refund|Balanced cases test both sides.|A bot that always says yes would pass otherwise.|Half should act, half should not.|Refund yes, refund no.|Balanced cases यानी दोनों तरफ़ के cases।
+G Grader|Answer|A grader gives marks for a result.|The marks must be fair and repeatable.|Code for facts. Model for style. Person for hard cases.|Is the number right?|Grader नतीजे को अंक देता है।
+G Trial|Trial 1, Trial 2, Trial 3|A trial is one attempt at a task.|Outputs vary.|Run each task several times.|Three trials per question.|Trial यानी एक कोशिश।
+G Pass at k||pass@k is the chance that at least one of k trials succeeds.|Good if a person can choose the best one.|It rises with more trials.|One good draft of three.|pass@k यानी k में से कम से कम एक सही।
+G Pass hat k|75 percent each time, Customer: every time!|pass^k is the chance that all k trials succeed.|Customers need it every time.|It falls with more trials.|75 percent, three times: about 42 percent.|pass^k यानी सभी k बार सही।
+G Release gate|98 percent|A release gate stops a version that is below the line.|Nobody can forget the test.|Tests in the pipeline. Line. Stop or go.|Below 98 percent: no release.|Release gate कमज़ोर version को रोकता है।
+G Capability eval|New skill: 30 percent is fine|A capability eval asks what the system can learn to do.|It shows the way up.|Start low. Improve. Later move it to the old list.|New language: 30 percent.|Capability eval नई क्षमता नापता है।
+G Regression eval|Regression suite|A regression eval protects what already works.|It should stay near 100 percent.|Run it at each change. A fall is an alarm.|All old refund cases.|Regression eval पुरानी क्षमता की रक्षा करता है।
+Q 4|An agent for customers is right in 75 percent of the trials. Which number shows best how often it is right three times in a row?|pass^3|pass@3|The best single trial|The average length|All three trials must succeed.
+Q 3|A test has 0 percent over 50 trials with a strong model. What do you check first?|Whether the task or the grader is broken|Whether the model is on holiday|The color of the page|Nothing, delete it|This often points to a broken task.
+Q 5|A new feature has 35 percent in its first eval. Should the gate stop every release?|No, this is a capability eval, the gate watches the regression suite|Yes, always|Yes, until 100 percent|Turn off all tests|New skills may start low.
+Q 2|Your golden set has only cases in which a refund is right. What is the danger?|A bot that always says yes gets full marks|The set is too small to print|No danger|It is too slow|Test also the no.
+Q 3|An agent reached the right result in another way than you expected. How do you grade it?|By the result|As wrong|By the number of steps only|Not at all|Grade the outcome, not the exact path.
+R 0|Why is "looks good" not enough?|Three questions prove little|It is too long|It is impolite|It costs money|You need a fixed list.
+R 0|What does a golden set contain?|Questions and what a good answer is|Gold|Only answers|Passwords|Fixed and comparable.
+R 0|46 of 50 are right. What is the pass rate?|92 percent|46 percent|50 percent|100 percent|46 divided by 50.
+R 1|What is a regression?|Something that worked is now broken|A new feature|A faster answer|A user|You see it only with old cases.
+R 1|When do you run the golden set?|At every change|Once a year|After complaints|Never|Also for a small prompt change.
+R 1|From 46 to 41. What do you do?|Look at the five lost cases|Release it|Delete them|Celebrate|Find out why.
+R 2|How many cases do you need at the start?|20 to 50|10,000|1|None|Small and real.
+R 2|Where do the best cases come from?|Real failures|A random generator|The logo|A holiday|They show what users do.
+R 2|Which case belongs to the other side?|Do NOT refund after 40 days|Refund after 5 days|Refund after 6 days|Refund after 7 days|Something must not happen.
+R 3|What checks a number best?|Code|A poem|A vote|Luck|Exact and cheap.
+R 3|What checks a friendly tone?|A model with a clear rubric|A calculator|A ruler|The database|And a person checks the judge.
+R 3|When do you need a person?|For hard cases and to check the graders|For every number|Never|Only for the logo|People are expensive, use them well.
+R 4|What is a trial?|One attempt|A court|A user|A price|Repeat it.
+R 4|One good draft of three is enough. Which number fits?|pass@3|pass^3|The worst one|The longest one|At least one success.
+R 4|What happens to pass^k when k grows?|It falls|It rises|Nothing|It becomes 200 percent|All must succeed.
+R 5|Where does the gate stand?|In the pipeline before the release|After the users|In the kitchen|In the prompt|It runs by itself.
+R 5|The boss wants to release at 90 percent, the line is 98. What now?|The gate stays closed, repair first|Release quietly|Lower the line today|Delete the tests|A line that moves is no line.
+R 5|What do you do with a capability eval that reached 97 percent?|Move it to the regression suite|Delete it|Make it secret|Nothing|Now it protects the skill.
+R 6|Why did version seven fail?|It broke the 30 day rule|It was unfriendly|It was slow|It was too short|Friendly but wrong.
+R 6|What would have happened without the gate?|Wrong refunds for real customers|Nothing|A faster release and no problem|A better bot|The test saved money.
+R 6|What did version eight prove?|All old cases pass|It is perfect|Tests are not needed|Users are happy forever|No regression found.
+C Each release breaks something|Changes were tested with three favourite questions.|40 real cases, three trials each, in the pipeline at every change.|Two of ten releases are stopped before the users see them.
+C The test says 100 percent, the users say no|The set was one year old and the questions had changed.|Add new failures every month and remove cases that never fail.|The number fits reality again.
+C The agent fails every third time|The demo showed only the best trial.|Report pass^3 for customer tasks.|The team sees the real reliability and repairs it.
+
+@ cd-23-judge | Evaluation and QA | LLM as a Judge | Let a model give marks, and make sure that it is fair. | EVA, DEV, JUD, GUI
+N a:Answer A:document@A, b:Answer B:document@E, jud:Judge model:i:gavel@B, rub:Rubric:i:checklist@F, hum:Human experts:person@D, agr:Agreement:i:scale@C, gate:Release gate:i:barrier-block@H, cal:Fixed test set:i:list-check@G
+F Model-based graders should be checked against human experts.
+F Give the judge a way out, for example the answer Unknown, and grade each dimension with a separate judge.
+F Position bias: a judge prefers an answer because of its place. Swapping the order shows and reduces it.
+F Raw agreement looks better than it is. Cohen's kappa corrects for agreement by chance.
+F Use a different model for judging than for writing, when possible, and ask for a short fixed output.
+F Official sample question: control position bias, measure the agreement with humans again, and give the judge no power over releases until the agreement is good.
+F The exam guide lists calibration, rubrics, position bias, inter-rater reliability and judge drift.
+S what | 10,000 Answers, Two Teachers
+L +a,hum; >a,hum; >a,hum; >a,hum; !hum; %hum,hourglass,flip || Ten thousand answers need marks for tone and quality. Two experts would need months. || दस हज़ार जवाबों को tone और quality के अंक देने हैं। दो experts को महीने लग जाएँगे। || - || LLM judge
+L ~hum; +jud; >a,jud; >jud,hum,Marks; =jud; %jud,gavel,shake || So another model gives the marks. This is an LLM judge: fast, cheap, and it never gets tired. || इसलिए दूसरा model अंक देता है। इसे LLM judge कहते हैं: तेज़, सस्ता, और कभी थकता नहीं। || - || LLM judge
+S why | A Judge Can Be Unfair
+L ~jud; +b; >a,jud,A first; >b,jud; >jud,hum,A wins; !jud; #jud || Show the judge two answers, and it often likes the first one better. Not because it is good, but because it is first. || Judge को दो जवाब दिखाइए, तो अक्सर उसे पहला ज़्यादा पसंद आता है। इसलिए नहीं कि वह अच्छा है, बल्कि इसलिए कि वह पहला है। || - || Position bias
+S how | Step 1: Swap the Places
+L ~jud; >b,jud,B first; >a,jud; >jud,hum,B wins!; !a,b; %jud,arrows-shuffle,shake; "jud,Same pair, other winner || Ask twice, with swapped places. If the winner changes, the judge has seen the place and not the quality. || दो बार पूछिए, जगह बदलकर। अगर विजेता बदल जाए, तो judge ने quality नहीं, जगह देखी है। || 2 || Position bias, Swap test
+S how | Step 2: A Clear Rubric
+L ~a,b; +rub; >rub,jud,1, 3 or 5 points; =rub; %rub,checklist,pulse || "Is it good?" is a bad question. A rubric says exactly what one, three and five points mean, with examples. || "अच्छा है क्या?" खराब सवाल है। Rubric ठीक-ठीक बताता है कि एक, तीन और पाँच अंक का क्या मतलब है, examples के साथ। || - || Rubric
+L "jud,One question each; %jud,list-check,pulse; >rub,jud,Unknown is allowed || One judge for facts, one for tone, one for safety. And each may say: unknown. || तथ्यों के लिए एक judge, tone के लिए एक, सुरक्षा के लिए एक। और हर एक कह सकता है: पता नहीं। || 1 || Single dimension
+S how | Step 3: Compare with People
+L ~rub; +agr; >jud,agr,Marks; >hum,agr,Marks; %agr,scale,shake; "agr,Agreement 85 percent || Now judge and experts mark the same two hundred answers. They agree in eighty-five percent. Is that good? || अब judge और experts वही दो सौ जवाब जाँचते हैं। पचासी percent में सहमति है। क्या यह अच्छा है? || - || Calibration
+L !agr; "agr,Kappa only 0.4; %agr,dice-5,tumble || Careful: if almost all answers are good, both agree by chance. Cohen's kappa takes this luck away. || सावधान: अगर लगभग सारे जवाब अच्छे हैं, तो सहमति संयोग से भी होती है। Cohen's kappa यह संयोग हटा देता है। || 3 || Cohen's kappa
+S how | Step 4: Power Only After the Proof
+L ~agr; +gate; >jud,gate,May I decide?; !gate; >gate,jud,Not yet; #gate || Until the agreement is good, the judge may only advise. It must not block or allow a release. || जब तक सहमति अच्छी न हो, judge सिर्फ़ सलाह दे सकता है। Release रोकने या छोड़ने का अधिकार नहीं। || 5 || Release gate
+S how | Step 5: The Judge Changes Too
+L ~gate; +cal; >cal,jud,Same 100 cases; >jud,cal,Milder than in May; !cal; %jud,calendar,shake || A new model version of the judge can be milder or stricter. So give it the same fixed cases again after each change. || Judge का नया model version नरम या सख्त हो सकता है। इसलिए हर बदलाव के बाद उसे वही पक्के cases फिर दीजिए। || - || Judge drift
+S example | The Support Tone
+L ~cal; =rub; >a,jud; >rub,jud; >jud,agr; >hum,agr; "agr,Kappa 0.42, then 0.74; =agr,jud || A team judges the tone of its support. At first, kappa is far too low. With clear examples in the rubric, it rises to a good value. || एक team अपने support का tone जाँचती है। शुरू में kappa बहुत कम है। Rubric में साफ़ examples डालने पर वह अच्छे value तक बढ़ता है। || - || Cohen's kappa, Rubric
+L =gate; >jud,gate,Now yes; >gate,hum,5 percent to a person; %hum,user-check,pulse || Only now the judge may close the gate. And five percent of the cases still go to a person, forever. || अब जाकर judge gate बंद कर सकता है। और पाँच percent cases हमेशा इंसान के पास जाते हैं। || - || Release gate, Calibration
+S recap | A Fair Judge
+L ~agr,jud,gate,rub; P LLM JUDGE/Swap | against position bias/Rubric | clear points + examples/One question | per judge/Unknown | is allowed/Kappa | against luck/Fixed set | against drift/= First proof, then power || Swap, rubric, one question each, kappa, fixed set. First the proof, then the power. || जगह बदलिए, rubric, एक judge एक सवाल, kappa, पक्का set। पहले सबूत, फिर अधिकार। || - || Position bias, Judge drift
+U what|An LLM judge is a model that gives marks to outputs.
+U why|People are too slow for thousands of answers, but a judge can be unfair.
+U how|Swap the order of the answers.|Write a rubric with examples.|Measure the agreement with people by kappa.|Give power only after the proof.|Check for drift.
+U example|Tone of support mails: 1, 3 or 5 points.|Two summaries: compare A and B in both orders.|Safety: yes, no or unknown.|Research report: does each claim have a source?
+G LLM judge|Marks|An LLM judge is a model that grades other outputs.|It is fast and cheap.|Give it the output and a rubric. Read the mark.|3 of 5 points for tone.|LLM judge यानी अंक देने वाला model।
+G Position bias|A first, B first|Position bias means that the place decides, not the quality.|The better answer can lose.|Ask in both orders. Compare.|The first one wins too often.|Position bias यानी जगह की वजह से पसंद।
+G Swap test|Same pair, other winner|A swap test shows the same pair in the other order.|It uncovers position bias.|A then B. B then A. Same winner?|The winner changes: no clear winner.|Swap test यानी जगह बदलकर फिर पूछना।
+G Rubric|1, 3 or 5 points|A rubric says what each mark means.|Two graders come to the same mark.|Levels. Clear words. An example for each.|5: solves it and is polite.|Rubric बताता है कि किस अंक का क्या मतलब है।
+G Single dimension|One question each, Unknown is allowed|Single dimension means that a judge checks only one thing.|Mixed questions give foggy marks.|One judge for facts, one for tone.|Is each number in the source?|एक judge, एक ही सवाल।
+G Calibration|Agreement 85 percent|Calibration compares the judge with human experts.|Only then its marks mean something.|Same cases. Both mark. Compare. Improve the rubric.|200 answers.|Calibration यानी judge को इंसानों से मिलाना।
+G Cohen's kappa|Kappa only 0.4, Kappa|Cohen's kappa measures agreement without luck.|Raw agreement can look too good.|0 is chance, 1 is perfect.|85 percent agreement, kappa 0.4.|Cohen's kappa संयोग हटाकर सहमति नापता है।
+G Release gate|May I decide?, Not yet|A release gate can stop a version.|It needs marks that you can trust.|Proof first. Then power.|Kappa is good: the judge may decide.|Release gate version को रोक सकता है।
+G Judge drift|Milder than in May|Judge drift means that the judge itself changes over time.|Your curve moves although the product did not.|Same fixed cases after each change.|A new judge model is milder.|Judge drift यानी judge का ही बदल जाना।
+Q 2|The winner changes when you swap A and B. What do you know?|The judge has position bias in this pair|B is better|A is better|The rubric is perfect|The place decided.
+Q 5|A judge agrees with experts in 88 percent, but kappa is 0.35. May it block releases?|No, first improve the rubric and measure again|Yes, 88 is high|Yes, but only on Fridays|Turn off the tests|Much of the agreement is luck.
+Q 7|The quality curve rose by 6 points on the day when the judge model was updated. What do you do first?|Run the fixed set through the old and the new judge|Celebrate|Give the team a bonus|Delete the old data|It may be judge drift.
+Q 4|Your rubric asks for facts, tone and length in one mark. What is better?|One judge for each dimension|A longer prompt with ten more topics|No rubric|Only the length|Mixed marks are foggy.
+Q 3|Why should the judge be allowed to say "unknown"?|Otherwise it guesses when facts are missing|It saves the key|It is polite|It is faster to print|A forced guess spoils the numbers.
+R 0|Why do you need a judge model?|People are too slow for thousands of answers|People are not smart|It is a law|To save paper|Experts then check samples.
+R 0|What does the judge return?|A mark|A new answer|A bill|A user|Short and fixed.
+R 0|Which check needs NO judge model?|Is the number 30 in the answer?|Is the tone friendly?|Is the summary helpful?|Is the advice clear?|Code can do it.
+R 1|What is position bias?|The place influences the mark|The judge is in a bad mood|The answer is too long|A wrong key|First is not better.
+R 1|Which other bias is common?|Longer answers look better|Blue looks better|Old looks better|None|Check for it as well.
+R 1|Does a bigger judge model solve all bias?|No, you still have to test it|Yes, always|Yes, on weekends|Only for poems|Measure, do not hope.
+R 2|How often do you ask in a swap test?|Twice, in both orders|Once|Ten times in the same order|Never|A first, then B first.
+R 2|The winner is A in both orders. What is likely?|A is really better|The judge is broken|B is better|Nothing|The place did not matter.
+R 2|What do you count if the winners differ?|A draw|Two wins for A|Two wins for B|An error 400|No clear winner.
+R 3|Which rubric line is better?|5: solves the problem and names the next step|5: super|5: I like it|5: long|Clear and checkable.
+R 3|Why examples in the rubric?|They show what the words mean|They make it longer|They look nice|For the cache|Fewer misunderstandings.
+R 3|How many questions per judge?|1|7|20|0|One dimension each.
+R 4|What does a kappa of 0 mean?|No better than chance|Perfect|Very good|An error|1 would be perfect.
+R 4|Why can 85 percent be misleading?|Most answers are good anyway|85 is a small number|Percent are wrong|The judge is new|Both say "good" by habit.
+R 4|Who marks the same cases as the judge?|Human experts|The users|The printer|Nobody|This is calibration.
+R 5|What may a new judge do?|Give advice|Stop releases|Change the product|Fire people|Power comes later.
+R 5|What comes before the power?|Proof of good agreement|A party|A new logo|A louder voice|This is also in the official sample question.
+R 5|Agreement is too low. What do you change first?|The rubric|The users|The office|The answers|Unclear words are the usual reason.
+R 6|When do you test the judge again?|After each change of its model or prompt|Never|Every ten years|Only at night|It may have drifted.
+R 6|What do you use for it?|The same fixed cases|New cases each time|No cases|Jokes|Only then you can compare.
+R 6|The judge became milder. What happens to your curve?|It rises without real progress|It falls to zero|Nothing|It turns blue|A false success.
+R 7|What raised kappa in the example?|Clear examples in the rubric|More answers|A faster server|A new logo|From 0.42 to 0.74.
+R 7|Why do 5 percent still go to people?|To notice drift and new cases|To keep them busy|By mistake|To save money|The control never ends.
+R 7|When did the judge get the power?|After the proof|On the first day|Never|Before the rubric|First proof, then power.
+C The newest version always wins|The new answer was always shown first to the judge.|Ask in both orders and count a win only if it is the same twice.|Half of the wins disappeared. They were not real.
+C The judge gives all five points|The rubric said only: rate from 1 to 5.|Describe 1, 3 and 5 with an example each and ask one question per judge.|The marks spread out and match the experts.
+C A sudden jump in quality|The judge model was updated together with the product.|Pin the judge version. Change judge and product never on the same day.|Curves can be compared again.
+
+@ cd-24-online | Evaluation and QA | Quality in Real Life | Measure real users with samples, A/B tests and feedback. | EVA, DEV, GUI
+N us:Users:person@A, sp:Traffic split:i:arrows-split-2@B, va:Version A:laptop@C, vb:Version B:laptop@G, smp:Sample:i:filter@D, fb:Feedback:i:thumb-up@E, stat:Result:i:chart-bar@H, gold:Golden set:i:list-check@F
+F The exam guide lists live sampling, A/B tests, feedback loops and metrics by task type.
+F Offline evals run before the release. Online measurement uses real traffic.
+F Capability evals with a high pass rate can move into the regression suite.
+S what | The Test Is Green, the User Is Not
+L +us,va; +gold; >gold,va,98 percent; =gold; >us,va,Slang, photos, typos; !us; %us,mood-sad,shake,bad || In the lab, the golden set is green. Outside, people write slang, send photos and make typing errors. || Lab में golden set pass है। बाहर लोग slang लिखते हैं, photos भेजते हैं और typing की गलतियाँ करते हैं। || 1 || Offline and online
+S why | Two Eyes See More
+L ~gold,us; +smp; >va,smp,Real answers; =smp; %smp,eye,pulse || Offline tests protect you before the release. Online measurement shows what is really happening. You need both. || Offline tests release से पहले बचाते हैं। Online measurement दिखाता है कि असल में क्या हो रहा है। दोनों चाहिए। || 1 || Offline and online
+S how | Step 1: Check a Part of the Real Answers
+L ~smp; >va,smp,1 of 100; %smp,filter,shake; "smp,By kind of task || Take one of a hundred real answers and let a judge check it. Look at each kind of task separately. || सौ असली जवाबों में से एक लीजिए और judge से जँचवाइए। हर तरह के काम को अलग देखिए। || - || Live sampling
+L !smp; "smp,Average 92, invoices 61; %smp,zoom-exclamation,pulse,bad || The average of ninety-two looks fine. But invoices have only sixty-one. An average hides the weak place. || बानवे का औसत ठीक लगता है। पर invoices में सिर्फ़ इकसठ है। औसत कमज़ोर जगह छिपा देता है। || - || Metric by task type
+S how | Step 2: Listen to Users
+L ~smp; +fb; >us,fb,Thumbs down; =fb; %fb,thumb-up,pulse || A thumb is a weak signal, because few people click. Stronger signals: they ask again, they correct it, they call a person. || Thumb कमज़ोर signal है, क्योंकि कम लोग click करते हैं। ज़्यादा मज़बूत: वे फिर पूछते हैं, सुधारते हैं, या इंसान को बुलाते हैं। || - || Explicit feedback, Implicit feedback
+S how | Step 3: An Honest Race
+L ~fb; +sp,vb; >us,sp; >sp,va,50 percent; >sp,vb,50 percent; =sp; %sp,arrows-split-2,shake || An A/B test: chance decides who gets version A and who gets B. At the same time, with one difference only. || A/B test: कौन version A पाएगा और कौन B, यह संयोग तय करता है। एक ही समय पर, और सिर्फ़ एक फर्क के साथ। || - || A/B test
+L ~sp; +stat; >va,stat; >vb,stat; %stat,chart-bar,pulse; "sp,Not after 40 users || Decide before you start: which number counts, and how many users you need. Do not end it on the first good day. || शुरू करने से पहले तय कीजिए: कौन सा number मायने रखता है, और कितने users चाहिए। पहले अच्छे दिन पर ही मत रोक दीजिए। || - || Sample size
+S how | Step 4: Watch the Other Numbers Too
+L !stat; "vb,More clicks, double cost; %vb,coins,shake,bad || Version B gets more clicks, but it costs twice as much and is slower. So define borders that must not break. || Version B पर ज़्यादा clicks हैं, पर खर्च दोगुना है और वह धीमा है। इसलिए ऐसी सीमाएँ तय कीजिए जो टूटनी नहीं चाहिए। || - || Guardrail metric
+S how | Step 5: Close the Circle
+L ~stat; >fb,gold,30 new cases; >smp,gold; =gold; %gold,refresh,spin || The best part: real failures go back into the golden set. So the test gets better each week. || सबसे अच्छी बात: असली गलतियाँ वापस golden set में जाती हैं। इससे test हर हफ़्ते बेहतर होता है। || - || Feedback loop
+S example | Shorter Answers
+L ~gold; >sp,va,Long; >sp,vb,Short; >vb,stat,18 percent fewer repeat questions; =vb,stat; %stat,trending-up,pulse || A team tests shorter answers for two weeks. Users ask again less often, and cost and safety stay the same. || एक team दो हफ़्ते छोटे जवाब आज़माती है। Users कम बार दोबारा पूछते हैं, और खर्च और सुरक्षा वही रहती है। || - || A/B test, Guardrail metric
+L ~vb,stat; =vb; >sp,vb,100 percent; >us,vb; =us; %us,circle-check,pulse,good || So the short version wins, and goes to all users, step by step. || इसलिए छोटा version जीतता है, और कदम-कदम पर सब users तक जाता है। || - ||
+S recap | From the Lab into Life
+L ~us,vb; P ONLINE QUALITY/Sample | judge 1 of 100/By task | no hidden average/Feedback | what people do/A/B test | one difference, chance/Before you start | number and size/Guardrails | cost, speed, safety/= Failures become tests || Sample, listen, compare honestly, and turn every real failure into a test. || Sample लीजिए, सुनिए, ईमानदारी से तुलना कीजिए, और हर असली गलती को test बनाइए। || - || Live sampling, Feedback loop
+U what|Online quality measures real answers for real users.
+U why|The lab never has all the questions of real life.
+U how|Check a random part of the answers.|Look at each task type.|Compare versions with an A/B test.|Watch guardrails.|Send failures back into the golden set.
+U example|1 percent of the chats go to a judge.|Repeat question within 2 minutes: a sign of a bad answer.|A/B: long against short answers.|Invoices 61, average 92: repair invoices first.
+G Offline and online|98 percent, Real answers|Offline means before the release, online means with real users.|Each one sees what the other misses.|Golden set first. Then sampling.|Lab and street.|Offline यानी release से पहले, online यानी असली users के साथ।
+G Live sampling|1 of 100, Sample|Live sampling checks a random part of the real answers.|You see quality every day.|Take 1 of 100. Judge it. Draw the curve.|300 chats a day.|Live sampling यानी असली जवाबों का एक हिस्सा जाँचना।
+G Metric by task type|Average 92, invoices 61, By kind of task|A metric by task type shows each kind of work separately.|An average hides weak places.|Label the task. Count per label.|Invoices 61, greetings 99.|हर तरह के काम का अलग number।
+G Explicit feedback|Thumbs down|Explicit feedback is what users say on purpose.|Few people do it, mostly angry ones.|Thumbs, stars, comments.|Thumbs down.|Explicit feedback यानी जो user जानबूझकर बताता है।
+G Implicit feedback||Implicit feedback is what users do.|It comes from everybody.|Asking again, copying, correcting, calling a person.|The same question again after one minute.|Implicit feedback यानी user के काम से मिला संकेत।
+G A/B test|50 percent|An A/B test compares two versions with groups chosen by chance.|The difference comes from the version, not from the day.|Split. Same time. One difference. Count.|Long against short.|A/B test यानी दो versions की ईमानदार तुलना।
+G Sample size|Not after 40 users|The sample size is the number of users in the test.|Too few users give chance results.|Calculate it before. Do not stop early.|2,000 per group.|Sample size यानी test में कितने users।
+G Guardrail metric|More clicks, double cost|A guardrail metric must not get worse.|A win in one number can hide a loss in another.|Name cost, speed, safety. Set a border.|Cost at most plus 5 percent.|Guardrail metric यानी जो number बिगड़ना नहीं चाहिए।
+G Feedback loop|30 new cases|A feedback loop brings real failures back into the tests.|The tests stay close to real life.|Find. Label. Add to the set. Run.|30 new cases per week.|Feedback loop यानी असली गलतियाँ वापस tests में।
+Q 2|The average quality is 92, but complaints about invoices grow. What do you do?|Show the quality for each task type|Raise the average|Ignore it|Hide the complaints|The average hides the weak place.
+Q 4|After two days, version B is ahead with 40 users. The plan said 2,000. What now?|Go on until the planned size|Stop and take B|Stop and take A|Change the metric|Early results are often luck.
+Q 5|B wins in clicks, but cost and safety are worse than the agreed borders. What do you do?|Do not release B|Release B at once|Hide the cost|Test only clicks|Guardrails must hold.
+Q 4|Version A ran in May, version B in June. Why is the comparison weak?|Other things may have changed between May and June|May is shorter|June is hot|It is fine|Both must run at the same time.
+Q 3|Only 1 percent of the users click on a thumb. Which signal helps more?|Users ask the same question again|The color of the button|The number of servers|The length of the name|Behaviour comes from all users.
+R 0|Why was the golden set green and the user sad?|Real questions look different|The user was wrong|The set was too red|The app was off|The lab misses slang and photos.
+R 0|What is offline testing?|Tests before the release|Tests without power|Tests by users|No tests|With a fixed list.
+R 0|What do real users send?|Typing errors, slang, photos|Only perfect sentences|Only numbers|Nothing|So look at real traffic.
+R 1|Can online measurement replace offline tests?|No, you need both|Yes|Yes, if it is cheap|Only in summer|Offline protects before the release.
+R 1|What does online show better?|Real behaviour|The source code|The past|The logo|New kinds of questions.
+R 1|Who suffers if you test only online?|Real users|Nobody|The golden set|The judge|They see all mistakes first.
+R 2|How do you choose the answers for sampling?|By chance|Only the best|Only the long ones|Only from friends|Otherwise the number is wrong.
+R 2|Who gives the marks?|A checked judge, and people for a part|The user's cat|Nobody|The logo|As in the last lesson.
+R 2|What does "by task type" show?|Weak places|The price|The names|The weather|Invoices were at 61.
+R 3|Which feedback is implicit?|The user corrects the text|A star|A thumb|A comment|It is behaviour.
+R 3|Why are thumbs a weak signal?|Few people click, mostly angry ones|They are too big|They cost money|They are secret|Not a picture of all users.
+R 3|The user calls a person after the bot. What does it suggest?|The bot did not help|All is well|The user is bored|The bot was fast|A strong sign.
+R 4|Who decides who gets A or B?|Chance|The boss|The user|The alphabet|Then the groups are equal.
+R 4|How many differences may A and B have?|1|5|As many as possible|0|Otherwise you do not know the reason.
+R 4|When do you choose the number that counts?|Before the start|At the end|When B wins|Never|No choosing afterwards.
+R 5|What is a guardrail metric?|A number that must not get worse|The main goal|A tool|A user|For example cost.
+R 5|Which are good guardrails?|Cost, speed, safety|Color, font, logo|Name, age, city|None|They protect you from a false win.
+R 5|B is better and all guardrails hold. What next?|Roll it out in steps|Give it to all in one second|Delete it|Test A again|Small steps, as always.
+R 6|Where do real failures go?|Into the golden set|Into the bin|To the press|Nowhere|The test gets better.
+R 6|How often do you add new cases?|Regularly, for example each week|Never|Once|Every ten years|Life changes.
+R 6|What happens to the set after a year of this?|It fits real life much better|It is empty|It is wrong|It is secret|That is the loop.
+R 7|What did the short answers improve?|Fewer repeat questions|More tokens|More errors|Longer chats|18 percent fewer.
+R 7|What stayed the same?|Cost and safety|Nothing|The answers|The users|The guardrails held.
+R 7|What would you test next?|One new, single idea|Ten ideas at once|Nothing ever|The logo|One difference per test.
+C The wrong winner|The test was stopped after one good morning.|Calculate the size before, run at least one full week, then decide.|The early winner turned out to be worse.
+C 92 percent, but the biggest customer leaves|He sends only invoices, and they were at 61.|Show quality by task type and by customer.|The weak place is repaired in a week.
+C More clicks, more cost|Only the click rate was watched.|Three guardrails: cost, speed, safety, with fixed borders.|A win must be a win in total.
+
+@ cd-25-cost | Cost and Latency | Cost at Scale | Pay for thinking only where it is needed. | CAC, BAT, EFF, RAT, GUI
+N us:Requests:envelope@A, rt:Router:i:route@B, sm:Small model:robot@F, bg:Big model:robot@G, ca:Cache:i:device-floppy@E, ba:Batch:i:truck@H, bill:Bill:coins@D, bud:Budget per customer:i:gauge@C
+F The Batch API costs 50 percent of the normal price.
+F Cache reads cost about 0.1 times the base input price on most models. A 5 minute write costs 1.25 times.
+F Routing sends easy questions to smaller models and hard ones to stronger models.
+F The exam guide lists cost modeling, routing and cascades, caching, batch and budgets per tenant.
+F Agents use about 4 times the tokens of a chat, multi-agent systems about 15 times.
+S what | Where Does the Money Go?
+L +us,bg,bill; >us,bg; >bg,bill; >us,bg; >bg,bill; !bill; #bill; %bill,trending-up,shake,bad || All requests go to the biggest model. The bill grows with every customer. || सारी requests सबसे बड़े model को जाती हैं। हर नए customer के साथ bill बढ़ता है। || - || Cost model
+L ~bill; %bill,calculator,pulse; "bill,Input + output, times calls || Write it as a formula: calls, times input and output tokens, times price. Then you see which part is big. || इसे formula की तरह लिखिए: calls, गुणा input और output tokens, गुणा price। तब दिखता है कि कौन सा हिस्सा बड़ा है। || - || Cost model
+S why | Cheap Calls, Expensive Tasks
+L >us,bg,Try 1; >us,bg,Try 2; >us,bg,Try 3; >bg,bill; "bill,Per solved case! || A cheap model that needs five tries is not cheap. Count the cost of one solved case, not of one call. || जो सस्ता model पाँच बार कोशिश करे, वह सस्ता नहीं है। एक call का नहीं, एक सुलझे हुए case का खर्च गिनिए। || - || Cost per solved case
+S how | Lever 1: Routing
+L +rt,sm; >us,rt; >rt,sm,Opening hours?; >rt,bg,Contract question; =rt,sm; %rt,route,shake || Easy questions go to the small model, hard ones to the big model. The router must be tested as well. || आसान सवाल छोटे model को, मुश्किल बड़े model को। Router को भी test करना ज़रूरी है। || 2 || Routing
+S how | Lever 2: A Cascade
+L ~rt; >rt,sm; >sm,bg,I am not sure; >bg,rt; %sm,ladder,pulse; =bg || A cascade: the small model tries first. A check looks at the result, and only if it fails, the big one is called. || Cascade: पहले छोटा model कोशिश करता है। एक check नतीजा देखता है, और fail हो, तभी बड़ा model बुलाया जाता है। || - || Cascade
+S how | Lever 3: Cache and Batch
+L ~sm,bg; +ca; >ca,bg,Manual; =ca; %ca,device-floppy,pulse || Long stable texts come from the cache. Reading costs about 0.1 times the normal input price on most models. || लंबे पक्के text cache से आते हैं। ज़्यादातर models पर पढ़ना सामान्य input price का लगभग 0.1 गुना है। || 1 || Prompt caching
+L ~ca; +ba; >us,ba,Night reports; =ba; #ba || Work without hurry goes to the batch, for 50 percent of the price. || जिस काम की जल्दी नहीं, वह batch में जाता है, 50 percent कीमत पर। || 0 || Batch API
+S how | Lever 4: A Budget for Each Customer
+L ~ba; +bud; >rt,bud,Customer A: 80 percent; >bud,bill; %bud,gauge,shake; =bud || Each customer gets a budget. At eighty percent there is a warning, at a hundred percent a plan: a smaller model, or a polite stop. || हर customer का एक budget होता है। अस्सी percent पर चेतावनी, सौ percent पर एक योजना: छोटा model, या विनम्रता से रोक। || - || Budget per tenant
+S how | Exam Trap: Cheap but Wrong
+L ~bud; >us,sm,Contract question; >sm,bill,Wrong answer; !sm; %sm,alert-triangle,shake || Before you use a smaller model, run your golden set with it. Saved money and wrong answers are no saving. || छोटा model लगाने से पहले उस पर अपना golden set चलाइए। पैसे बचे और जवाब गलत हों, तो वह बचत नहीं है। || - || Quality check
+S example | A Bill from 1,000 to 400
+L ~sm; >us,rt; >rt,sm,70 percent; >rt,bg,30 percent; >ca,bg; >us,ba; =bill,rt; "bill,1,000, then 400 || A support team pays a thousand a day. Seventy percent of the questions are easy, the manual is cached, and the reports run at night. Now it pays four hundred. || एक support team रोज़ हज़ार देती है। सत्तर percent सवाल आसान हैं, manual cache में है, और reports रात में चलती हैं। अब वह चार सौ देती है। || - || Routing, Batch API
+S recap | Four Levers
+L ~bill,rt; P COST/Measure | per solved case/Easy or hard | routing/Try small first | cascade/Same text | cache/No hurry | batch, 50 percent/Per customer | budget/= Quality check first || Measure per solved case, route, cache, batch, and give each customer a budget. || सुलझे हुए case पर खर्च नापिए, routing, cache, batch, और हर customer का budget। || - || Cost per solved case, Cascade
+U what|Cost architecture decides which model does which work at which price.
+U why|With many users, small wastes become big bills.
+U how|Write the formula.|Route and cascade.|Cache stable text.|Batch work without hurry.|Set budgets.
+U example|Opening hours: small model.|Contract check: big model.|10,000 product texts: batch.|Same manual in each call: cache.
+G Cost model|Input + output, times calls|A cost model is a formula for your bill.|You see the big part and can plan.|Calls times tokens times price, for each kind of work.|1,000 calls with 3,000 tokens.|Cost model यानी खर्च का formula।
+G Cost per solved case|Per solved case!|Cost per solved case counts all calls until the problem is solved.|Cheap calls can make expensive cases.|Add all tries. Divide by solved cases.|Five cheap tries or one good one.|एक सुलझे हुए case का कुल खर्च।
+G Routing|Opening hours?, Contract question|Routing sends each request to the fitting model.|Easy work need not be expensive.|Classify. Choose. Test the router.|Greeting: small. Law: big.|Routing यानी सही model चुनना।
+G Cascade|I am not sure|A cascade tries the small model first and climbs only if needed.|Most cases end early.|Small. Check. Big if it fails.|JSON is not valid: next step.|Cascade यानी पहले छोटा, ज़रूरत हो तो बड़ा।
+G Prompt caching|Manual|Prompt caching reuses the stable start of a prompt.|Repeated input gets much cheaper.|Stable first, new last.|A manual in each call.|Prompt caching एक जैसे text को सस्ता करता है।
+G Batch API|Night reports|The Batch API works later at half price.|Many jobs have no hurry.|Collect. Send. Fetch the results.|Reports at night.|Batch API बाद में आधी कीमत पर।
+G Budget per tenant|Customer A: 80 percent|A budget per tenant is a cost limit for one customer.|One customer cannot eat up the profit.|Count. Warn at 80 percent. Act at 100.|A smaller model after the limit.|हर ग्राहक की खर्च सीमा।
+G Quality check|Wrong answer|A quality check compares the cheap way with your golden set.|Savings must not break answers.|Run the set. Compare. Then switch.|Small model: 97 percent on easy questions.|Quality check यानी सस्ता तरीका भी सही है या नहीं।
+Q 2|Model S costs a third per call, but needs four tries for one solved case. Model B needs one. Which is cheaper per case?|Model B|Model S|Both the same|Nobody can say|4 times one third is more than 1.
+Q 5|A nightly job of 20,000 summaries runs with live calls. What is the easiest saving?|Move it to the Batch API|A shorter company name|More retries|A second key|50 percent less for work without hurry.
+Q 7|A colleague wants to switch all traffic to a small model today. What do you do first?|Run the golden set by task type|Say yes|Say no forever|Delete the big model|Check where the small one is good enough.
+Q 4|How does a cascade decide to call the big model?|A check on the result of the small model fails|By chance|Each time|Never|Climb only if needed.
+Q 6|One customer causes 60 percent of the cost at a flat price. Which control helps?|A budget for each tenant with a plan at the limit|A bigger limit|A new logo|Longer answers|See it, warn, act.
+R 0|What does a cost model contain?|Calls, tokens, price|Names, ages|Colors|Weather|Multiply them.
+R 0|Which is usually more expensive per token?|Output|Input|Both are free|The request ID|Long answers cost.
+R 0|What do you do first to save money?|Measure where it goes|Change everything|Fire the team|Buy a cache|Find the big part.
+R 1|Which number is best?|Cost per solved case|Cost per letter|Cost per day only|Cost per user name|It includes all tries.
+R 1|A cheap call fails 4 of 5 times. What is it?|Expensive|Cheap|Free|Fast|Count all tries.
+R 1|Which work uses many tokens?|Agents with many rounds|One greeting|A single word|A yes or no|About 4 times a chat, teams about 15.
+R 2|Which question goes to the small model?|When do you open?|Is clause 14 valid?|Why did the server crash?|Compare three contracts|Easy and frequent.
+R 2|What must you test besides the models?|The router|The chairs|The logo|The office|A wrong route is a wrong answer.
+R 2|What do you do with uncertain cases?|Send them to the stronger model|Delete them|Send them to nobody|Roll a dice|Safe side.
+R 3|Who tries first in a cascade?|The small model|The big model|The user|The judge|Climb if needed.
+R 3|What do you need between the steps?|A reliable check|A long break|A new key|A person each time|For example: is the JSON valid?
+R 3|When is a cascade bad?|When most cases need the big model anyway|When all is easy|Always|Never|Then you pay twice.
+R 4|What does the cache save?|Repeated input|Output|Users|Tests|The manual in each call.
+R 4|What does the batch need?|Time|A person|A bigger screen|Nothing|Results come later.
+R 4|Can you use cache and batch together?|Yes, hits are possible but not certain|No, never|Only at night|Only once|Best effort.
+R 5|What happens at 80 percent of the budget?|A warning|Nothing|All is deleted|A new customer|Time to act.
+R 5|What is a fair plan at 100 percent?|A smaller model or a clear message|Silence|Wrong answers|A higher price without a word|Decide it before.
+R 5|Where do you count the cost per customer?|At the gateway|In the prompt|On paper|Nowhere|One door for all calls.
+R 6|What is a false saving?|Cheaper, but wrong answers|Batch at night|A cache hit|A shorter prompt that works|Errors cost more.
+R 6|How do you prove that the small model is enough?|With the golden set for this task type|With one question|With the price list|With hope|Per type, not in total.
+R 6|The small model is good for 70 percent of the types. What do you do?|Use it for these types only|Use it for all|Use it for none|Average it|This is routing.
+R 7|How big was the saving in the example?|60 percent|10 percent|400 percent|0|From 1,000 to 400.
+R 7|Which three levers were used?|Routing, cache, batch|Color, font, logo|Vote, judge, gate|Lock, key, door|Together they add up.
+R 7|What must be checked afterwards?|Quality, next to the cost|Only the bill|Nothing|The weather|Both numbers together.
+C The bill grows faster than the customers|A new agent feature used twelve calls per question.|Show cost per solved case for each feature and set a limit for rounds.|The feature now needs five calls.
+C We saved 50 percent and lost customers|All traffic went to the small model.|Route by task type, and keep hard questions on the big model.|35 percent saved, quality unchanged.
+C One customer eats the profit|He sent huge files at a flat price.|Budget per tenant, warning at 80 percent, batch for big files.|Fair for all, and no surprise at the end of the month.
+
+@ cd-26-latency | Cost and Latency | Latency: Make It Feel Fast | Find out which seconds hurt and remove them. | STR, EFO, CAC, TOO, GUI
+N us:User:person@A, app:Your app:laptop@B, llm:Claude model:robot@C, t1:Tool 1:gear@F, t2:Tool 2:gear@G, t3:Tool 3:gear@H, clk:Clock:clock@D, dial:Effort:i:adjustments@E
+F Streaming sends the response in small pieces as server-sent events while Claude writes.
+F The effort levels are low, medium, high, xhigh and max. Higher effort uses more tokens and more time.
+F Effort influences all output tokens: text, tool calls and thinking.
+F Claude can ask for several tools in one response, and your code can run them at the same time.
+F Run a tool call only when the stop reason is tool_use. Collect partial tool input until the block is complete.
+F An error can arrive in the middle of a stream, after status 200.
+F Keep the effort constant in a cached conversation, because a change can break the cache.
+S what | Twelve Seconds of Silence
+L +us,app,llm; +clk; >us,app; >app,llm; >llm,app; >app,us,12 seconds later; !us; %us,mood-sad,shake,bad || The user presses the button. For twelve seconds nothing happens. He thinks that the app is broken. || User button दबाता है। बारह सेकंड तक कुछ नहीं होता। उसे लगता है कि app खराब है। || - || Latency
+S why | Two Different Clocks
+L ~us; "clk,First word: 1 s; %clk,hourglass,flip || There are two times. Time to first token: when does something appear? And total time: when is all finished? || दो अलग समय हैं। Time to first token: पहली चीज़ कब दिखती है? और total time: सब कब पूरा होता है? || - || Time to first token, Total latency
+L "clk,All: 12 s; %app,target,pulse || A chat needs a quick first word. A program that reads the result needs a short total time. || Chat को पहला शब्द जल्दी चाहिए। जो program result पढ़ता है, उसे कम total time चाहिए। || - || Time to first token, Total latency
+S how | Step 1: Streaming
+L >llm,app,The; >app,us,The; >llm,app,order; >app,us,order; =us; %app,player-play,pulse || With streaming, the words arrive while Claude writes. The total time is the same, but it feels fast. || Streaming में शब्द लिखते-लिखते ही आते हैं। कुल समय वही है, पर तेज़ लगता है। || 0 || Streaming
+L ~us; >llm,app,Half a tool call; !app; %app,hand-stop,shake,bad || Two traps: an error can come in the middle of the stream, and a tool call may run only when it is complete. || दो traps: error stream के बीच में भी आ सकता है, और tool call तभी चलाइए जब वह पूरी हो। || - || Streaming, Partial tool input
+S how | Step 2: Tools at the Same Time
+L ~app; +t1,t2,t3; >app,t1; >app,t2; >app,t3; !t1,t2,t3; "app,2 + 2 + 2 = 6 s || Three tools, one after the other, two seconds each: six seconds. || तीन tools, एक के बाद एक, हर एक दो सेकंड: छह सेकंड। || - || Sequential calls
+L ~t1,t2,t3; *; >app,t1; >app,t2; >app,t3; =t1,t2,t3; "app,All together: 2 s; %app,arrows-split-2,pulse || If they do not need each other, run them together: two seconds. || अगर उन्हें एक-दूसरे की ज़रूरत नहीं, तो साथ चलाइए: दो सेकंड। || - || Parallel tools
+S how | Step 3: The Right Effort
+L ~t1,t2,t3; +dial; >dial,llm,low, medium, high; =dial; %dial,adjustments,shake || With the effort setting, you say how hard Claude should think. A greeting needs little, a proof needs much. || Effort setting से आप बताते हैं कि Claude कितना सोचे। नमस्ते के लिए कम, किसी proof के लिए ज़्यादा। || 1 || Effort
+S how | Step 4: Less to Read, Less to Write
+L ~dial; >app,llm,Short, cached prompt; >llm,app,Short answer; =llm; %llm,scissors,shake || Output takes the most time. So ask for a short answer. And a cached start makes the first word come earlier. || सबसे ज़्यादा समय लिखने में जाता है। इसलिए छोटा जवाब माँगिए। और cache किया हुआ शुरुआती हिस्सा पहला शब्द जल्दी लाता है। || - || Output length, Prompt caching
+S example | From Twelve Seconds to Four
+L ~llm; >app,llm; *; >app,t1; >app,t2; >app,t3; >llm,app; >app,us,First word after 1 s; =us,app; "clk,All: 4 s || The travel app now streams, runs three searches together, and uses lower effort for simple questions. Twelve seconds become four. || Travel app अब streaming करता है, तीन searches साथ चलाता है, और आसान सवालों पर कम effort लगाता है। बारह सेकंड चार बन जाते हैं। || - || Parallel tools, Streaming
+S recap | Where Are the Seconds?
+L ~us,app; P LATENCY/First word | streaming, cache/Total | shorter output/Tools | in parallel/Easy question | lower effort/Look at | the slowest 5 percent/Trace | shows the slow span/= Measure, then cut || Stream for people, run tools together, choose the right effort, and write less. || लोगों के लिए streaming, tools साथ में, सही effort, और कम लिखना। || - || Time to first token, Effort
+U what|Latency is the time until the answer. There is the first word and the total time.
+U why|People leave when nothing happens, and agents add up many small times.
+U how|Measure first word and total time.|Stream the answer.|Run independent tools together.|Lower the effort for easy work.|Ask for short output.
+U example|Chat: streaming, first word after 1 second.|Three searches: together instead of one by one.|Classification: low effort and one word as answer.|Report for a program: no streaming needed, but short output.
+G Latency|12 seconds later|Latency is the time that something takes.|Slow feels broken.|Measure. Find the slow part. Cut it.|12 seconds until the answer.|Latency यानी कितना समय लगता है।
+G Time to first token|First word: 1 s, TTFT|Time to first token is the time until the first word.|It decides how fast a chat feels.|Streaming, cache, shorter input.|1 second.|पहला शब्द आने तक का समय।
+G Total latency|All: 12 s, All: 4 s|Total latency is the time until everything is finished.|Programs need the whole answer.|Shorter output, parallel tools, right effort.|4 seconds.|Total latency यानी पूरा होने तक का समय।
+G Streaming||Streaming sends the answer piece by piece.|The user sees progress at once.|Open the stream. Show each piece. Check the end.|Words appear one after the other.|Streaming यानी जवाब टुकड़ों में आना।
+G Partial tool input|Half a tool call|Partial tool input is an unfinished tool call in a stream.|Running it is dangerous.|Collect the pieces. Run only when it is complete.|{"city": "Pu|Partial tool input यानी अधूरी tool call।
+G Sequential calls|2 + 2 + 2 = 6 s|Sequential calls run one after the other.|The times add up.|Needed only if B needs the result of A.|6 seconds.|Sequential यानी एक के बाद एक।
+G Parallel tools|All together: 2 s|Parallel tools run at the same time.|Only the slowest one counts.|Check that they are independent. Start all. Collect.|2 seconds.|Parallel tools यानी एक साथ।
+G Effort|low, medium, high|Effort says how much Claude should think and write.|Too much is slow and expensive, too little is weak.|Test the levels with your evals.|Low for a greeting.|Effort यानी Claude कितना सोचे।
+G Output length|Short answer|Output length is the number of tokens that Claude writes.|Writing takes most of the time.|Ask for a short form. Set a limit.|Three sentences.|Output length यानी जवाब की लंबाई।
+G Prompt caching|Short, cached prompt|Prompt caching reuses the start of a prompt.|The first word comes earlier.|Stable text first.|A cached manual.|Prompt caching से पहला शब्द जल्दी आता है।
+Q 2|Users of a chat complain about silence, the total time is acceptable. What helps most?|Streaming|A longer prompt|The Batch API|A second judge|The first word comes early.
+Q 3|Three independent queries take 3, 4 and 5 seconds. How long do they take in parallel?|About 5 seconds|12 seconds|3 seconds|1 second|The slowest one counts.
+Q 4|A classifier answers with one word, but uses max effort. What do you try?|Lower effort, checked with your evals|More tools|A longer answer|Streaming|Simple work needs less thinking.
+Q 2|A stream started with status 200 and then broke. What must your code be able to do?|Handle an error in the middle of the stream|Ignore it|Show it as finished|Trust the status|After 200 an error event can still come.
+Q 1|A program parses the full JSON result. Which time matters?|The total time|The time to first token|The time of day|None|It cannot start with half a JSON.
+R 0|What did the user think after 12 seconds?|The app is broken|How nice|The answer is good|Nothing|Silence feels like an error.
+R 0|What is latency?|The time that something takes|A price|A tool|A language|Shorter is better.
+R 0|What do you do first?|Measure where the seconds go|Buy a server|Change the logo|Guess|The trace shows it.
+R 1|Which time matters in a chat?|Time to first token|Total time only|The year|None|People see progress.
+R 1|Which time matters for a nightly program?|Total time, if at all|First token|Both are vital|The time of the user|Nobody is watching.
+R 1|Does streaming shorten the total time?|Not really|Yes, by half|Yes, to zero|It doubles it|It feels faster.
+R 2|How does the text arrive with streaming?|In small pieces|By post|All at once at the end|As a photo|While Claude writes.
+R 2|When may you run a tool call from a stream?|When it is complete|At the first letter|After half|Always|Check the stop reason.
+R 2|What do you show if the stream breaks?|A clear message and a way to continue|Nothing|The half text as final|A bill|Be honest.
+R 3|Which calls can run together?|Independent ones|All, always|None|Only the first|B must not need A.
+R 3|2, 2 and 2 seconds, one after the other. How long?|6 seconds|2 seconds|8 seconds|1 second|Times add up.
+R 3|Call B needs the customer number from call A. What do you do?|A first, then B|Both together|Only B|Neither|They depend on each other.
+R 4|What does low effort bring?|Speed and lower cost|More depth|A longer text|More tools|For simple work.
+R 4|How do you find the right level?|Test the levels with your evals|Always max|Always low|Ask the user|Quality and time together.
+R 4|You change the effort in the middle of a cached chat. What can happen?|The cache can break|Nothing|The key changes|The user logs out|Keep it constant.
+R 5|What takes the most time in long answers?|Writing the output|Reading the key|The logo|The request ID|Each token takes time.
+R 5|How do you get a shorter answer?|Ask for a form, for example three sentences|Shout|Use a bigger model|Send it twice|Say what you want.
+R 5|What does a cached start improve?|The time to the first word|The length of the answer|The quality|The colors|Less to process.
+R 6|What were the three changes in the example?|Streaming, parallel tools, lower effort|New logo, new name, new font|More users, more tools, more text|None|12 became 4.
+R 6|Which change made the first word fast?|Streaming|Parallel tools|A new office|The clock|It appears at once.
+R 6|What do you check after making it faster?|That the quality is still good|Nothing|The weather|The chairs|Fast and wrong is no win.
+C "The bot is dead"|Users closed the window after five seconds, although the answer came after nine.|Stream the text and show what is happening: searching, reading, writing.|Far fewer users leave, with the same total time.
+C An agent needs one minute|Six searches ran one by one.|Let Claude ask for them together, and run them in parallel.|The minute becomes twenty seconds.
+C Average 2 seconds, but complaints|The slowest five percent needed thirty seconds, because of one tool.|Look at the slowest cases, set a time limit for the tool, and return a clear error.|Nobody has to sit there for thirty seconds.

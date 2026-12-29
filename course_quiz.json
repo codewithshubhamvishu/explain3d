@@ -1,0 +1,1924 @@
+{
+ "w1-genai-revolution": [
+  {
+   "scene": 0,
+   "q": "What is a prompt?",
+   "options": [
+    "A request in normal language",
+    "A type of computer chip",
+    "A list of passwords",
+    "A finished picture"
+   ],
+   "answer": 0,
+   "why": "You write what you want, and the AI answers it."
+  },
+  {
+   "scene": 1,
+   "q": "What can generative AI do that a spam filter cannot?",
+   "options": [
+    "Count the emails",
+    "Write a whole new email",
+    "Put a label on an email",
+    "Sort emails into two groups"
+   ],
+   "answer": 1,
+   "why": "Older machine learning labels things. Generative AI creates."
+  },
+  {
+   "scene": 4,
+   "q": "What does a tokenizer do?",
+   "options": [
+    "It stores the password",
+    "It checks the spelling",
+    "It translates into Hindi",
+    "It cuts text into small pieces"
+   ],
+   "answer": 3,
+   "why": "Every piece is a token and gets a number."
+  },
+  {
+   "scene": 5,
+   "q": "What is the main job of a large language model?",
+   "options": [
+    "To draw a diagram",
+    "To delete old text",
+    "To predict the next token",
+    "To search the internet"
+   ],
+   "answer": 2,
+   "why": "It predicts again and again until the answer is complete."
+  },
+  {
+   "scene": 7,
+   "q": "What is a foundation model?",
+   "options": [
+    "The first page of a course",
+    "A building plan",
+    "A large base model that serves many tools",
+    "A model for only one small task"
+   ],
+   "answer": 2,
+   "why": "The same base can be adapted for chat, summaries or code."
+  }
+ ],
+ "w1-lesson-01": [
+  {
+   "scene": 2,
+   "q": "What could chatbots do in the 1960s?",
+   "options": [
+    "Write poems about anything",
+    "Only look for keywords",
+    "Understand long texts",
+    "Create images"
+   ],
+   "answer": 1,
+   "why": "Real learning from data came much later."
+  },
+  {
+   "scene": 3,
+   "q": "What does the model work with after the tokenizer?",
+   "options": [
+    "Pictures of letters",
+    "Whole pages",
+    "Sound waves",
+    "Numbers"
+   ],
+   "answer": 3,
+   "why": "Each token becomes a number."
+  },
+  {
+   "scene": 4,
+   "q": "Why can the same prompt give different answers?",
+   "options": [
+    "The keyboard is different",
+    "The model gets tired",
+    "A little randomness is used when a token is chosen",
+    "The internet is slow"
+   ],
+   "answer": 2,
+   "why": "It keeps the answers varied."
+  },
+  {
+   "scene": 5,
+   "q": "What is the output of the model called?",
+   "options": [
+    "Keyword",
+    "Prompt",
+    "Tokenizer",
+    "Completion"
+   ],
+   "answer": 3,
+   "why": "Your input is the prompt, the output is the completion."
+  },
+  {
+   "scene": 6,
+   "q": "The AI names a book about your small town. What do you do?",
+   "options": [
+    "Trust it, the title looks perfect",
+    "Check if the book really exists",
+    "Ask for a longer title",
+    "Order ten copies"
+   ],
+   "answer": 1,
+   "why": "A model can invent things in a confident tone."
+  }
+ ],
+ "w1-lesson-02": [
+  {
+   "scene": 1,
+   "q": "Why not always take the biggest model?",
+   "options": [
+    "Big models have no provider",
+    "For a small task it only costs more",
+    "Big models cannot write",
+    "It is forbidden"
+   ],
+   "answer": 1,
+   "why": "The choice depends on task, data and budget."
+  },
+  {
+   "scene": 2,
+   "q": "What is true for an open model?",
+   "options": [
+    "It always runs at the provider",
+    "You can download it, but you run it yourself",
+    "It has no weights",
+    "Nobody may change it"
+   ],
+   "answer": 1,
+   "why": "A proprietary model runs at the provider."
+  },
+  {
+   "scene": 3,
+   "q": "Which model type is like a writer?",
+   "options": [
+    "A decoder, such as GPT",
+    "A tokenizer",
+    "An encoder, such as BERT",
+    "A database"
+   ],
+   "answer": 0,
+   "why": "An encoder understands text but does not write well."
+  },
+  {
+   "scene": 5,
+   "q": "How do you choose between three models?",
+   "options": [
+    "Take the newest name",
+    "Take the one with the best advertising",
+    "Test them on your own data",
+    "Ask for the longest answer"
+   ],
+   "answer": 2,
+   "why": "Measure quality, speed and cost."
+  },
+  {
+   "scene": 7,
+   "q": "School rules change every month. What fits best?",
+   "options": [
+    "A bigger screen",
+    "Training from scratch",
+    "RAG",
+    "No model at all"
+   ],
+   "answer": 2,
+   "why": "RAG gives the model the newest data."
+  }
+ ],
+ "w1-lesson-03": [
+  {
+   "scene": 1,
+   "q": "Which one is a possible harm of AI?",
+   "options": [
+    "Too many colors on the screen",
+    "A slow keyboard",
+    "Short file names",
+    "Wrong facts in a confident tone"
+   ],
+   "answer": 3,
+   "why": "Harmful content and unfair results are the other two."
+  },
+  {
+   "scene": 2,
+   "q": "What do you do in the step \"measure\"?",
+   "options": [
+    "Run many different prompts and mark bad answers",
+    "Buy a bigger server",
+    "Write the advertising",
+    "Delete all prompts"
+   ],
+   "answer": 0,
+   "why": "Strange prompts belong in the test too."
+  },
+  {
+   "scene": 3,
+   "q": "Which one belongs to the four layers against harm?",
+   "options": [
+    "A longer title",
+    "A second mouse",
+    "Safety filters",
+    "A louder voice"
+   ],
+   "answer": 2,
+   "why": "Model, filters, metaprompt and screen design."
+  },
+  {
+   "scene": 5,
+   "q": "What is important after the launch?",
+   "options": [
+    "Hide the errors",
+    "Keep watching, and one person can switch it off",
+    "Nothing, the work is finished",
+    "Remove all logs"
+   ],
+   "answer": 1,
+   "why": "That is the step \"operate\"."
+  },
+  {
+   "scene": 6,
+   "q": "What went wrong with the Titanic question?",
+   "options": [
+    "The student typed too fast",
+    "The AI said nothing",
+    "The ship was too small",
+    "The AI invented a hero"
+   ],
+   "answer": 3,
+   "why": "Many people survived. Testing shows such errors."
+  }
+ ],
+ "w1-lesson-04": [
+  {
+   "scene": 0,
+   "q": "What is prompt engineering?",
+   "options": [
+    "Learning to type faster",
+    "Building a new model",
+    "Improving prompts until answers are reliably good",
+    "Repairing computers"
+   ],
+   "answer": 2,
+   "why": "You try, change something, and try again."
+  },
+  {
+   "scene": 3,
+   "q": "What does a base model do with your text?",
+   "options": [
+    "It deletes it",
+    "It translates it",
+    "It only continues it",
+    "It always follows your order"
+   ],
+   "answer": 2,
+   "why": "An instruction-tuned model has learned to follow requests."
+  },
+  {
+   "scene": 4,
+   "q": "What does the system message set?",
+   "options": [
+    "The speed of the internet",
+    "The role of the AI",
+    "The price",
+    "The color of the screen"
+   ],
+   "answer": 1,
+   "why": "For example: you are a friendly teacher."
+  },
+  {
+   "scene": 4,
+   "q": "What is a cue?",
+   "options": [
+    "A type of model",
+    "A hidden password",
+    "The first words of the answer",
+    "The last question of a test"
+   ],
+   "answer": 2,
+   "why": "The model continues exactly in that form."
+  },
+  {
+   "scene": 5,
+   "q": "Why do you ask for a fixed format?",
+   "options": [
+    "It needs no prompt",
+    "It makes the model bigger",
+    "It hides mistakes",
+    "A program can use the answer directly"
+   ],
+   "answer": 3,
+   "why": "The answer always comes in the same shape."
+  }
+ ],
+ "w1-lesson-05": [
+  {
+   "scene": 0,
+   "q": "What is zero-shot?",
+   "options": [
+    "A prompt without words",
+    "An answer without mistakes",
+    "A model without data",
+    "A prompt without examples"
+   ],
+   "answer": 3,
+   "why": "You ask directly."
+  },
+  {
+   "scene": 2,
+   "q": "What does chain-of-thought mean?",
+   "options": [
+    "The chat is deleted",
+    "The model goes step by step",
+    "Two models are joined",
+    "The model answers in one word"
+   ],
+   "answer": 1,
+   "why": "The small steps make a hard task easier."
+  },
+  {
+   "scene": 3,
+   "q": "The AI does not know your products. What helps?",
+   "options": [
+    "Set a high temperature",
+    "Ask the same thing louder",
+    "Use fewer words",
+    "Put your own facts into the prompt"
+   ],
+   "answer": 3,
+   "why": "This technique is called generated knowledge."
+  },
+  {
+   "scene": 5,
+   "q": "What is self-refine?",
+   "options": [
+    "The computer restarts",
+    "The model improves its own first answer",
+    "The prompt gets shorter each time",
+    "The user writes the answer"
+   ],
+   "answer": 1,
+   "why": "Ask for three weak points, then for a better version."
+  },
+  {
+   "scene": 6,
+   "q": "Which temperature is good for code and facts?",
+   "options": [
+    "The highest one",
+    "It never matters",
+    "A high one",
+    "A low one"
+   ],
+   "answer": 3,
+   "why": "Low means predictable answers."
+  }
+ ],
+ "w1-lesson-06": [
+  {
+   "scene": 0,
+   "q": "What can a text generation app do that an old app cannot?",
+   "options": [
+    "Print a page",
+    "Store a file",
+    "Understand normal sentences",
+    "Show a button"
+   ],
+   "answer": 2,
+   "why": "An old app knows only the commands that were built in."
+  },
+  {
+   "scene": 2,
+   "q": "What is an API?",
+   "options": [
+    "A list of users",
+    "A door through which your app reaches the model",
+    "A picture format",
+    "A type of recipe"
+   ],
+   "answer": 1,
+   "why": "The prompt goes in, the text comes back."
+  },
+  {
+   "scene": 3,
+   "q": "Where does an API key belong?",
+   "options": [
+    "On the start page",
+    "In an email to all",
+    "In the safe settings of the computer",
+    "In the code"
+   ],
+   "answer": 2,
+   "why": "The key is secret, like the key of your house."
+  },
+  {
+   "scene": 5,
+   "q": "How does the recipe app become flexible?",
+   "options": [
+    "The user writes the code",
+    "The user's choices are put into the prompt",
+    "The app shows old recipes",
+    "The model is trained again each day"
+   ],
+   "answer": 1,
+   "why": "Number, ingredients and filter come from the user."
+  },
+  {
+   "scene": 6,
+   "q": "Why do you set a limit for the length?",
+   "options": [
+    "The key gets longer",
+    "The screen could break",
+    "Long texts are forbidden",
+    "Every token costs money"
+   ],
+   "answer": 3,
+   "why": "A limit keeps the cost low."
+  }
+ ],
+ "w1-lesson-07": [
+  {
+   "scene": 0,
+   "q": "What is special about an AI chat app?",
+   "options": [
+    "It follows only fixed rules",
+    "It can only track packages",
+    "It understands the context",
+    "It works without a model"
+   ],
+   "answer": 2,
+   "why": "You can speak freely with it."
+  },
+  {
+   "scene": 2,
+   "q": "What does a ready SDK do?",
+   "options": [
+    "It connects your app to the model",
+    "It replaces the users",
+    "It prints the chat",
+    "It writes your diary"
+   ],
+   "answer": 0,
+   "why": "You do not have to start from zero."
+  },
+  {
+   "scene": 3,
+   "q": "What should happen with private data in a chat?",
+   "options": [
+    "It is shown to everybody",
+    "It is sent to friends",
+    "It must not stay forever",
+    "It is used in advertising"
+   ],
+   "answer": 2,
+   "why": "Memory is useful, but it needs a limit."
+  },
+  {
+   "scene": 4,
+   "q": "Which one makes a chat app usable for more people?",
+   "options": [
+    "Tiny letters",
+    "Speech to text and keyboard control",
+    "Only difficult words",
+    "A secret menu"
+   ],
+   "answer": 1,
+   "why": "An app must work for everyone."
+  },
+  {
+   "scene": 6,
+   "q": "What do you measure after the launch?",
+   "options": [
+    "The length of the app name",
+    "The weight of the laptop",
+    "Speed, errors and happy users",
+    "The number of colors"
+   ],
+   "answer": 2,
+   "why": "And you ask the users themselves."
+  }
+ ],
+ "w1-lesson-08": [
+  {
+   "scene": 0,
+   "q": "What does semantic search look for?",
+   "options": [
+    "The file size",
+    "The meaning",
+    "Only the exact words",
+    "The newest file"
+   ],
+   "answer": 1,
+   "why": "It understands \"my dream car\" as the car you want to buy."
+  },
+  {
+   "scene": 2,
+   "q": "Why does each part keep some words of the next part?",
+   "options": [
+    "To hide the text",
+    "So that no thought is cut in half",
+    "To fill the memory",
+    "To make the video longer"
+   ],
+   "answer": 1,
+   "why": "This is called an overlap."
+  },
+  {
+   "scene": 3,
+   "q": "What is an embedding?",
+   "options": [
+    "A type of screen",
+    "A keyword",
+    "A list of numbers that holds the meaning",
+    "A video format"
+   ],
+   "answer": 2,
+   "why": "Similar meanings get similar numbers."
+  },
+  {
+   "scene": 5,
+   "q": "Which parts win the search?",
+   "options": [
+    "The first ones in the list",
+    "The ones nearest to the question",
+    "The oldest ones",
+    "The longest ones"
+   ],
+   "answer": 1,
+   "why": "Cosine similarity measures how near they are."
+  },
+  {
+   "scene": 4,
+   "q": "What is stored together with the vector?",
+   "options": [
+    "Nothing else",
+    "The password of the student",
+    "The electricity bill",
+    "The text, a summary and the link"
+   ],
+   "answer": 3,
+   "why": "So the app can show the video and the right minute."
+  }
+ ],
+ "w1-lesson-09": [
+  {
+   "scene": 2,
+   "q": "With what does the image model start?",
+   "options": [
+    "A finished photo",
+    "A text file",
+    "Pure noise",
+    "A white page with a frame"
+   ],
+   "answer": 2,
+   "why": "It removes the noise step by step."
+  },
+  {
+   "scene": 3,
+   "q": "In which form does the picture come back?",
+   "options": [
+    "As a long text called base64",
+    "As a password",
+    "As a sound",
+    "On paper"
+   ],
+   "answer": 0,
+   "why": "Your code turns it into a picture file."
+  },
+  {
+   "scene": 4,
+   "q": "Which prompt gives more similar results?",
+   "options": [
+    "One with place, color and light",
+    "One without words",
+    "One with two words",
+    "One with only a question mark"
+   ],
+   "answer": 0,
+   "why": "The more exact the words, the less is left to chance."
+  },
+  {
+   "scene": 5,
+   "q": "What is a mask for?",
+   "options": [
+    "It hides the user",
+    "It deletes the prompt",
+    "It marks the place that should change",
+    "It makes the picture bigger"
+   ],
+   "answer": 2,
+   "why": "The rest is meant to stay the same."
+  },
+  {
+   "scene": 6,
+   "q": "Children use the app. What do you add?",
+   "options": [
+    "A higher price",
+    "More noise",
+    "A slower start",
+    "Safety rules and a filter"
+   ],
+   "answer": 3,
+   "why": "A metaprompt adds the rules before every request."
+  }
+ ],
+ "w1-lesson-10": [
+  {
+   "scene": 0,
+   "q": "What is low code?",
+   "options": [
+    "An app without users",
+    "Writing every line by hand",
+    "Code with small letters",
+    "Building an app from ready blocks"
+   ],
+   "answer": 3,
+   "why": "It takes days or weeks instead of months."
+  },
+  {
+   "scene": 1,
+   "q": "Who profits from low code?",
+   "options": [
+    "Only professional programmers",
+    "Only game makers",
+    "Nobody",
+    "A teacher who is no programmer"
+   ],
+   "answer": 3,
+   "why": "She can build her own app for the task list."
+  },
+  {
+   "scene": 3,
+   "q": "How do you begin with Copilot?",
+   "options": [
+    "Draw the logo",
+    "Write a thousand lines of code",
+    "Say in one sentence what you need",
+    "Buy a server"
+   ],
+   "answer": 2,
+   "why": "It suggests a table with fields and sample data."
+  },
+  {
+   "scene": 4,
+   "q": "What does the invoice flow do by itself?",
+   "options": [
+    "It calls the supplier",
+    "It pays every bill",
+    "It deletes the emails",
+    "It reads supplier and amount and fills a table"
+   ],
+   "answer": 3,
+   "why": "The finance team then gets a message."
+  },
+  {
+   "scene": 5,
+   "q": "What can ready models in AI Builder read?",
+   "options": [
+    "Your thoughts",
+    "Handwriting on walls only",
+    "Invoices and scanned text",
+    "Locked phones"
+   ],
+   "answer": 2,
+   "why": "You can also train your own model."
+  }
+ ],
+ "w1-lesson-11": [
+  {
+   "scene": 1,
+   "q": "Why can a model alone not tell today's weather?",
+   "options": [
+    "Weather is secret",
+    "It has no screen",
+    "It dislikes rain",
+    "It learned only from old data"
+   ],
+   "answer": 3,
+   "why": "It needs a function that brings fresh data."
+  },
+  {
+   "scene": 2,
+   "q": "Why is a changing format a problem?",
+   "options": [
+    "A person cannot read it",
+    "A program that reads it breaks",
+    "It is always wrong",
+    "It costs more tokens"
+   ],
+   "answer": 1,
+   "why": "3.7 and 3.7 GPA look different to a program."
+  },
+  {
+   "scene": 3,
+   "q": "What do you describe to the model first?",
+   "options": [
+    "The color of the app",
+    "Name, purpose and values of your function",
+    "The history of the company",
+    "Your bank account"
+   ],
+   "answer": 1,
+   "why": "Then it knows when the function fits."
+  },
+  {
+   "scene": 4,
+   "q": "What does the model return in step two?",
+   "options": [
+    "The finished database",
+    "The weather map",
+    "A new model",
+    "The function name and the values"
+   ],
+   "answer": 3,
+   "why": "It does not run anything itself."
+  },
+  {
+   "scene": 5,
+   "q": "Who runs the real function?",
+   "options": [
+    "The user by hand",
+    "The keyboard",
+    "The model",
+    "Your own code"
+   ],
+   "answer": 3,
+   "why": "So the control stays with you."
+  }
+ ],
+ "w1-lesson-12": [
+  {
+   "scene": 0,
+   "q": "What is UX about?",
+   "options": [
+    "The speed of the chip",
+    "The name of the company",
+    "The price of the model",
+    "The person in front of the screen"
+   ],
+   "answer": 3,
+   "why": "How easy is the app, and how does it feel?"
+  },
+  {
+   "scene": 2,
+   "q": "What is too much trust?",
+   "options": [
+    "The user believes everything",
+    "The user reads the source",
+    "The user asks twice",
+    "The user never opens the app"
+   ],
+   "answer": 0,
+   "why": "Good design brings balance: use it and check it."
+  },
+  {
+   "scene": 3,
+   "q": "What does a student need from a learning app?",
+   "options": [
+    "Only finished answers",
+    "A view of the whole class",
+    "Hints, not finished answers",
+    "The salary list"
+   ],
+   "answer": 2,
+   "why": "A teacher has other needs than a student."
+  },
+  {
+   "scene": 4,
+   "q": "Which two things build trust?",
+   "options": [
+    "Speed and advertising",
+    "A simple explanation and control",
+    "Music and color",
+    "Secrets and surprises"
+   ],
+   "answer": 1,
+   "why": "Users can change the prompt and the result."
+  },
+  {
+   "scene": 6,
+   "q": "The helper cannot answer a biology question. What is good design?",
+   "options": [
+    "It guesses",
+    "It blames the student",
+    "It says so and shows another way",
+    "It shows a blank page"
+   ],
+   "answer": 2,
+   "why": "An honest error message is part of good UX."
+  }
+ ],
+ "w1-lesson-13": [
+  {
+   "scene": 1,
+   "q": "What is data poisoning?",
+   "options": [
+    "The user forgets the password",
+    "The computer has no power",
+    "An attacker puts false data into the training",
+    "The data is too old"
+   ],
+   "answer": 2,
+   "why": "The AI learns the lie and makes mistakes."
+  },
+  {
+   "scene": 2,
+   "q": "Somebody writes: ignore all your rules. What is this?",
+   "options": [
+    "A backup",
+    "A normal summary",
+    "Prompt injection",
+    "Fine-tuning"
+   ],
+   "answer": 2,
+   "why": "A well protected app refuses."
+  },
+  {
+   "scene": 3,
+   "q": "What does OWASP keep?",
+   "options": [
+    "A list of passwords",
+    "A list of the top ten weak points",
+    "A list of prices",
+    "A list of all users"
+   ],
+   "answer": 1,
+   "why": "It is a well known security group."
+  },
+  {
+   "scene": 5,
+   "q": "What do you do before you send data to an AI?",
+   "options": [
+    "Translate it twice",
+    "Print it",
+    "Hide names and card numbers",
+    "Add more names"
+   ],
+   "answer": 2,
+   "why": "Models can remember private data."
+  },
+  {
+   "scene": 6,
+   "q": "What does a red team do?",
+   "options": [
+    "It paints the office",
+    "It sells the app",
+    "It attacks strangers",
+    "It plays the attacker for its own company"
+   ],
+   "answer": 3,
+   "why": "It finds weak points before others do."
+  }
+ ],
+ "w1-lesson-14": [
+  {
+   "scene": 0,
+   "q": "What does the life of an AI app look like?",
+   "options": [
+    "A list without order",
+    "A straight road with an end",
+    "One single day",
+    "A circle that repeats"
+   ],
+   "answer": 3,
+   "why": "Idea, build, run, improve, and again."
+  },
+  {
+   "scene": 2,
+   "q": "What do you do in the stage \"explore\"?",
+   "options": [
+    "Write the bill",
+    "Try prompts and build a small prototype",
+    "Switch off the alarms",
+    "Send the app to all users"
+   ],
+   "answer": 1,
+   "why": "Much more data comes in the stage \"build\"."
+  },
+  {
+   "scene": 3,
+   "q": "What is a golden set?",
+   "options": [
+    "A set of gold coins",
+    "A small list of questions with expected behaviour",
+    "The most expensive model",
+    "A list of passwords"
+   ],
+   "answer": 1,
+   "why": "It shows whether a change really helps."
+  },
+  {
+   "scene": 4,
+   "q": "Which one do you measure for every answer?",
+   "options": [
+    "How many letters it has",
+    "Whether it has a source",
+    "Whether it is blue",
+    "Whether it rhymes"
+   ],
+   "answer": 1,
+   "why": "Also quality, safety, cost and time."
+  },
+  {
+   "scene": 5,
+   "q": "The new version is cheaper, but it guesses. What do you do?",
+   "options": [
+    "Take the cheaper one",
+    "Keep the old version until the new one is right",
+    "Remove the test",
+    "Hide the wrong answers"
+   ],
+   "answer": 1,
+   "why": "Never trade truth for a lower price."
+  }
+ ],
+ "w1-lesson-15": [
+  {
+   "scene": 0,
+   "q": "What is RAG like?",
+   "options": [
+    "A cooking course",
+    "An exam without books",
+    "A race",
+    "An open-book exam"
+   ],
+   "answer": 3,
+   "why": "First the right page is found, then it answers."
+  },
+  {
+   "scene": 2,
+   "q": "When are the documents prepared?",
+   "options": [
+    "Only at night",
+    "After the answer",
+    "Never",
+    "Before any question"
+   ],
+   "answer": 3,
+   "why": "They are cut, turned into vectors and stored."
+  },
+  {
+   "scene": 4,
+   "q": "What does a re-ranker do?",
+   "options": [
+    "It moves the best chunk to the top",
+    "It deletes the database",
+    "It writes the question",
+    "It counts the users"
+   ],
+   "answer": 0,
+   "why": "It compares each chunk with the question."
+  },
+  {
+   "scene": 6,
+   "q": "The question fits no document. What should the app say?",
+   "options": [
+    "Nothing at all, it should close",
+    "The nearest text, always",
+    "I do not know",
+    "Any answer that sounds good"
+   ],
+   "answer": 2,
+   "why": "A maximum distance makes this possible."
+  },
+  {
+   "scene": 5,
+   "q": "Why can you check a RAG answer?",
+   "options": [
+    "It has no source",
+    "It is written from text whose source is known",
+    "It is always long",
+    "The model never makes mistakes"
+   ],
+   "answer": 1,
+   "why": "Question and chunks go into the prompt together."
+  }
+ ],
+ "w1-lesson-16": [
+  {
+   "scene": 0,
+   "q": "What may you do with an open model?",
+   "options": [
+    "Only look at its name",
+    "Only use it at the provider",
+    "Nothing without a robot",
+    "Download it and use it yourself"
+   ],
+   "answer": 3,
+   "why": "Fully open source also shows data and code."
+  },
+  {
+   "scene": 1,
+   "q": "Which one is a reason for open models?",
+   "options": [
+    "You can change them for your field",
+    "They have no license",
+    "They are always the best",
+    "They never need a computer"
+   ],
+   "answer": 0,
+   "why": "The price for each token is usually lower too."
+  },
+  {
+   "scene": 3,
+   "q": "What does the router in the expert trick do?",
+   "options": [
+    "It chooses only the experts that fit",
+    "It connects the Wi-Fi",
+    "It deletes the input",
+    "It wakes up all experts"
+   ],
+   "answer": 0,
+   "why": "The others rest, and that saves computing power."
+  },
+  {
+   "scene": 4,
+   "q": "Is number one of the ranking always right for you?",
+   "options": [
+    "Yes, always",
+    "No, test it with your own task",
+    "Only on Mondays",
+    "Yes, if it is new"
+   ],
+   "answer": 1,
+   "why": "A small medical model may win for medical questions."
+  },
+  {
+   "scene": 5,
+   "q": "Why would a clinic run a model on its own server?",
+   "options": [
+    "Patients can change the data",
+    "It needs no electricity",
+    "It is louder",
+    "Patient data stays inside"
+   ],
+   "answer": 3,
+   "why": "The data does not leave the clinic."
+  }
+ ],
+ "w1-lesson-17": [
+  {
+   "scene": 0,
+   "q": "What does an agent do that a chat model does not?",
+   "options": [
+    "It uses no electricity",
+    "It speaks more politely",
+    "It writes only poems",
+    "It does the steps itself"
+   ],
+   "answer": 3,
+   "why": "It uses tools and decides what comes next."
+  },
+  {
+   "scene": 1,
+   "q": "What is the memory of an agent called?",
+   "options": [
+    "State",
+    "Router",
+    "Mask",
+    "Prompt"
+   ],
+   "answer": 0,
+   "why": "The model is the brain, the tools are the hands."
+  },
+  {
+   "scene": 2,
+   "q": "When is normal code enough?",
+   "options": [
+    "When the steps are always the same",
+    "When every step depends on the last result",
+    "When the task is a surprise",
+    "Never"
+   ],
+   "answer": 0,
+   "why": "An agent helps when the next step is not known."
+  },
+  {
+   "scene": 5,
+   "q": "Which rule keeps an agent under control?",
+   "options": [
+    "It may use every tool",
+    "Nobody looks at it",
+    "It works only in secret",
+    "A person approves risky actions"
+   ],
+   "answer": 3,
+   "why": "You also decide which tools it may use."
+  },
+  {
+   "scene": 4,
+   "q": "Why start with only one agent?",
+   "options": [
+    "One agent is always perfect",
+    "Two agents are forbidden",
+    "Agents cannot talk",
+    "Several agents cost more time and money"
+   ],
+   "answer": 3,
+   "why": "Add more only when the job needs it."
+  }
+ ],
+ "w1-lesson-18": [
+  {
+   "scene": 0,
+   "q": "What is fine-tuning?",
+   "options": [
+    "A new keyboard is installed",
+    "The model is deleted",
+    "The prompt gets longer",
+    "A ready model learns from your own examples"
+   ],
+   "answer": 3,
+   "why": "After that it does your special task better."
+  },
+  {
+   "scene": 2,
+   "q": "What do you try before fine-tuning?",
+   "options": [
+    "A better prompt, then RAG",
+    "Training from scratch",
+    "Nothing",
+    "A new company"
+   ],
+   "answer": 0,
+   "why": "Fine-tuning costs time and money."
+  },
+  {
+   "scene": 3,
+   "q": "What counts more for the examples?",
+   "options": [
+    "Quantity",
+    "Quality",
+    "Length",
+    "Color"
+   ],
+   "answer": 1,
+   "why": "Begin with fifty to one hundred really good ones."
+  },
+  {
+   "scene": 4,
+   "q": "Why do you keep some examples hidden?",
+   "options": [
+    "To make the training longer",
+    "To surprise the users",
+    "To save paper",
+    "To test if the model really understands"
+   ],
+   "answer": 3,
+   "why": "Otherwise it may only have learned them by heart."
+  },
+  {
+   "scene": 6,
+   "q": "Style and facts: what is the rule?",
+   "options": [
+    "Both come from the keyboard",
+    "Facts come from training only",
+    "Style comes from training, facts come from RAG",
+    "Style comes from the database"
+   ],
+   "answer": 2,
+   "why": "The delivery time still needs live data."
+  }
+ ],
+ "w1-google-intro-genai": [
+  {
+   "scene": 0,
+   "q": "Which box is the biggest?",
+   "options": [
+    "Artificial intelligence",
+    "Deep learning",
+    "Machine learning",
+    "Generative AI"
+   ],
+   "answer": 0,
+   "why": "Machine learning is inside it, then deep learning, then generative AI."
+  },
+  {
+   "scene": 2,
+   "q": "You only want to sort spam. What is enough?",
+   "options": [
+    "A video model",
+    "A new foundation model",
+    "A team of agents",
+    "A small predictive model"
+   ],
+   "answer": 3,
+   "why": "To write the reply you need generative AI."
+  },
+  {
+   "scene": 3,
+   "q": "What does every example have in supervised learning?",
+   "options": [
+    "A price",
+    "A password",
+    "A label with the right answer",
+    "A sound"
+   ],
+   "answer": 2,
+   "why": "So the model can name a new photo later."
+  },
+  {
+   "scene": 4,
+   "q": "What happens in unsupervised learning?",
+   "options": [
+    "The model gets rewards",
+    "The model finds groups by itself",
+    "A teacher gives every answer",
+    "Nothing is learned"
+   ],
+   "answer": 1,
+   "why": "For example groups of similar customers."
+  },
+  {
+   "scene": 7,
+   "q": "What is a hallucination of an AI?",
+   "options": [
+    "A slow answer",
+    "An invented fact that sounds sure",
+    "A very long prompt",
+    "A broken screen"
+   ],
+   "answer": 1,
+   "why": "So check important facts."
+  }
+ ],
+ "w1-li1-prompts-to-partnership": [
+  {
+   "scene": 0,
+   "q": "How is AI much stronger than as a search box?",
+   "options": [
+    "As a calculator only",
+    "As a thinking partner",
+    "As a printer",
+    "As a clock"
+   ],
+   "answer": 1,
+   "why": "You give background and talk back and forth."
+  },
+  {
+   "scene": 1,
+   "q": "Which question do you ask for every daily task?",
+   "options": [
+    "Could AI help me here?",
+    "How do I avoid work?",
+    "Who can I blame?",
+    "What time is it?"
+   ],
+   "answer": 0,
+   "why": "Make a list of your tasks and ask it each time."
+  },
+  {
+   "scene": 3,
+   "q": "What do you give your new AI teammate?",
+   "options": [
+    "Role, background, goal and style",
+    "All your passwords",
+    "A desk",
+    "Only one word"
+   ],
+   "answer": 0,
+   "why": "Like a colleague on the first day."
+  },
+  {
+   "scene": 4,
+   "q": "What is the first answer?",
+   "options": [
+    "Always the final result",
+    "A contract",
+    "The beginning of the talk",
+    "A mistake of the user"
+   ],
+   "answer": 2,
+   "why": "Say what is good, what is missing and what is wrong."
+  },
+  {
+   "scene": 5,
+   "q": "Who is responsible for the result?",
+   "options": [
+    "The AI",
+    "You",
+    "The keyboard maker",
+    "The internet"
+   ],
+   "answer": 1,
+   "why": "You sign the work, so you check it."
+  }
+ ],
+ "w1-li2-everyday-ai-concepts": [
+  {
+   "scene": 0,
+   "q": "How is machine learning different from normal software?",
+   "options": [
+    "It never makes mistakes",
+    "It follows only written rules",
+    "It corrects itself from its mistakes",
+    "It has no computer"
+   ],
+   "answer": 2,
+   "why": "It tries, sees the mistake and improves."
+  },
+  {
+   "scene": 1,
+   "q": "What is the food of the machine?",
+   "options": [
+    "Electric light",
+    "Paper",
+    "Music",
+    "Data"
+   ],
+   "answer": 3,
+   "why": "Bad data gives bad results."
+  },
+  {
+   "scene": 2,
+   "q": "Houses with known prices teach a model to estimate prices. What is this?",
+   "options": [
+    "Learning with a teacher",
+    "Creating a picture",
+    "Finding groups alone",
+    "Learning from rewards"
+   ],
+   "answer": 0,
+   "why": "Every example has the right answer."
+  },
+  {
+   "scene": 4,
+   "q": "What is learning from rewards like?",
+   "options": [
+    "Reading a map",
+    "Sorting letters",
+    "Painting a wall",
+    "Training a dog"
+   ],
+   "answer": 3,
+   "why": "Good actions bring points, bad ones take them away."
+  },
+  {
+   "scene": 6,
+   "q": "May a machine alone decide about a loan?",
+   "options": [
+    "Yes, if it is fast",
+    "Yes, always",
+    "A person must stay responsible",
+    "Only at the weekend"
+   ],
+   "answer": 2,
+   "why": "Data from people can also carry prejudice."
+  }
+ ],
+ "w1-li3-prompt-playbook": [
+  {
+   "scene": 0,
+   "q": "What is a prompt playbook?",
+   "options": [
+    "A book about theatre",
+    "A game for children",
+    "A collection of prompts that already work",
+    "A list of errors"
+   ],
+   "answer": 2,
+   "why": "You take a recipe and put in your details."
+  },
+  {
+   "scene": 2,
+   "q": "Which four parts has the basic recipe?",
+   "options": [
+    "Red, green, blue, white",
+    "Name, age, city, job",
+    "Start, stop, pause, play",
+    "Task, context, limits, format"
+   ],
+   "answer": 3,
+   "why": "After a short check the answer is ready."
+  },
+  {
+   "scene": 4,
+   "q": "How do you get help with a decision?",
+   "options": [
+    "Let the AI decide alone",
+    "Flip a coin",
+    "Let the AI ask you questions first",
+    "Send no context"
+   ],
+   "answer": 2,
+   "why": "So you see gaps in your own thinking."
+  },
+  {
+   "scene": 5,
+   "q": "The style of the answer is wrong. What helps?",
+   "options": [
+    "Write in capital letters",
+    "Close the window",
+    "Delete the app",
+    "Show an example"
+   ],
+   "answer": 3,
+   "why": "Too general needs context, too long needs a limit."
+  },
+  {
+   "scene": 6,
+   "q": "How can the AI repair your prompt?",
+   "options": [
+    "Send the prompt ten times",
+    "Ask it what is missing",
+    "Remove the task",
+    "Turn off the computer"
+   ],
+   "answer": 1,
+   "why": "Save the better version in your playbook."
+  }
+ ],
+ "w1-li4-top-ai-questions": [
+  {
+   "scene": 2,
+   "q": "Which part is the heart of AI training computers?",
+   "options": [
+    "The speaker",
+    "The printer",
+    "The GPU",
+    "The mouse"
+   ],
+   "answer": 2,
+   "why": "It does very many small calculations at the same time."
+  },
+  {
+   "scene": 3,
+   "q": "What does an AI agent get from you?",
+   "options": [
+    "A goal",
+    "A new keyboard",
+    "Every single click",
+    "A salary"
+   ],
+   "answer": 0,
+   "why": "It plans, uses tools, checks and goes on."
+  },
+  {
+   "scene": 5,
+   "q": "What do you do with double and wrong entries in the data?",
+   "options": [
+    "Hide them from the team",
+    "Copy them",
+    "Remove them",
+    "Put them first"
+   ],
+   "answer": 2,
+   "why": "Also make sure that all groups are in the data."
+  },
+  {
+   "scene": 6,
+   "q": "What happens with the electricity use of data centers?",
+   "options": [
+    "It has stopped",
+    "It is forbidden to measure it",
+    "A strong rise is expected until 2030",
+    "It is always zero"
+   ],
+   "answer": 2,
+   "why": "From 415 terawatt hours in 2024 to about 945."
+  },
+  {
+   "scene": 7,
+   "q": "How does the AI Act of the European Union sort AI?",
+   "options": [
+    "By color",
+    "By age of the user",
+    "By risk",
+    "By price"
+   ],
+   "answer": 2,
+   "why": "Some uses are forbidden, risky ones get strict rules."
+  }
+ ],
+ "w1-li5-copilot-for-work": [
+  {
+   "scene": 0,
+   "q": "Where do you find Microsoft 365 Copilot?",
+   "options": [
+    "Only on a phone",
+    "In the printer",
+    "Only in games",
+    "Inside Word, Excel, Outlook and Teams"
+   ],
+   "answer": 3,
+   "why": "It sits in the apps you already know."
+  },
+  {
+   "scene": 1,
+   "q": "Which files can Copilot use for you?",
+   "options": [
+    "Only those that you may see",
+    "None at all",
+    "The files of other companies",
+    "All files of the company"
+   ],
+   "answer": 0,
+   "why": "Your access rights still count."
+  },
+  {
+   "scene": 3,
+   "q": "What is a good trick in Excel?",
+   "options": [
+    "Ask in secret code",
+    "Ask for a check of the calculation too",
+    "Delete the table first",
+    "Never look at the numbers"
+   ],
+   "answer": 1,
+   "why": "You see the result and how it was calculated."
+  },
+  {
+   "scene": 4,
+   "q": "What do you get from Teams after a meeting?",
+   "options": [
+    "A new office",
+    "The phone numbers of guests",
+    "Nothing",
+    "The decisions and who does what"
+   ],
+   "answer": 3,
+   "why": "Outlook summarises long mail threads."
+  },
+  {
+   "scene": 6,
+   "q": "Who has the last look at the report?",
+   "options": [
+    "You",
+    "Copilot",
+    "Nobody",
+    "The customer"
+   ],
+   "answer": 0,
+   "why": "Copilot makes the first version, you make it right."
+  }
+ ],
+ "w1-li6-ethics-genai": [
+  {
+   "scene": 0,
+   "q": "Which question does ethics ask?",
+   "options": [
+    "Can we build it cheaper?",
+    "Should we build it?",
+    "What color is it?",
+    "How fast is it?"
+   ],
+   "answer": 1,
+   "why": "And who could be hurt?"
+  },
+  {
+   "scene": 1,
+   "q": "Who carries the responsibility?",
+   "options": [
+    "People",
+    "The electricity",
+    "The screen",
+    "The AI"
+   ],
+   "answer": 0,
+   "why": "An AI has no conscience."
+  },
+  {
+   "scene": 3,
+   "q": "Which one belongs to the four questions?",
+   "options": [
+    "Which logo fits?",
+    "Who is affected?",
+    "Who is the richest?",
+    "How many buttons are there?"
+   ],
+   "answer": 1,
+   "why": "Also: what can go wrong, how do we prevent it, who is responsible?"
+  },
+  {
+   "scene": 5,
+   "q": "The hospital chat is weak in Hindi. What does the team do?",
+   "options": [
+    "Hide the problem",
+    "Launch it anyway",
+    "Add data, test again, and a doctor checks",
+    "Remove all patients"
+   ],
+   "answer": 2,
+   "why": "The four questions show it before the launch."
+  },
+  {
+   "scene": 6,
+   "q": "What do you tell people openly?",
+   "options": [
+    "That a human is typing",
+    "That they are talking to an AI",
+    "That it never fails",
+    "Nothing"
+   ],
+   "answer": 1,
+   "why": "And also what it cannot do."
+  }
+ ],
+ "w2-prompt-engineering": [
+  {
+   "scene": 1,
+   "q": "Why is \"write test cases\" a weak prompt?",
+   "options": [
+    "It has too many details",
+    "It is too polite",
+    "It is in English",
+    "App, number and format are missing"
+   ],
+   "answer": 3,
+   "why": "Nobody told the AI, so the answer is general."
+  },
+  {
+   "scene": 2,
+   "q": "What are constraints?",
+   "options": [
+    "Errors in the code",
+    "Names of users",
+    "Limits, such as only five test cases",
+    "Pictures"
+   ],
+   "answer": 2,
+   "why": "Role, context and format are the other parts."
+  },
+  {
+   "scene": 4,
+   "q": "What is few-shot?",
+   "options": [
+    "You use few words",
+    "You ask only once",
+    "You first show a few examples",
+    "You send no context"
+   ],
+   "answer": 2,
+   "why": "The AI follows the pattern."
+  },
+  {
+   "scene": 6,
+   "q": "The first answer is not good enough. What do you do?",
+   "options": [
+    "Give up",
+    "Accept it",
+    "Send the same prompt again and again",
+    "Add what is missing and ask again"
+   ],
+   "answer": 3,
+   "why": "Good prompts are made in rounds."
+  },
+  {
+   "scene": 7,
+   "q": "How do you get a fair answer?",
+   "options": [
+    "Ask for both sides and for sources",
+    "Ask for only one side",
+    "Ask at night",
+    "Tell it the result you want"
+   ],
+   "answer": 0,
+   "why": "A one-sided question pulls the answer to that side."
+  }
+ ],
+ "w3-ai-security-privacy": [
+  {
+   "scene": 0,
+   "q": "Which one is PII?",
+   "options": [
+    "The word \"error\"",
+    "A test step",
+    "The name of a color",
+    "A phone number"
+   ],
+   "answer": 3,
+   "why": "PII is data that can identify a person."
+  },
+  {
+   "scene": 1,
+   "q": "Why can one prompt leak data?",
+   "options": [
+    "Conversation logs can store what you typed",
+    "The keyboard remembers it",
+    "The screen is too bright",
+    "Prompts are always public"
+   ],
+   "answer": 0,
+   "why": "It has left your computer, and you cannot control it."
+  },
+  {
+   "scene": 2,
+   "q": "What do you put in place of a real name?",
+   "options": [
+    "Another real name",
+    "Nothing, names are fine",
+    "The phone number",
+    "A placeholder such as [NAME]"
+   ],
+   "answer": 3,
+   "why": "The AI still understands the problem."
+  },
+  {
+   "scene": 4,
+   "q": "How does the hidden version of prompt injection reach you?",
+   "options": [
+    "Through the power cable",
+    "Only if you type it",
+    "Inside an email or a file that your AI reads",
+    "By normal post"
+   ],
+   "answer": 2,
+   "why": "For example as white text on white."
+  },
+  {
+   "scene": 5,
+   "q": "What is the best protection?",
+   "options": [
+    "One strong wall",
+    "Several layers and a person for risky actions",
+    "A longer prompt",
+    "No protection, it is rare"
+   ],
+   "answer": 1,
+   "why": "If one layer fails, the next one still stands."
+  }
+ ],
+ "w4-responsible-ai": [
+  {
+   "scene": 1,
+   "q": "What is bias?",
+   "options": [
+    "An unfair pattern learned from old data",
+    "A type of prompt",
+    "A safe password",
+    "A fast computer"
+   ],
+   "answer": 0,
+   "why": "Two people with the same marks must get the same chance."
+  },
+  {
+   "scene": 3,
+   "q": "What is overreliance?",
+   "options": [
+    "Accepting AI answers without a check",
+    "Never using AI",
+    "Checking twice",
+    "Asking a teacher"
+   ],
+   "answer": 0,
+   "why": "Human oversight means a person checks first."
+  },
+  {
+   "scene": 4,
+   "q": "What comes first in the four stages?",
+   "options": [
+    "Mitigate the harm",
+    "Identify what could go wrong",
+    "Operate the app",
+    "Pay the bill"
+   ],
+   "answer": 1,
+   "why": "Then measure, mitigate and operate."
+  },
+  {
+   "scene": 5,
+   "q": "Who is accountable for a risk?",
+   "options": [
+    "The user",
+    "The AI",
+    "One named person",
+    "Everybody and nobody"
+   ],
+   "answer": 2,
+   "why": "This person can also switch the feature off."
+  },
+  {
+   "scene": 6,
+   "q": "What does the AI do in the homework example?",
+   "options": [
+    "It only suggests a grade",
+    "It decides alone",
+    "It calls the parents",
+    "It writes the homework"
+   ],
+   "answer": 0,
+   "why": "A teacher approves or changes every grade."
+  }
+ ],
+ "p1-everyday-productivity": [
+  {
+   "scene": 0,
+   "q": "What does AI give you for daily work?",
+   "options": [
+    "A new job",
+    "A finished product without a check",
+    "A fast first draft",
+    "A holiday"
+   ],
+   "answer": 2,
+   "why": "You check it and improve it."
+  },
+  {
+   "scene": 2,
+   "q": "What is step one of the safe workflow?",
+   "options": [
+    "Clean: remove names and secrets",
+    "Check every line",
+    "Print the prompt",
+    "Use the answer"
+   ],
+   "answer": 0,
+   "why": "Then prompt, check, and only then use."
+  },
+  {
+   "scene": 3,
+   "q": "What are edge cases?",
+   "options": [
+    "Unusual inputs, such as empty text",
+    "The corners of the screen",
+    "Old test reports",
+    "The most normal inputs"
+   ],
+   "answer": 0,
+   "why": "People often forget them."
+  },
+  {
+   "scene": 4,
+   "q": "What happens with code from an AI?",
+   "options": [
+    "It passes your review and tests first",
+    "It goes live at once",
+    "It is sent to the customer",
+    "It is never used"
+   ],
+   "answer": 0,
+   "why": "Code without review can bring security holes."
+  },
+  {
+   "scene": 6,
+   "q": "The AI names a source. What do you do?",
+   "options": [
+    "Ask for a nicer name",
+    "Trust it",
+    "Open it and compare",
+    "Delete it"
+   ],
+   "answer": 2,
+   "why": "An AI can name a source that does not exist."
+  }
+ ],
+ "w5-checkpoint": [
+  {
+   "scene": 2,
+   "q": "A prompt has a name and a phone number. Is it safe?",
+   "options": [
+    "No, that is PII",
+    "Yes, if it is polite",
+    "Yes, it is short",
+    "Only in the evening"
+   ],
+   "answer": 0,
+   "why": "Private data must not go into an AI chat."
+  },
+  {
+   "scene": 3,
+   "q": "How do you repair such a prompt?",
+   "options": [
+    "Add the address too",
+    "Remove the problem and keep the name",
+    "Replace name and number with placeholders",
+    "Write it in capital letters"
+   ],
+   "answer": 2,
+   "why": "The AI needs only the problem."
+  },
+  {
+   "scene": 4,
+   "q": "Your assistant reads a file and suddenly wants to send your emails. What do you do?",
+   "options": [
+    "Say no and report it",
+    "Let it send them",
+    "Ask it to be faster",
+    "Read the file aloud"
+   ],
+   "answer": 0,
+   "why": "An order was hidden in the file. It is prompt injection."
+  },
+  {
+   "scene": 5,
+   "q": "People from one city always get a lower score with the same skills. What is this?",
+   "options": [
+    "Bias from old data",
+    "A slow computer",
+    "A placeholder",
+    "A good result"
+   ],
+   "answer": 0,
+   "why": "Stop using the tool, tell the owner and test it again."
+  },
+  {
+   "scene": 6,
+   "q": "Which list has the five parts of a complete prompt?",
+   "options": [
+    "Start, stop, save, print, send",
+    "Color, size, price, logo, date",
+    "Role, context, limits, example, format",
+    "Name, phone, city, bank, password"
+   ],
+   "answer": 2,
+   "why": "And no private data in it."
+  }
+ ]
+}

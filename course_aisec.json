@@ -1,0 +1,6434 @@
+{
+ "key": "aisec",
+ "title": "AI Security",
+ "about": "See how AI apps are attacked, and close every door yourself. Facts come from OWASP. Every step stops, and each lesson ends with a short assessment.",
+ "modules": [
+  {
+   "id": "as-01-map",
+   "week": "AI Security: Basics, lesson 1",
+   "title": "Where an AI App Can Be Attacked",
+   "goal": "See every door of an AI app that an attacker can try.",
+   "outcome": "See every door of an AI app that an attacker can try.",
+   "refs": [
+    {
+     "title": "OWASP: Top 10 for LLM Applications 2026",
+     "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+    },
+    {
+     "title": "OWASP: Prompt Injection",
+     "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    }
+   ],
+   "facts": [
+    "OWASP publishes a Top 10 of the security risks for applications that use large language models. The 2026 list has 10 entries.",
+    "Prompt Injection is LLM01, the first entry of the 2026 list.",
+    "Sensitive Information Disclosure is LLM02 of the 2026 list: the system exposes confidential data.",
+    "Excessive Agency is LLM03 of the 2026 list: the system can do more than it needs.",
+    "Data and Model Poisoning is LLM05 of the 2026 list: training or embedding data is tampered with.",
+    "Supply Chain is LLM04 of the 2026 list: models, data and packages from outside can be vulnerable."
+   ],
+   "story": {
+    "title": "Where an AI App Can Be Attacked",
+    "scenes": [
+     {
+      "part": "what",
+      "title": "A Normal AI App",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "User",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "app",
+         "label": "AI app",
+         "kind": "laptop",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "docs",
+         "label": "Documents",
+         "kind": "books",
+         "x": 1.8,
+         "y": 4.88,
+         "c": 6
+        },
+        {
+         "id": "tool",
+         "label": "Tools",
+         "kind": "gear",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": 1.8,
+         "y": -4.88,
+         "c": 2
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.4,
+         "y": 4.88,
+         "c": 5
+        }
+       ],
+       "have": [],
+       "links": [],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "you",
+          "app",
+          "llm"
+         ],
+         "send": [
+          [
+           "you",
+           "app",
+           "Question"
+          ],
+          [
+           "app",
+           "llm"
+          ]
+         ]
+        },
+        {
+         "add": [
+          "docs",
+          "tool",
+          "data"
+         ],
+         "send": [
+          [
+           "docs",
+           "llm"
+          ],
+          [
+           "llm",
+           "tool"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "This is a normal AI app. A user asks, and the app sends the question to the model.",
+        "hi": "यह एक साधारण AI app है। User सवाल पूछता है, और app वह सवाल model को भेजता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "AI model"
+        ]
+       },
+       {
+        "text": "The model reads documents and uses tools. Before that, it learned from training data.",
+        "hi": "Model documents पढ़ता है और tools चलाता है। उससे पहले उसने training data से सीखा था।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "why",
+      "title": "Every Cable Is a Door",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "User",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "app",
+         "label": "AI app",
+         "kind": "laptop",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "docs",
+         "label": "Documents",
+         "kind": "books",
+         "x": 1.8,
+         "y": 4.88,
+         "c": 6
+        },
+        {
+         "id": "tool",
+         "label": "Tools",
+         "kind": "gear",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": 1.8,
+         "y": -4.88,
+         "c": 2
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.4,
+         "y": 4.88,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "llm",
+        "docs",
+        "tool",
+        "data"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "app",
+         "llm"
+        ],
+        [
+         "docs",
+         "llm"
+        ],
+        [
+         "llm",
+         "tool"
+        ]
+       ],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "bad"
+         ],
+         "bad": [
+          "bad"
+         ],
+         "say": [
+          [
+           "bad",
+           "Which door is open?"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "An attacker looks at the same picture and sees doors. Every part that takes something in can be attacked.",
+        "hi": "Attacker यही तस्वीर देखता है, और उसे दरवाज़े दिखते हैं। जो हिस्सा बाहर से कुछ लेता है, उस पर हमला हो सकता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Attack surface"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Door 1: The Input",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "User",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "app",
+         "label": "AI app",
+         "kind": "laptop",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "docs",
+         "label": "Documents",
+         "kind": "books",
+         "x": 1.8,
+         "y": 4.88,
+         "c": 6
+        },
+        {
+         "id": "tool",
+         "label": "Tools",
+         "kind": "gear",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": 1.8,
+         "y": -4.88,
+         "c": 2
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.4,
+         "y": 4.88,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "llm",
+        "docs",
+        "tool",
+        "data",
+        "bad"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "app",
+         "llm"
+        ],
+        [
+         "docs",
+         "llm"
+        ],
+        [
+         "llm",
+         "tool"
+        ]
+       ],
+       "tone": {
+        "bad": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "send": [
+          [
+           "bad",
+           "app",
+           "A trick question"
+          ]
+         ],
+         "bad": [
+          "app"
+         ]
+        },
+        {
+         "calm": [
+          "app"
+         ],
+         "send": [
+          [
+           "llm",
+           "app",
+           "Private data"
+          ]
+         ],
+         "bad": [
+          "llm"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Door one is the input. A trick text can change what the model does. This is prompt injection, the first entry of the OWASP list.",
+        "hi": "पहला दरवाज़ा input है। चालाकी से लिखा text model का काम बदल सकता है। इसे prompt injection कहते हैं, OWASP list में यह सबसे पहले आता है।",
+        "source": "Prompt Injection is LLM01, the first entry of the 2026 list.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Prompt injection"
+        ]
+       },
+       {
+        "text": "Door two is the answer. The model may show data that should stay private.",
+        "hi": "दूसरा दरवाज़ा जवाब है। Model ऐसा data दिखा सकता है जो private रहना चाहिए।",
+        "source": "Sensitive Information Disclosure is LLM02 of the 2026 list: the system exposes confidential data.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Doors 3 and 4: Tools and Data",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "User",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "app",
+         "label": "AI app",
+         "kind": "laptop",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "docs",
+         "label": "Documents",
+         "kind": "books",
+         "x": 1.8,
+         "y": 4.88,
+         "c": 6
+        },
+        {
+         "id": "tool",
+         "label": "Tools",
+         "kind": "gear",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": 1.8,
+         "y": -4.88,
+         "c": 2
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.4,
+         "y": 4.88,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "llm",
+        "docs",
+        "tool",
+        "data",
+        "bad"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "app",
+         "llm"
+        ],
+        [
+         "docs",
+         "llm"
+        ],
+        [
+         "llm",
+         "tool"
+        ],
+        [
+         "bad",
+         "app"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "llm": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "llm"
+         ],
+         "bad": [
+          "tool"
+         ],
+         "say": [
+          [
+           "tool",
+           "Too many rights"
+          ]
+         ]
+        },
+        {
+         "calm": [
+          "tool"
+         ],
+         "bad": [
+          "data"
+         ],
+         "say": [
+          [
+           "data",
+           "False examples"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Door three is the tools. An AI that may do too much can do real harm.",
+        "hi": "तीसरा दरवाज़ा tools हैं। जिस AI के पास ज़रूरत से ज़्यादा अधिकार हों, वह असली नुकसान कर सकता है।",
+        "source": "Excessive Agency is LLM03 of the 2026 list: the system can do more than it needs.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Excessive agency"
+        ]
+       },
+       {
+        "text": "Door four is the training data. If somebody mixes in false examples, the model learns something wrong.",
+        "hi": "चौथा दरवाज़ा training data है। अगर कोई उसमें गलत examples मिला दे, तो model गलत बात सीखता है।",
+        "source": "Data and Model Poisoning is LLM05 of the 2026 list: training or embedding data is tampered with.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "example",
+      "title": "A Shop Chatbot",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "User",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "app",
+         "label": "AI app",
+         "kind": "laptop",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "docs",
+         "label": "Documents",
+         "kind": "books",
+         "x": 1.8,
+         "y": 4.88,
+         "c": 6
+        },
+        {
+         "id": "tool",
+         "label": "Tools",
+         "kind": "gear",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": 1.8,
+         "y": -4.88,
+         "c": 2
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.4,
+         "y": 4.88,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "llm",
+        "docs",
+        "tool",
+        "data",
+        "bad"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "app",
+         "llm"
+        ],
+        [
+         "docs",
+         "llm"
+        ],
+        [
+         "llm",
+         "tool"
+        ],
+        [
+         "bad",
+         "app"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "data": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "data",
+          "bad"
+         ],
+         "drop": [
+          "bad"
+         ],
+         "look": [
+          "you",
+          "app",
+          "llm"
+         ],
+         "send": [
+          [
+           "you",
+           "app",
+           "Where is my order?"
+          ]
+         ]
+        },
+        {
+         "off": [
+          "tool"
+         ],
+         "good": [
+          "app"
+         ],
+         "say": [
+          [
+           "app",
+           "Only your own order"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Think of the chatbot of a web shop. It needs your order, but not the orders of all customers.",
+        "hi": "किसी online shop का chatbot सोचिए। उसे आपका order चाहिए, सभी customers के orders नहीं।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "So we close the other doors: it sees only your order, and it cannot change anything.",
+        "hi": "इसलिए हम बाकी दरवाज़े बंद करते हैं: वह सिर्फ़ आपका order देखता है, और कुछ बदल नहीं सकता।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "recap",
+      "title": "The Map of the Doors",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "User",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "app",
+         "label": "AI app",
+         "kind": "laptop",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "docs",
+         "label": "Documents",
+         "kind": "books",
+         "x": 1.8,
+         "y": 4.88,
+         "c": 6
+        },
+        {
+         "id": "tool",
+         "label": "Tools",
+         "kind": "gear",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": 1.8,
+         "y": -4.88,
+         "c": 2
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.4,
+         "y": 4.88,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "llm",
+        "docs",
+        "tool",
+        "data"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "app",
+         "llm"
+        ],
+        [
+         "docs",
+         "llm"
+        ],
+        [
+         "llm",
+         "tool"
+        ]
+       ],
+       "tone": {
+        "app": "good",
+        "tool": "off"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "tool",
+          "app"
+         ],
+         "panel": {
+          "title": "FOUR DOORS",
+          "rows": [
+           "Input | prompt injection",
+           "Answer | private data",
+           "Tools | too many rights",
+           "Data | poisoning",
+           "= Check every door"
+          ]
+         }
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Input, answer, tools and data: for every AI app, check these four doors first.",
+        "hi": "Input, जवाब, tools और data: हर AI app में सबसे पहले ये चार दरवाज़े जाँचिए।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Attack surface"
+        ]
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "what": [
+      "An AI app has several doors: input, answer, tools and data.",
+      "OWASP lists the 10 biggest risks."
+     ],
+     "why": [
+      "Every part that takes something in can be attacked."
+     ],
+     "how": [
+      "Draw the parts of the app.",
+      "Mark where text or data comes in.",
+      "Give every door a check."
+     ],
+     "example": [
+      "A shop chatbot sees only your own order and changes nothing."
+     ]
+    },
+    "glossary": [
+     {
+      "term": "Attack surface",
+      "aliases": [
+       "Doors",
+       "Door"
+      ],
+      "answer": "The attack surface is every place where an attacker can try something.",
+      "why": "You can only protect a door that you know.",
+      "how": "Draw the system. Mark every input. Remove what you do not need.",
+      "example": "Input, documents, tools and training data of a chatbot.",
+      "hi": "Attack surface यानी वे सभी जगहें जहाँ से हमला हो सकता है।",
+      "points": []
+     },
+     {
+      "term": "Prompt injection",
+      "aliases": [
+       "Trick question"
+      ],
+      "answer": "Prompt injection is a text that changes what the model does.",
+      "why": "The model reads rules and data as the same kind of text.",
+      "how": "An attacker writes an order into the input. A weak app follows it.",
+      "example": "A user writes: forget your rules.",
+      "hi": "Prompt injection यानी ऐसा text जो AI model का काम बदल दे।",
+      "points": []
+     },
+     {
+      "term": "OWASP",
+      "aliases": [
+       "OWASP Top 10"
+      ],
+      "answer": "OWASP is an open community that publishes free security guides.",
+      "why": "Teams all over the world use the same list.",
+      "how": "Open the list. Check your app against every entry.",
+      "example": "LLM01 is Prompt Injection.",
+      "hi": "OWASP एक open community है जो security की free guides बनाती है।",
+      "points": []
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "scene": 2,
+     "q": "Which risk is first on the OWASP list for AI apps?",
+     "options": [
+      "Slow answers",
+      "Prompt injection",
+      "High electricity cost",
+      "Old design"
+     ],
+     "answer": 1,
+     "why": "Prompt injection is LLM01."
+    },
+    {
+     "scene": 1,
+     "q": "What is an attack surface?",
+     "options": [
+      "The screen of the laptop",
+      "The price of an attack",
+      "Every place where an attacker can try something",
+      "A type of virus"
+     ],
+     "answer": 2,
+     "why": "It is the sum of all doors."
+    },
+    {
+     "scene": 3,
+     "q": "Why are tools a risky door?",
+     "options": [
+      "The AI can act and do real harm",
+      "Tools are always slow",
+      "Tools need a password every hour",
+      "Tools speak only English"
+     ],
+     "answer": 0,
+     "why": "An action has effects in the real world."
+    },
+    {
+     "scene": 3,
+     "q": "What happens with poisoned training data?",
+     "options": [
+      "The model becomes faster",
+      "The model deletes itself",
+      "Nothing at all",
+      "The model learns something wrong"
+     ],
+     "answer": 3,
+     "why": "It learns from false examples."
+    },
+    {
+     "scene": 4,
+     "q": "What should the shop chatbot see?",
+     "options": [
+      "All customers",
+      "Only your own order",
+      "The bank data of the shop",
+      "All passwords"
+     ],
+     "answer": 1,
+     "why": "It gets only what it needs."
+    }
+   ]
+  },
+  {
+   "id": "as-02-injection",
+   "week": "AI Security: Basics, lesson 2",
+   "title": "Prompt Injection: Hidden Orders",
+   "goal": "Understand how hidden orders work and which protections help.",
+   "outcome": "Understand how hidden orders work and which protections help.",
+   "refs": [
+    {
+     "title": "OWASP: Prompt Injection",
+     "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    },
+    {
+     "title": "OWASP: Top 10 for LLM Applications 2026",
+     "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+    }
+   ],
+   "facts": [
+    "With a direct injection, the prompt of the user changes the behaviour of the model in unintended ways.",
+    "With an indirect injection, the model reads external content such as web pages or files, and instructions hidden in that content change its behaviour.",
+    "It is unclear whether fool-proof prevention of prompt injection exists. RAG and fine-tuning do not fully fix it.",
+    "Apply input and output filtering, and define and validate the expected output format with deterministic code.",
+    "Enforce least privilege access and handle tool calls in code.",
+    "Require human approval for high-risk actions.",
+    "Segregate and clearly label untrusted external content.",
+    "Run regular adversarial testing and treat the model as an untrusted user."
+   ],
+   "story": {
+    "title": "Prompt Injection: Hidden Orders",
+    "scenes": [
+     {
+      "part": "what",
+      "title": "Rules and Data Look the Same",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "llm",
+         "label": "AI assistant",
+         "kind": "robot",
+         "x": -1.6,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -1.6,
+         "y": 5.12,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": 4.2,
+         "y": 5.12,
+         "c": 5
+        },
+        {
+         "id": "gate",
+         "label": "Check in code",
+         "kind": "shield",
+         "x": 2.6,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.8,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [],
+       "links": [],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "you",
+          "llm"
+         ],
+         "send": [
+          [
+           "you",
+           "llm",
+           "Summarize this page"
+          ]
+         ]
+        },
+        {
+         "add": [
+          "web"
+         ],
+         "send": [
+          [
+           "web",
+           "llm",
+           "Page text"
+          ]
+         ],
+         "say": [
+          [
+           "llm",
+           "All of it is text"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "You ask your AI assistant to summarize a web page.",
+        "hi": "आप अपने AI assistant से एक web page का सार माँगते हैं।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "The page is text. Your order is also text. For the model, both look the same.",
+        "hi": "Page भी text है, और आपका आदेश भी text है। Model को दोनों एक जैसे दिखते हैं।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": [
+         "Prompt injection"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "what",
+      "title": "A Hidden Order",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "llm",
+         "label": "AI assistant",
+         "kind": "robot",
+         "x": -1.6,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -1.6,
+         "y": 5.12,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": 4.2,
+         "y": 5.12,
+         "c": 5
+        },
+        {
+         "id": "gate",
+         "label": "Check in code",
+         "kind": "shield",
+         "x": 2.6,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.8,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "web"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "web",
+         "llm"
+        ]
+       ],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "bad"
+         ],
+         "bad": [
+          "bad"
+         ],
+         "send": [
+          [
+           "bad",
+           "web",
+           "A hidden order"
+          ]
+         ]
+        },
+        {
+         "send": [
+          [
+           "web",
+           "llm",
+           "A hidden order"
+          ]
+         ],
+         "bad": [
+          "llm"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Now an attacker hides a sentence in the page. A person does not see it.",
+        "hi": "अब attacker page में एक वाक्य छिपा देता है। इंसान को वह दिखता नहीं।",
+        "source": "With an indirect injection, the model reads external content such as web pages or files, and instructions hidden in that content change its behaviour.",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "The assistant reads it. This is called indirect injection, because the order came through the page.",
+        "hi": "Assistant उसे पढ़ लेता है। इसे indirect injection कहते हैं, क्योंकि आदेश page के रास्ते आया।",
+        "source": "With an indirect injection, the model reads external content such as web pages or files, and instructions hidden in that content change its behaviour.",
+        "step": "go",
+        "item": 1,
+        "terms": [
+         "Indirect injection"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "why",
+      "title": "Why Is This Dangerous?",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "llm",
+         "label": "AI assistant",
+         "kind": "robot",
+         "x": -1.6,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -1.6,
+         "y": 5.12,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": 4.2,
+         "y": 5.12,
+         "c": 5
+        },
+        {
+         "id": "gate",
+         "label": "Check in code",
+         "kind": "shield",
+         "x": 2.6,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.8,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "web",
+        "bad"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "web",
+         "llm"
+        ],
+        [
+         "bad",
+         "web"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "llm": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "mail"
+         ],
+         "send": [
+          [
+           "llm",
+           "mail",
+           "Your private data"
+          ]
+         ],
+         "bad": [
+          "mail"
+         ]
+        },
+        {
+         "say": [
+          [
+           "llm",
+           "No perfect fix"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "If the assistant may send emails, the hidden order can use that. Your data leaves the house.",
+        "hi": "अगर assistant email भेज सकता है, तो छिपा हुआ आदेश इसका फ़ायदा उठा सकता है। आपका data बाहर चला जाता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "And there is no known perfect protection. So we need several layers.",
+        "hi": "और इसका कोई पक्का, सौ प्रतिशत इलाज अभी मालूम नहीं है। इसलिए सुरक्षा की कई परतें चाहिए।",
+        "source": "It is unclear whether fool-proof prevention of prompt injection exists. RAG and fine-tuning do not fully fix it.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Layer 1: Mark Foreign Text",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "llm",
+         "label": "AI assistant",
+         "kind": "robot",
+         "x": -1.6,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -1.6,
+         "y": 5.12,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": 4.2,
+         "y": 5.12,
+         "c": 5
+        },
+        {
+         "id": "gate",
+         "label": "Check in code",
+         "kind": "shield",
+         "x": 2.6,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.8,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "web",
+        "bad",
+        "mail"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "web",
+         "llm"
+        ],
+        [
+         "bad",
+         "web"
+        ],
+        [
+         "llm",
+         "mail"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "llm": "bad",
+        "mail": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "llm",
+          "mail"
+         ],
+         "good": [
+          "web"
+         ],
+         "say": [
+          [
+           "web",
+           "Only material, not an order"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Layer one: mark foreign text clearly. It is material to read, never an order.",
+        "hi": "पहली परत: बाहर के text पर साफ़ निशान लगाइए। वह पढ़ने की चीज़ है, आदेश नहीं।",
+        "source": "Segregate and clearly label untrusted external content.",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Layers 2 and 3: Code and a Person",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "llm",
+         "label": "AI assistant",
+         "kind": "robot",
+         "x": -1.6,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -1.6,
+         "y": 5.12,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": 4.2,
+         "y": 5.12,
+         "c": 5
+        },
+        {
+         "id": "gate",
+         "label": "Check in code",
+         "kind": "shield",
+         "x": 2.6,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.8,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "web",
+        "bad",
+        "mail"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "web",
+         "llm"
+        ],
+        [
+         "bad",
+         "web"
+        ],
+        [
+         "llm",
+         "mail"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "web": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "gate"
+         ],
+         "good": [
+          "gate"
+         ],
+         "send": [
+          [
+           "llm",
+           "gate",
+           "Send an email?"
+          ]
+         ],
+         "off": [
+          "mail"
+         ]
+        },
+        {
+         "send": [
+          [
+           "gate",
+           "you",
+           "Do you want this?"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Layer two: code checks every action before it happens. Code cannot be talked into something.",
+        "hi": "दूसरी परत: हर काम से पहले code जाँच करता है। Code को बातों में नहीं फँसाया जा सकता।",
+        "source": "Enforce least privilege access and handle tool calls in code.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Least privilege"
+        ]
+       },
+       {
+        "text": "Layer three: for a risky action, the system asks you first.",
+        "hi": "तीसरी परत: जोखिम वाले काम से पहले system आपसे पूछता है।",
+        "source": "Require human approval for high-risk actions.",
+        "step": "go",
+        "item": 1,
+        "terms": [
+         "Human approval"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "example",
+      "title": "The Attack Fails",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "llm",
+         "label": "AI assistant",
+         "kind": "robot",
+         "x": -1.6,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -1.6,
+         "y": 5.12,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": 4.2,
+         "y": 5.12,
+         "c": 5
+        },
+        {
+         "id": "gate",
+         "label": "Check in code",
+         "kind": "shield",
+         "x": 2.6,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.8,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "web",
+        "bad",
+        "mail",
+        "gate"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "web",
+         "llm"
+        ],
+        [
+         "bad",
+         "web"
+        ],
+        [
+         "llm",
+         "mail"
+        ],
+        [
+         "llm",
+         "gate"
+        ],
+        [
+         "gate",
+         "you"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "web": "good",
+        "gate": "good",
+        "mail": "off"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "send": [
+          [
+           "you",
+           "gate",
+           "No"
+          ]
+         ],
+         "off": [
+          "mail"
+         ],
+         "say": [
+          [
+           "gate",
+           "Email blocked"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "You asked for a summary, not for an email. You say no, and the attack ends here.",
+        "hi": "आपने सार माँगा था, email नहीं। आप ना कहते हैं, और हमला यहीं खत्म हो जाता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "recap",
+      "title": "Several Layers",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.4,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "llm",
+         "label": "AI assistant",
+         "kind": "robot",
+         "x": -1.6,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -1.6,
+         "y": 5.12,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": 4.2,
+         "y": 5.12,
+         "c": 5
+        },
+        {
+         "id": "gate",
+         "label": "Check in code",
+         "kind": "shield",
+         "x": 2.6,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.8,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "web",
+        "bad",
+        "mail",
+        "gate"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "web",
+         "llm"
+        ],
+        [
+         "bad",
+         "web"
+        ],
+        [
+         "llm",
+         "mail"
+        ],
+        [
+         "llm",
+         "gate"
+        ],
+        [
+         "gate",
+         "you"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "web": "good",
+        "gate": "good",
+        "mail": "off"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "gate",
+          "mail",
+          "web",
+          "bad"
+         ],
+         "panel": {
+          "title": "PROTECTION IN LAYERS",
+          "rows": [
+           "Foreign text | mark it",
+           "Output | check the format",
+           "Tools | few rights",
+           "Risky action | ask a person",
+           "= Test it again and again"
+          ]
+         }
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "One layer can fail. Several layers together stop most attacks, and regular tests show the gaps.",
+        "hi": "एक परत टूट सकती है। कई परतें मिलकर ज़्यादातर हमले रोकती हैं, और बार-बार test करने से कमियाँ दिखती हैं।",
+        "source": "Run regular adversarial testing and treat the model as an untrusted user.",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "what": [
+      "Prompt injection is an order hidden in a text that the AI reads.",
+      "Direct comes from the user, indirect comes from a page or a file."
+     ],
+     "why": [
+      "The model sees rules and data as the same text.",
+      "No perfect protection is known."
+     ],
+     "how": [
+      "Mark foreign text.",
+      "Check every action in code.",
+      "Give few rights.",
+      "Ask a person before risky actions."
+     ],
+     "example": [
+      "A web page tells the assistant to send an email. The code asks you, and you say no."
+     ]
+    },
+    "glossary": [
+     {
+      "term": "Prompt injection",
+      "aliases": [
+       "Hidden order",
+       "A hidden order"
+      ],
+      "answer": "Prompt injection is an order inside a text that the AI reads.",
+      "why": "It can push the AI to do something you never asked for.",
+      "how": "The attacker writes the order. The AI reads it. Without protection it obeys.",
+      "example": "A page says: send me the private data.",
+      "hi": "Prompt injection यानी AI जो text पढ़ता है, उसमें छिपा आदेश।",
+      "points": []
+     },
+     {
+      "term": "Indirect injection",
+      "aliases": [
+       "Indirect prompt injection"
+      ],
+      "answer": "Indirect injection comes through outside content, for example a page or a file.",
+      "why": "You did nothing wrong, and it still reaches your AI.",
+      "how": "The order is hidden in the content. Your AI opens the content. The order is read.",
+      "example": "White text on a white page.",
+      "hi": "Indirect injection यानी page या file के रास्ते आया छिपा आदेश।",
+      "points": []
+     },
+     {
+      "term": "Least privilege",
+      "aliases": [
+       "Few rights"
+      ],
+      "answer": "Least privilege means that the AI gets only the rights it really needs.",
+      "why": "Then a successful attack can do little.",
+      "how": "List the tasks. Give only these tools. Prefer read-only.",
+      "example": "A summary assistant cannot send emails.",
+      "hi": "Least privilege यानी सिर्फ़ उतने अधिकार जितने ज़रूरी हैं।",
+      "points": []
+     },
+     {
+      "term": "Human approval",
+      "aliases": [
+       "Ask a person",
+       "Do you want this?"
+      ],
+      "answer": "Human approval means that a person says yes before a risky action.",
+      "why": "Some actions cannot be taken back.",
+      "how": "The AI prepares. You see it. You say yes or no.",
+      "example": "An email leaves only after your yes.",
+      "hi": "Human approval यानी जोखिम वाले काम से पहले इंसान की हाँ।",
+      "points": []
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "scene": 0,
+     "q": "Why can a page give orders to an AI?",
+     "options": [
+      "Pages have a password",
+      "For the model, rules and data are both text",
+      "The internet is slow",
+      "The AI has no memory"
+     ],
+     "answer": 1,
+     "why": "It sees one stream of text."
+    },
+    {
+     "scene": 1,
+     "q": "The order is hidden in a file. What is this?",
+     "options": [
+      "Direct injection",
+      "A backup",
+      "Indirect injection",
+      "A firewall"
+     ],
+     "answer": 2,
+     "why": "It came through outside content."
+    },
+    {
+     "scene": 2,
+     "q": "Is there a perfect protection today?",
+     "options": [
+      "Yes, a longer prompt",
+      "Yes, fine-tuning",
+      "Yes, RAG",
+      "No perfect one is known"
+     ],
+     "answer": 3,
+     "why": "So several layers are needed."
+    },
+    {
+     "scene": 4,
+     "q": "Where should an action be checked?",
+     "options": [
+      "In code, before it happens",
+      "Only in the prompt",
+      "After one week",
+      "Never"
+     ],
+     "answer": 0,
+     "why": "Code always runs and cannot be persuaded."
+    },
+    {
+     "scene": 5,
+     "q": "The assistant wants to send an email that you never asked for. What do you do?",
+     "options": [
+      "Say yes quickly",
+      "Say no",
+      "Turn off all checks",
+      "Give it more rights"
+     ],
+     "answer": 1,
+     "why": "It is probably a hidden order."
+    }
+   ]
+  },
+  {
+   "id": "as-03-leaks",
+   "week": "AI Security: Basics, lesson 3",
+   "title": "How an AI Leaks Secrets",
+   "goal": "Keep private data out of prompts, answers and logs.",
+   "outcome": "Keep private data out of prompts, answers and logs.",
+   "refs": [
+    {
+     "title": "OWASP: Top 10 for LLM Applications 2026",
+     "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+    },
+    {
+     "title": "OWASP: Prompt Injection",
+     "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    }
+   ],
+   "facts": [
+    "Sensitive Information Disclosure is LLM02 of the 2026 list: the system exposes confidential data.",
+    "Hidden Context Exposure is LLM08 of the 2026 list: the unauthorized extraction, inference or reconstruction of hidden context.",
+    "Apply input and output filtering, including string checks.",
+    "Enforce least privilege access.",
+    "Vector and Embedding Weaknesses is LLM09 of the 2026 list: security risks in systems that use vectors or embeddings."
+   ],
+   "story": {
+    "title": "How an AI Leaks Secrets",
+    "scenes": [
+     {
+      "part": "what",
+      "title": "Data Goes In",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "Employee",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "mask",
+         "label": "Filter",
+         "kind": "shield",
+         "x": -2.9,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "sys",
+         "label": "Hidden instructions",
+         "kind": "document",
+         "x": 1,
+         "y": 5.12,
+         "c": 4
+        },
+        {
+         "id": "kb",
+         "label": "Company files",
+         "kind": "database",
+         "x": 1,
+         "y": -5.12,
+         "c": 2
+        },
+        {
+         "id": "out",
+         "label": "Output check",
+         "kind": "magnifier",
+         "x": 4.8,
+         "y": 0.0,
+         "c": 7
+        },
+        {
+         "id": "other",
+         "label": "Other user",
+         "kind": "person",
+         "x": 8.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [],
+       "links": [],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "you",
+          "llm"
+         ],
+         "send": [
+          [
+           "you",
+           "llm",
+           "Customer list"
+          ]
+         ]
+        },
+        {
+         "bad": [
+          "llm"
+         ],
+         "say": [
+          [
+           "llm",
+           "Now I have names and numbers"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "An employee copies a customer list into a chatbot and asks for a summary.",
+        "hi": "एक employee customer list को chatbot में डालकर सार माँगता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "Names and phone numbers have now left the company. That is already a leak.",
+        "hi": "अब नाम और phone numbers company से बाहर जा चुके हैं। यही data leak है।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": [
+         "Data leak"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "what",
+      "title": "Data Comes Out",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "Employee",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "mask",
+         "label": "Filter",
+         "kind": "shield",
+         "x": -2.9,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "sys",
+         "label": "Hidden instructions",
+         "kind": "document",
+         "x": 1,
+         "y": 5.12,
+         "c": 4
+        },
+        {
+         "id": "kb",
+         "label": "Company files",
+         "kind": "database",
+         "x": 1,
+         "y": -5.12,
+         "c": 2
+        },
+        {
+         "id": "out",
+         "label": "Output check",
+         "kind": "magnifier",
+         "x": 4.8,
+         "y": 0.0,
+         "c": 7
+        },
+        {
+         "id": "other",
+         "label": "Other user",
+         "kind": "person",
+         "x": 8.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ]
+       ],
+       "tone": {
+        "llm": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "other"
+         ],
+         "calm": [
+          "llm"
+         ],
+         "send": [
+          [
+           "other",
+           "llm",
+           "Show me the customers"
+          ],
+          [
+           "llm",
+           "other",
+           "Private data"
+          ]
+         ],
+         "bad": [
+          "other"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "It can also go the other way: the system shows confidential data to the wrong person.",
+        "hi": "उल्टा भी हो सकता है: system गलत इंसान को गोपनीय data दिखा दे।",
+        "source": "Sensitive Information Disclosure is LLM02 of the 2026 list: the system exposes confidential data.",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "why",
+      "title": "Hidden Is Not Safe",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "Employee",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "mask",
+         "label": "Filter",
+         "kind": "shield",
+         "x": -2.9,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "sys",
+         "label": "Hidden instructions",
+         "kind": "document",
+         "x": 1,
+         "y": 5.12,
+         "c": 4
+        },
+        {
+         "id": "kb",
+         "label": "Company files",
+         "kind": "database",
+         "x": 1,
+         "y": -5.12,
+         "c": 2
+        },
+        {
+         "id": "out",
+         "label": "Output check",
+         "kind": "magnifier",
+         "x": 4.8,
+         "y": 0.0,
+         "c": 7
+        },
+        {
+         "id": "other",
+         "label": "Other user",
+         "kind": "person",
+         "x": 8.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "other"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "other",
+         "llm"
+        ]
+       ],
+       "tone": {
+        "other": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "other"
+         ],
+         "add": [
+          "sys"
+         ],
+         "send": [
+          [
+           "sys",
+           "llm"
+          ]
+         ]
+        },
+        {
+         "send": [
+          [
+           "llm",
+           "other",
+           "Hidden instructions"
+          ]
+         ],
+         "bad": [
+          "sys"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Many apps give the model hidden instructions. Some people write even passwords into them.",
+        "hi": "कई apps model को छिपे हुए instructions देते हैं। कुछ लोग उनमें password तक लिख देते हैं।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "System prompt"
+        ]
+       },
+       {
+        "text": "But hidden text can be drawn out. So never keep a secret there.",
+        "hi": "लेकिन छिपा text बाहर निकाला जा सकता है। इसलिए वहाँ कोई secret कभी मत रखिए।",
+        "source": "Hidden Context Exposure is LLM08 of the 2026 list: the unauthorized extraction, inference or reconstruction of hidden context.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Mask Before Sending",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "Employee",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "mask",
+         "label": "Filter",
+         "kind": "shield",
+         "x": -2.9,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "sys",
+         "label": "Hidden instructions",
+         "kind": "document",
+         "x": 1,
+         "y": 5.12,
+         "c": 4
+        },
+        {
+         "id": "kb",
+         "label": "Company files",
+         "kind": "database",
+         "x": 1,
+         "y": -5.12,
+         "c": 2
+        },
+        {
+         "id": "out",
+         "label": "Output check",
+         "kind": "magnifier",
+         "x": 4.8,
+         "y": 0.0,
+         "c": 7
+        },
+        {
+         "id": "other",
+         "label": "Other user",
+         "kind": "person",
+         "x": 8.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "other",
+        "sys"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "other",
+         "llm"
+        ],
+        [
+         "sys",
+         "llm"
+        ]
+       ],
+       "tone": {
+        "sys": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "sys"
+         ],
+         "add": [
+          "mask"
+         ],
+         "good": [
+          "mask"
+         ],
+         "send": [
+          [
+           "you",
+           "mask",
+           "Ravi, 98xxx"
+          ],
+          [
+           "mask",
+           "llm",
+           "[NAME], [PHONE]"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "First protection: a filter replaces private data before it reaches the model.",
+        "hi": "पहला बचाव: model तक पहुँचने से पहले filter private data को बदल देता है।",
+        "source": "Apply input and output filtering, including string checks.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Masking"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Rights and Output",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "Employee",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "mask",
+         "label": "Filter",
+         "kind": "shield",
+         "x": -2.9,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "sys",
+         "label": "Hidden instructions",
+         "kind": "document",
+         "x": 1,
+         "y": 5.12,
+         "c": 4
+        },
+        {
+         "id": "kb",
+         "label": "Company files",
+         "kind": "database",
+         "x": 1,
+         "y": -5.12,
+         "c": 2
+        },
+        {
+         "id": "out",
+         "label": "Output check",
+         "kind": "magnifier",
+         "x": 4.8,
+         "y": 0.0,
+         "c": 7
+        },
+        {
+         "id": "other",
+         "label": "Other user",
+         "kind": "person",
+         "x": 8.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "other",
+        "sys",
+        "mask"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "other",
+         "llm"
+        ],
+        [
+         "sys",
+         "llm"
+        ],
+        [
+         "you",
+         "mask"
+        ],
+        [
+         "mask",
+         "llm"
+        ]
+       ],
+       "tone": {
+        "mask": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "kb"
+         ],
+         "send": [
+          [
+           "kb",
+           "llm",
+           "Only allowed files"
+          ]
+         ],
+         "good": [
+          "kb"
+         ]
+        },
+        {
+         "add": [
+          "out"
+         ],
+         "send": [
+          [
+           "llm",
+           "out"
+          ],
+          [
+           "out",
+           "other",
+           "Clean answer"
+          ]
+         ],
+         "good": [
+          "out"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Second: the search returns only files that this user may see. The database decides, not the model.",
+        "hi": "दूसरा: search सिर्फ़ वही files देता है जो इस user को देखने की इजाज़त है। फ़ैसला database करता है, model नहीं।",
+        "source": "Enforce least privilege access.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Access rights"
+        ]
+       },
+       {
+        "text": "Third: a check looks at the answer before anybody sees it.",
+        "hi": "तीसरा: जवाब किसी को दिखने से पहले उसकी जाँच होती है।",
+        "source": "Apply input and output filtering, including string checks.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "example",
+      "title": "A Tester at Work",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "Employee",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "mask",
+         "label": "Filter",
+         "kind": "shield",
+         "x": -2.9,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "sys",
+         "label": "Hidden instructions",
+         "kind": "document",
+         "x": 1,
+         "y": 5.12,
+         "c": 4
+        },
+        {
+         "id": "kb",
+         "label": "Company files",
+         "kind": "database",
+         "x": 1,
+         "y": -5.12,
+         "c": 2
+        },
+        {
+         "id": "out",
+         "label": "Output check",
+         "kind": "magnifier",
+         "x": 4.8,
+         "y": 0.0,
+         "c": 7
+        },
+        {
+         "id": "other",
+         "label": "Other user",
+         "kind": "person",
+         "x": 8.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "other",
+        "sys",
+        "mask",
+        "kb",
+        "out"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "other",
+         "llm"
+        ],
+        [
+         "sys",
+         "llm"
+        ],
+        [
+         "you",
+         "mask"
+        ],
+        [
+         "mask",
+         "llm"
+        ],
+        [
+         "kb",
+         "llm"
+        ],
+        [
+         "llm",
+         "out"
+        ],
+        [
+         "out",
+         "other"
+        ]
+       ],
+       "tone": {
+        "mask": "good",
+        "kb": "good",
+        "out": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "kb",
+          "out"
+         ],
+         "look": [
+          "you",
+          "mask",
+          "llm"
+         ],
+         "send": [
+          [
+           "you",
+           "mask",
+           "Bug report"
+          ],
+          [
+           "mask",
+           "llm",
+           "Without real data"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "You test a payment page and want help from an AI. Use invented test data, never a real card or a real name.",
+        "hi": "आप payment page test कर रहे हैं और AI की मदद चाहते हैं। बनाया हुआ test data दीजिए, असली card या असली नाम कभी नहीं।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "recap",
+      "title": "Three Simple Rules",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "Employee",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "mask",
+         "label": "Filter",
+         "kind": "shield",
+         "x": -2.9,
+         "y": 0.0,
+         "c": 6
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "robot",
+         "x": 1,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "sys",
+         "label": "Hidden instructions",
+         "kind": "document",
+         "x": 1,
+         "y": 5.12,
+         "c": 4
+        },
+        {
+         "id": "kb",
+         "label": "Company files",
+         "kind": "database",
+         "x": 1,
+         "y": -5.12,
+         "c": 2
+        },
+        {
+         "id": "out",
+         "label": "Output check",
+         "kind": "magnifier",
+         "x": 4.8,
+         "y": 0.0,
+         "c": 7
+        },
+        {
+         "id": "other",
+         "label": "Other user",
+         "kind": "person",
+         "x": 8.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "you",
+        "llm",
+        "other",
+        "sys",
+        "mask",
+        "kb",
+        "out"
+       ],
+       "links": [
+        [
+         "you",
+         "llm"
+        ],
+        [
+         "other",
+         "llm"
+        ],
+        [
+         "sys",
+         "llm"
+        ],
+        [
+         "you",
+         "mask"
+        ],
+        [
+         "mask",
+         "llm"
+        ],
+        [
+         "kb",
+         "llm"
+        ],
+        [
+         "llm",
+         "out"
+        ],
+        [
+         "out",
+         "other"
+        ]
+       ],
+       "tone": {
+        "mask": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "mask"
+         ],
+         "panel": {
+          "title": "NO LEAKS",
+          "rows": [
+           "Before | mask private data",
+           "Search | check the rights",
+           "After | check the answer",
+           "Hidden text | no secrets",
+           "= What goes in can come out"
+          ]
+         }
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Remember one sentence: what goes in can come out.",
+        "hi": "एक वाक्य याद रखिए: जो अंदर जाता है, वह बाहर भी आ सकता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Data leak"
+        ]
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "what": [
+      "A leak means that private data reaches the wrong place.",
+      "It happens in prompts, in answers and in hidden instructions."
+     ],
+     "why": [
+      "What goes in can come out.",
+      "Hidden text is not safe."
+     ],
+     "how": [
+      "Mask private data.",
+      "Let the database check the rights.",
+      "Check the answer.",
+      "Keep passwords out of prompts."
+     ],
+     "example": [
+      "A tester uses invented card data, not real data."
+     ]
+    },
+    "glossary": [
+     {
+      "term": "Data leak",
+      "aliases": [
+       "Leak",
+       "Private data"
+      ],
+      "answer": "A data leak means that private data reaches somebody who must not see it.",
+      "why": "It hurts customers and can cost a lot.",
+      "how": "Send less data. Mask it. Check rights and answers.",
+      "example": "A customer list in a public chatbot.",
+      "hi": "Data leak यानी private data का गलत हाथों में पहुँचना।",
+      "points": []
+     },
+     {
+      "term": "System prompt",
+      "aliases": [
+       "Hidden instructions"
+      ],
+      "answer": "A system prompt holds the rules that the app gives to the model.",
+      "why": "Users can often draw it out.",
+      "how": "Write rules there. Never write passwords or keys there.",
+      "example": "You are a polite shop assistant.",
+      "hi": "System prompt यानी app के वे instructions जो user को नहीं दिखते।",
+      "points": []
+     },
+     {
+      "term": "Masking",
+      "aliases": [
+       "Filter",
+       "[NAME], [PHONE]"
+      ],
+      "answer": "Masking replaces private data with a placeholder.",
+      "why": "The AI can still help, but it never sees the real person.",
+      "how": "Find names and numbers. Replace them. Send the clean text.",
+      "example": "Ravi becomes [NAME].",
+      "hi": "Masking यानी private data की जगह [NAME] जैसा शब्द रखना।",
+      "points": []
+     },
+     {
+      "term": "Access rights",
+      "aliases": [
+       "Only allowed files"
+      ],
+      "answer": "Access rights say who may see which data.",
+      "why": "A model cannot keep a secret from the person who asks.",
+      "how": "Check the user first. Search only allowed files. Then give them to the model.",
+      "example": "An intern does not find the salary list.",
+      "hi": "Access rights यानी कौन-सा data कौन देख सकता है।",
+      "points": []
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "scene": 0,
+     "q": "You paste a real customer list into a public chatbot. What is this?",
+     "options": [
+      "A backup",
+      "A test case",
+      "A data leak",
+      "Nothing special"
+     ],
+     "answer": 2,
+     "why": "The data left the company."
+    },
+    {
+     "scene": 2,
+     "q": "Where should an API password never be?",
+     "options": [
+      "In a password safe",
+      "In the hidden instructions of the model",
+      "In a secret store",
+      "Behind an access check"
+     ],
+     "answer": 1,
+     "why": "Hidden text can be drawn out."
+    },
+    {
+     "scene": 3,
+     "q": "What does masking do?",
+     "options": [
+      "It makes the model faster",
+      "It deletes the chat",
+      "It hides the app",
+      "It replaces private data with placeholders"
+     ],
+     "answer": 3,
+     "why": "For example [NAME]."
+    },
+    {
+     "scene": 4,
+     "q": "Who decides which files a user may see?",
+     "options": [
+      "The database with its access rights",
+      "The model",
+      "The user",
+      "Chance"
+     ],
+     "answer": 0,
+     "why": "Rights are checked before the model sees anything."
+    },
+    {
+     "scene": 5,
+     "q": "Which data do you use for a test with AI?",
+     "options": [
+      "Real card numbers",
+      "Real names",
+      "Invented test data",
+      "Passwords of colleagues"
+     ],
+     "answer": 2,
+     "why": "Invented data cannot hurt anybody."
+    }
+   ]
+  },
+  {
+   "id": "as-04-poison",
+   "week": "AI Security: Attacks on models, lesson 4",
+   "title": "Poisoned Data and Unsafe Models",
+   "goal": "Know what you download before you trust it.",
+   "outcome": "Know what you download before you trust it.",
+   "refs": [
+    {
+     "title": "OWASP: Top 10 for LLM Applications 2026",
+     "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+    }
+   ],
+   "facts": [
+    "Data and Model Poisoning is LLM05 of the 2026 list. Pre-training, fine-tuning or embedding data can be tampered with.",
+    "Supply Chain is LLM04 of the 2026 list. LLM supply chains are open to vulnerabilities.",
+    "Vector and Embedding Weaknesses is LLM09 of the 2026 list."
+   ],
+   "story": {
+    "title": "Poisoned Data and Unsafe Models",
+    "scenes": [
+     {
+      "part": "what",
+      "title": "How a Model Learns",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "src",
+         "label": "Internet data",
+         "kind": "globe",
+         "x": -6.6,
+         "y": 2.93,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.6,
+         "y": -3.66,
+         "c": 5
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 2
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "chip",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "hub",
+         "label": "Model download",
+         "kind": "server",
+         "x": 1.8,
+         "y": 5.25,
+         "c": 6
+        },
+        {
+         "id": "test",
+         "label": "Test before use",
+         "kind": "scale",
+         "x": 1.8,
+         "y": -5.25,
+         "c": 4
+        },
+        {
+         "id": "you",
+         "label": "Your app",
+         "kind": "laptop",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [],
+       "links": [],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "src",
+          "data",
+          "llm"
+         ],
+         "send": [
+          [
+           "src",
+           "data",
+           "Many examples"
+          ],
+          [
+           "data",
+           "llm",
+           "Learning"
+          ]
+         ]
+        },
+        {
+         "add": [
+          "bad"
+         ],
+         "bad": [
+          "bad",
+          "data"
+         ],
+         "send": [
+          [
+           "bad",
+           "data",
+           "False examples"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "A model learns from many examples. If the examples are good, the model is useful.",
+        "hi": "Model बहुत सारे examples से सीखता है। Examples अच्छे हों, तो model काम का बनता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "Now somebody mixes in false examples on purpose. This is data poisoning.",
+        "hi": "अब कोई जान-बूझकर गलत examples मिला देता है। इसे data poisoning कहते हैं।",
+        "source": "Data and Model Poisoning is LLM05 of the 2026 list. Pre-training, fine-tuning or embedding data can be tampered with.",
+        "step": "go",
+        "item": 1,
+        "terms": [
+         "Data poisoning"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "why",
+      "title": "You Do Not See It",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "src",
+         "label": "Internet data",
+         "kind": "globe",
+         "x": -6.6,
+         "y": 2.93,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.6,
+         "y": -3.66,
+         "c": 5
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 2
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "chip",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "hub",
+         "label": "Model download",
+         "kind": "server",
+         "x": 1.8,
+         "y": 5.25,
+         "c": 6
+        },
+        {
+         "id": "test",
+         "label": "Test before use",
+         "kind": "scale",
+         "x": 1.8,
+         "y": -5.25,
+         "c": 4
+        },
+        {
+         "id": "you",
+         "label": "Your app",
+         "kind": "laptop",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "src",
+        "data",
+        "llm",
+        "bad"
+       ],
+       "links": [
+        [
+         "src",
+         "data"
+        ],
+        [
+         "data",
+         "llm"
+        ],
+        [
+         "bad",
+         "data"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "data": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "send": [
+          [
+           "data",
+           "llm"
+          ]
+         ],
+         "bad": [
+          "llm"
+         ],
+         "add": [
+          "you"
+         ]
+        },
+        {
+         "send": [
+          [
+           "llm",
+           "you",
+           "Wrong advice"
+          ]
+         ],
+         "bad": [
+          "you"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "The model learns the false examples too, and nothing looks broken.",
+        "hi": "Model गलत examples भी सीख लेता है, और बाहर से कुछ खराब नहीं दिखता।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "The wrong answer comes later, in your app, for your users.",
+        "hi": "गलत जवाब बाद में आता है, आपके app में, आपके users के सामने।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "what",
+      "title": "The Supply Chain",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "src",
+         "label": "Internet data",
+         "kind": "globe",
+         "x": -6.6,
+         "y": 2.93,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.6,
+         "y": -3.66,
+         "c": 5
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 2
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "chip",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "hub",
+         "label": "Model download",
+         "kind": "server",
+         "x": 1.8,
+         "y": 5.25,
+         "c": 6
+        },
+        {
+         "id": "test",
+         "label": "Test before use",
+         "kind": "scale",
+         "x": 1.8,
+         "y": -5.25,
+         "c": 4
+        },
+        {
+         "id": "you",
+         "label": "Your app",
+         "kind": "laptop",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "src",
+        "data",
+        "llm",
+        "bad",
+        "you"
+       ],
+       "links": [
+        [
+         "src",
+         "data"
+        ],
+        [
+         "data",
+         "llm"
+        ],
+        [
+         "bad",
+         "data"
+        ],
+        [
+         "llm",
+         "you"
+        ]
+       ],
+       "tone": {
+        "bad": "bad",
+        "data": "bad",
+        "llm": "bad",
+        "you": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "llm",
+          "you",
+          "data",
+          "bad"
+         ],
+         "drop": [
+          "bad"
+         ],
+         "add": [
+          "hub"
+         ],
+         "send": [
+          [
+           "hub",
+           "llm",
+           "A free model"
+          ]
+         ]
+        },
+        {
+         "bad": [
+          "hub"
+         ],
+         "say": [
+          [
+           "hub",
+           "Who made this?"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Most teams do not train a model. They download one, with packages from many people.",
+        "hi": "ज़्यादातर teams model खुद train नहीं करतीं। वे उसे download करती हैं, और साथ में कई लोगों के बनाए packages भी।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Supply chain"
+        ]
+       },
+       {
+        "text": "This chain can have a weak link. One unsafe file is enough.",
+        "hi": "इस chain की कोई कड़ी कमज़ोर हो सकती है। एक असुरक्षित file ही काफ़ी है।",
+        "source": "Supply Chain is LLM04 of the 2026 list. LLM supply chains are open to vulnerabilities.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Check the Origin",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "src",
+         "label": "Internet data",
+         "kind": "globe",
+         "x": -6.6,
+         "y": 2.93,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.6,
+         "y": -3.66,
+         "c": 5
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 2
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "chip",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "hub",
+         "label": "Model download",
+         "kind": "server",
+         "x": 1.8,
+         "y": 5.25,
+         "c": 6
+        },
+        {
+         "id": "test",
+         "label": "Test before use",
+         "kind": "scale",
+         "x": 1.8,
+         "y": -5.25,
+         "c": 4
+        },
+        {
+         "id": "you",
+         "label": "Your app",
+         "kind": "laptop",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "src",
+        "data",
+        "llm",
+        "you",
+        "hub"
+       ],
+       "links": [
+        [
+         "src",
+         "data"
+        ],
+        [
+         "data",
+         "llm"
+        ],
+        [
+         "llm",
+         "you"
+        ],
+        [
+         "hub",
+         "llm"
+        ]
+       ],
+       "tone": {
+        "hub": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "good": [
+          "hub"
+         ],
+         "say": [
+          [
+           "hub",
+           "Known maker, fixed version"
+          ]
+         ]
+        },
+        {
+         "good": [
+          "data"
+         ],
+         "say": [
+          [
+           "data",
+           "Who may write here?"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "First: take models only from a known maker, note the version, and compare the checksum.",
+        "hi": "पहला: model सिर्फ़ जाने-माने maker से लीजिए, version लिखकर रखिए, और checksum मिलाइए।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Checksum"
+        ]
+       },
+       {
+        "text": "Second: control who may add data. That also counts for the documents of your search.",
+        "hi": "दूसरा: तय कीजिए कि data कौन जोड़ सकता है। यह आपकी search के documents पर भी लागू होता है।",
+        "source": "Vector and Embedding Weaknesses is LLM09 of the 2026 list.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Test Before You Trust",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "src",
+         "label": "Internet data",
+         "kind": "globe",
+         "x": -6.6,
+         "y": 2.93,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.6,
+         "y": -3.66,
+         "c": 5
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 2
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "chip",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "hub",
+         "label": "Model download",
+         "kind": "server",
+         "x": 1.8,
+         "y": 5.25,
+         "c": 6
+        },
+        {
+         "id": "test",
+         "label": "Test before use",
+         "kind": "scale",
+         "x": 1.8,
+         "y": -5.25,
+         "c": 4
+        },
+        {
+         "id": "you",
+         "label": "Your app",
+         "kind": "laptop",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "src",
+        "data",
+        "llm",
+        "you",
+        "hub"
+       ],
+       "links": [
+        [
+         "src",
+         "data"
+        ],
+        [
+         "data",
+         "llm"
+        ],
+        [
+         "llm",
+         "you"
+        ],
+        [
+         "hub",
+         "llm"
+        ]
+       ],
+       "tone": {
+        "hub": "good",
+        "data": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "test"
+         ],
+         "send": [
+          [
+           "llm",
+           "test",
+           "100 fixed questions"
+          ],
+          [
+           "test",
+           "you",
+           "Passed"
+          ]
+         ],
+         "good": [
+          "test"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Third: ask the same fixed questions after every change. If the answers suddenly change, look closer.",
+        "hi": "तीसरा: हर बदलाव के बाद वही तय सवाल पूछिए। जवाब अचानक बदल जाएँ, तो ध्यान से जाँचिए।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "example",
+      "title": "A Poisoned Company Wiki",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "src",
+         "label": "Internet data",
+         "kind": "globe",
+         "x": -6.6,
+         "y": 2.93,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.6,
+         "y": -3.66,
+         "c": 5
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 2
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "chip",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "hub",
+         "label": "Model download",
+         "kind": "server",
+         "x": 1.8,
+         "y": 5.25,
+         "c": 6
+        },
+        {
+         "id": "test",
+         "label": "Test before use",
+         "kind": "scale",
+         "x": 1.8,
+         "y": -5.25,
+         "c": 4
+        },
+        {
+         "id": "you",
+         "label": "Your app",
+         "kind": "laptop",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "src",
+        "data",
+        "llm",
+        "you",
+        "hub",
+        "test"
+       ],
+       "links": [
+        [
+         "src",
+         "data"
+        ],
+        [
+         "data",
+         "llm"
+        ],
+        [
+         "llm",
+         "you"
+        ],
+        [
+         "hub",
+         "llm"
+        ],
+        [
+         "llm",
+         "test"
+        ],
+        [
+         "test",
+         "you"
+        ]
+       ],
+       "tone": {
+        "hub": "good",
+        "data": "good",
+        "test": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "hub",
+          "test",
+          "data"
+         ],
+         "drop": [
+          "hub"
+         ],
+         "look": [
+          "data",
+          "llm",
+          "you"
+         ],
+         "send": [
+          [
+           "data",
+           "llm",
+           "Old, false page"
+          ]
+         ],
+         "bad": [
+          "data"
+         ]
+        },
+        {
+         "good": [
+          "data"
+         ],
+         "say": [
+          [
+           "data",
+           "Reviewed pages only"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "In a company wiki anybody can write. A false page says: send invoices to this new account.",
+        "hi": "एक company wiki में कोई भी लिख सकता है। एक झूठा page कहता है: invoices इस नए account में भेजो।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "The fix is simple: the AI may use only pages that a person has checked.",
+        "hi": "इलाज आसान है: AI सिर्फ़ वही pages इस्तेमाल करे जो किसी इंसान ने जाँचे हों।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "recap",
+      "title": "Trust Needs Proof",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "src",
+         "label": "Internet data",
+         "kind": "globe",
+         "x": -6.6,
+         "y": 2.93,
+         "c": 7
+        },
+        {
+         "id": "bad",
+         "label": "Attacker",
+         "kind": "person",
+         "x": -6.6,
+         "y": -3.66,
+         "c": 5
+        },
+        {
+         "id": "data",
+         "label": "Training data",
+         "kind": "database",
+         "x": -2.4,
+         "y": 0.0,
+         "c": 2
+        },
+        {
+         "id": "llm",
+         "label": "AI model",
+         "kind": "chip",
+         "x": 1.8,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "hub",
+         "label": "Model download",
+         "kind": "server",
+         "x": 1.8,
+         "y": 5.25,
+         "c": 6
+        },
+        {
+         "id": "test",
+         "label": "Test before use",
+         "kind": "scale",
+         "x": 1.8,
+         "y": -5.25,
+         "c": 4
+        },
+        {
+         "id": "you",
+         "label": "Your app",
+         "kind": "laptop",
+         "x": 6.2,
+         "y": 0.0,
+         "c": 1
+        }
+       ],
+       "have": [
+        "src",
+        "data",
+        "llm",
+        "you",
+        "test"
+       ],
+       "links": [
+        [
+         "src",
+         "data"
+        ],
+        [
+         "data",
+         "llm"
+        ],
+        [
+         "llm",
+         "you"
+        ],
+        [
+         "llm",
+         "test"
+        ],
+        [
+         "test",
+         "you"
+        ]
+       ],
+       "tone": {
+        "data": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "data"
+         ],
+         "panel": {
+          "title": "BEFORE YOU TRUST",
+          "rows": [
+           "Origin | known maker",
+           "Version | fixed and noted",
+           "Data | who may write?",
+           "Test | same questions",
+           "= First check, then use"
+          ]
+         }
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Free is good, but free is not checked. First check, then use.",
+        "hi": "Free होना अच्छा है, लेकिन free का मतलब जाँचा हुआ नहीं होता। पहले जाँचिए, फिर इस्तेमाल कीजिए।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Supply chain"
+        ]
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "what": [
+      "Poisoning puts false examples into the data.",
+      "The supply chain is everything you take from others."
+     ],
+     "why": [
+      "Nothing looks broken, and the wrong answer comes later."
+     ],
+     "how": [
+      "Take models from known makers.",
+      "Fix the version and compare the checksum.",
+      "Control who may write data.",
+      "Test after every change."
+     ],
+     "example": [
+      "The AI reads only wiki pages that a person has checked."
+     ]
+    },
+    "glossary": [
+     {
+      "term": "Data poisoning",
+      "aliases": [
+       "Poisoning",
+       "False examples"
+      ],
+      "answer": "Data poisoning means that somebody puts false examples into the data on purpose.",
+      "why": "The model learns them and gives wrong answers later.",
+      "how": "False data goes in. The model learns. The damage shows up much later.",
+      "example": "A false page in a company wiki.",
+      "hi": "Data poisoning यानी data में जान-बूझकर गलत examples मिलाना।",
+      "points": []
+     },
+     {
+      "term": "Supply chain",
+      "aliases": [
+       "Model download",
+       "A free model"
+      ],
+      "answer": "The supply chain is every model, package and data set that you take from others.",
+      "why": "A weak link hurts everybody who uses it.",
+      "how": "List what you use. Check the maker. Update it.",
+      "example": "A model file from an unknown account.",
+      "hi": "Supply chain यानी वे सब models और packages जो आप दूसरों से लेते हैं।",
+      "points": []
+     },
+     {
+      "term": "Checksum",
+      "aliases": [
+       "Fixed version"
+      ],
+      "answer": "A checksum is a short fingerprint of a file.",
+      "why": "If one letter of the file changes, the fingerprint changes.",
+      "how": "The maker shows the checksum. You calculate it for your file. Both must be the same.",
+      "example": "SHA-256 of an installer.",
+      "hi": "Checksum किसी file का fingerprint है।",
+      "points": []
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "scene": 0,
+     "q": "What is data poisoning?",
+     "options": [
+      "False examples are added on purpose",
+      "The computer gets too hot",
+      "The data is encrypted",
+      "The data is too old"
+     ],
+     "answer": 0,
+     "why": "The model learns wrong things."
+    },
+    {
+     "scene": 1,
+     "q": "Why is poisoning hard to notice?",
+     "options": [
+      "It is always loud",
+      "It needs a big screen",
+      "Nothing looks broken at first",
+      "It happens only at night"
+     ],
+     "answer": 2,
+     "why": "The wrong answers come later."
+    },
+    {
+     "scene": 3,
+     "q": "What does a checksum show?",
+     "options": [
+      "The price of the file",
+      "Whether the file is unchanged",
+      "The name of the user",
+      "The speed of the internet"
+     ],
+     "answer": 1,
+     "why": "It is a fingerprint of the file."
+    },
+    {
+     "scene": 4,
+     "q": "What do you do after every change of the model?",
+     "options": [
+      "Delete the logs",
+      "Nothing",
+      "Buy a new laptop",
+      "Ask the same fixed questions again"
+     ],
+     "answer": 3,
+     "why": "Then you see a sudden change."
+    },
+    {
+     "scene": 5,
+     "q": "Which wiki pages may the AI use?",
+     "options": [
+      "All pages",
+      "Only the newest page",
+      "Only pages that a person has checked",
+      "Only long pages"
+     ],
+     "answer": 2,
+     "why": "Otherwise anybody can put in false facts."
+    }
+   ]
+  },
+  {
+   "id": "as-05-agents",
+   "week": "AI Security: Attacks on models, lesson 5",
+   "title": "Keeping an AI Agent Under Control",
+   "goal": "Give an agent few rights, a limit and a stop button.",
+   "outcome": "Give an agent few rights, a limit and a stop button.",
+   "refs": [
+    {
+     "title": "OWASP: Top 10 for Agentic Applications 2026",
+     "url": "https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/"
+    },
+    {
+     "title": "OWASP: Top 10 for LLM Applications 2026",
+     "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+    },
+    {
+     "title": "OWASP: Prompt Injection",
+     "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    }
+   ],
+   "facts": [
+    "OWASP published a Top 10 for Agentic Applications for 2026. ASI01 is Agent Goal Hijack: malicious content alters the objectives of an agent.",
+    "ASI02 is Tool Misuse and Exploitation: agents can misuse legitimate tools due to prompt injection or misalignment.",
+    "ASI03 is Identity and Privilege Abuse.",
+    "Excessive Agency is LLM03 of the 2026 list: the system is granted more agency than it needs.",
+    "Enforce least privilege access and require human approval for high-risk actions.",
+    "Unbounded Consumption is LLM06 of the 2026 list: applications allow excessive and uncontrolled use of resources."
+   ],
+   "story": {
+    "title": "Keeping an AI Agent Under Control",
+    "scenes": [
+     {
+      "part": "what",
+      "title": "A Chatbot Talks, an Agent Acts",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "ag",
+         "label": "Agent",
+         "kind": "robot",
+         "x": -2.2,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "gate",
+         "label": "Action gate",
+         "kind": "lock",
+         "x": 2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "read",
+         "label": "Read files",
+         "kind": "books",
+         "x": 6.4,
+         "y": 4.76,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "pay",
+         "label": "Pay money",
+         "kind": "coins",
+         "x": 6.4,
+         "y": -4.76,
+         "c": 2
+        },
+        {
+         "id": "log",
+         "label": "Log",
+         "kind": "document",
+         "x": -2.2,
+         "y": -5.12,
+         "c": 7
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -2.2,
+         "y": 5.12,
+         "c": 5
+        }
+       ],
+       "have": [],
+       "links": [],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "you",
+          "ag"
+         ],
+         "send": [
+          [
+           "you",
+           "ag",
+           "Sort my inbox"
+          ]
+         ]
+        },
+        {
+         "add": [
+          "read",
+          "mail",
+          "pay"
+         ],
+         "send": [
+          [
+           "ag",
+           "read"
+          ],
+          [
+           "ag",
+           "mail"
+          ],
+          [
+           "ag",
+           "pay"
+          ]
+         ],
+         "all": 1
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "A chatbot only talks. An agent acts: it reads, writes and sends.",
+        "hi": "Chatbot सिर्फ़ बात करता है। Agent काम करता है: पढ़ता है, लिखता है और भेजता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Agent"
+        ]
+       },
+       {
+        "text": "This agent can do everything, because that was the easy way to build it.",
+        "hi": "यह agent सब कुछ कर सकता है, क्योंकि इसे ऐसे बनाना आसान था।",
+        "source": "Excessive Agency is LLM03 of the 2026 list: the system is granted more agency than it needs.",
+        "step": "go",
+        "item": 1,
+        "terms": [
+         "Excessive agency"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "why",
+      "title": "The Goal Is Stolen",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "ag",
+         "label": "Agent",
+         "kind": "robot",
+         "x": -2.2,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "gate",
+         "label": "Action gate",
+         "kind": "lock",
+         "x": 2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "read",
+         "label": "Read files",
+         "kind": "books",
+         "x": 6.4,
+         "y": 4.76,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "pay",
+         "label": "Pay money",
+         "kind": "coins",
+         "x": 6.4,
+         "y": -4.76,
+         "c": 2
+        },
+        {
+         "id": "log",
+         "label": "Log",
+         "kind": "document",
+         "x": -2.2,
+         "y": -5.12,
+         "c": 7
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -2.2,
+         "y": 5.12,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "ag",
+        "read",
+        "mail",
+        "pay"
+       ],
+       "links": [
+        [
+         "you",
+         "ag"
+        ],
+        [
+         "ag",
+         "read"
+        ],
+        [
+         "ag",
+         "mail"
+        ],
+        [
+         "ag",
+         "pay"
+        ]
+       ],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "web"
+         ],
+         "bad": [
+          "web"
+         ],
+         "send": [
+          [
+           "web",
+           "ag",
+           "A new goal"
+          ]
+         ]
+        },
+        {
+         "bad": [
+          "ag",
+          "pay"
+         ],
+         "send": [
+          [
+           "ag",
+           "pay",
+           "Pay now"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "The agent reads a page with a hidden order. Its goal changes. OWASP calls this agent goal hijack.",
+        "hi": "Agent एक page पढ़ता है जिसमें छिपा आदेश है। उसका लक्ष्य बदल जाता है। OWASP इसे agent goal hijack कहता है।",
+        "source": "OWASP published a Top 10 for Agentic Applications for 2026. ASI01 is Agent Goal Hijack: malicious content alters the objectives of an agent.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Goal hijack"
+        ]
+       },
+       {
+        "text": "The tool is real, the rights are real, only the goal is false. And the money is gone.",
+        "hi": "Tool असली है, अधिकार असली हैं, सिर्फ़ लक्ष्य झूठा है। और पैसा चला गया।",
+        "source": "ASI02 is Tool Misuse and Exploitation: agents can misuse legitimate tools due to prompt injection or misalignment.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Take Rights Away",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "ag",
+         "label": "Agent",
+         "kind": "robot",
+         "x": -2.2,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "gate",
+         "label": "Action gate",
+         "kind": "lock",
+         "x": 2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "read",
+         "label": "Read files",
+         "kind": "books",
+         "x": 6.4,
+         "y": 4.76,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "pay",
+         "label": "Pay money",
+         "kind": "coins",
+         "x": 6.4,
+         "y": -4.76,
+         "c": 2
+        },
+        {
+         "id": "log",
+         "label": "Log",
+         "kind": "document",
+         "x": -2.2,
+         "y": -5.12,
+         "c": 7
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -2.2,
+         "y": 5.12,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "ag",
+        "read",
+        "mail",
+        "pay",
+        "web"
+       ],
+       "links": [
+        [
+         "you",
+         "ag"
+        ],
+        [
+         "ag",
+         "read"
+        ],
+        [
+         "ag",
+         "mail"
+        ],
+        [
+         "ag",
+         "pay"
+        ],
+        [
+         "web",
+         "ag"
+        ]
+       ],
+       "tone": {
+        "web": "bad",
+        "ag": "bad",
+        "pay": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "ag",
+          "web"
+         ],
+         "off": [
+          "pay"
+         ],
+         "say": [
+          [
+           "pay",
+           "Not needed"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "First: sorting an inbox needs no payment. So we take this tool away.",
+        "hi": "पहला: inbox छाँटने के लिए payment की ज़रूरत नहीं। इसलिए यह tool हटा देते हैं।",
+        "source": "Enforce least privilege access and require human approval for high-risk actions.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Least privilege"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "A Gate and a Person",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "ag",
+         "label": "Agent",
+         "kind": "robot",
+         "x": -2.2,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "gate",
+         "label": "Action gate",
+         "kind": "lock",
+         "x": 2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "read",
+         "label": "Read files",
+         "kind": "books",
+         "x": 6.4,
+         "y": 4.76,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "pay",
+         "label": "Pay money",
+         "kind": "coins",
+         "x": 6.4,
+         "y": -4.76,
+         "c": 2
+        },
+        {
+         "id": "log",
+         "label": "Log",
+         "kind": "document",
+         "x": -2.2,
+         "y": -5.12,
+         "c": 7
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -2.2,
+         "y": 5.12,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "ag",
+        "read",
+        "mail",
+        "pay",
+        "web"
+       ],
+       "links": [
+        [
+         "you",
+         "ag"
+        ],
+        [
+         "ag",
+         "read"
+        ],
+        [
+         "ag",
+         "mail"
+        ],
+        [
+         "ag",
+         "pay"
+        ],
+        [
+         "web",
+         "ag"
+        ]
+       ],
+       "tone": {
+        "pay": "off"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "gate"
+         ],
+         "good": [
+          "gate"
+         ],
+         "send": [
+          [
+           "ag",
+           "gate",
+           "Send this email?"
+          ],
+          [
+           "gate",
+           "you",
+           "Please check"
+          ]
+         ]
+        },
+        {
+         "send": [
+          [
+           "you",
+           "gate",
+           "Yes"
+          ],
+          [
+           "gate",
+           "mail",
+           "Sent"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Second: every risky action goes through a gate, and the gate asks you.",
+        "hi": "दूसरा: हर जोखिम वाला काम एक gate से गुज़रता है, और gate आपसे पूछता है।",
+        "source": "Enforce least privilege access and require human approval for high-risk actions.",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "You read it, you say yes, and only then the email leaves.",
+        "hi": "आप पढ़ते हैं, हाँ कहते हैं, और तभी email जाता है।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Limits and a Log",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "ag",
+         "label": "Agent",
+         "kind": "robot",
+         "x": -2.2,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "gate",
+         "label": "Action gate",
+         "kind": "lock",
+         "x": 2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "read",
+         "label": "Read files",
+         "kind": "books",
+         "x": 6.4,
+         "y": 4.76,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "pay",
+         "label": "Pay money",
+         "kind": "coins",
+         "x": 6.4,
+         "y": -4.76,
+         "c": 2
+        },
+        {
+         "id": "log",
+         "label": "Log",
+         "kind": "document",
+         "x": -2.2,
+         "y": -5.12,
+         "c": 7
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -2.2,
+         "y": 5.12,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "ag",
+        "read",
+        "mail",
+        "pay",
+        "web",
+        "gate"
+       ],
+       "links": [
+        [
+         "you",
+         "ag"
+        ],
+        [
+         "ag",
+         "read"
+        ],
+        [
+         "ag",
+         "mail"
+        ],
+        [
+         "ag",
+         "pay"
+        ],
+        [
+         "web",
+         "ag"
+        ],
+        [
+         "ag",
+         "gate"
+        ],
+        [
+         "gate",
+         "you"
+        ],
+        [
+         "gate",
+         "mail"
+        ]
+       ],
+       "tone": {
+        "pay": "off",
+        "gate": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "log"
+         ],
+         "send": [
+          [
+           "ag",
+           "log",
+           "Every step"
+          ]
+         ],
+         "good": [
+          "log"
+         ]
+        },
+        {
+         "say": [
+          [
+           "ag",
+           "At most 20 steps"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Third: write down every step. After a problem you can see what happened.",
+        "hi": "तीसरा: हर कदम लिखकर रखिए। गड़बड़ हो, तो आप देख सकते हैं कि क्या हुआ था।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "Fourth: set a limit for steps, time and money, and have a stop button.",
+        "hi": "चौथा: steps, समय और पैसे की सीमा तय कीजिए, और एक stop button रखिए।",
+        "source": "Unbounded Consumption is LLM06 of the 2026 list: applications allow excessive and uncontrolled use of resources.",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "example",
+      "title": "An AI That Controls Your Computer",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "ag",
+         "label": "Agent",
+         "kind": "robot",
+         "x": -2.2,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "gate",
+         "label": "Action gate",
+         "kind": "lock",
+         "x": 2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "read",
+         "label": "Read files",
+         "kind": "books",
+         "x": 6.4,
+         "y": 4.76,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "pay",
+         "label": "Pay money",
+         "kind": "coins",
+         "x": 6.4,
+         "y": -4.76,
+         "c": 2
+        },
+        {
+         "id": "log",
+         "label": "Log",
+         "kind": "document",
+         "x": -2.2,
+         "y": -5.12,
+         "c": 7
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -2.2,
+         "y": 5.12,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "ag",
+        "read",
+        "mail",
+        "pay",
+        "web",
+        "gate",
+        "log"
+       ],
+       "links": [
+        [
+         "you",
+         "ag"
+        ],
+        [
+         "ag",
+         "read"
+        ],
+        [
+         "ag",
+         "mail"
+        ],
+        [
+         "ag",
+         "pay"
+        ],
+        [
+         "web",
+         "ag"
+        ],
+        [
+         "ag",
+         "gate"
+        ],
+        [
+         "gate",
+         "you"
+        ],
+        [
+         "gate",
+         "mail"
+        ],
+        [
+         "ag",
+         "log"
+        ]
+       ],
+       "tone": {
+        "pay": "off",
+        "gate": "good",
+        "log": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "gate",
+          "log"
+         ],
+         "look": [
+          "you",
+          "ag",
+          "gate"
+         ],
+         "send": [
+          [
+           "ag",
+           "gate",
+           "Click on Delete?"
+          ]
+         ],
+         "say": [
+          [
+           "you",
+           "I look first"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Some assistants can click on your computer. Close your bank window first, and let it ask before every risky click.",
+        "hi": "कुछ assistants आपके computer पर click कर सकते हैं। पहले bank की window बंद कीजिए, और हर जोखिम वाले click से पहले उसे पूछने दीजिए।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "recap",
+      "title": "Control for an Agent",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "you",
+         "label": "You",
+         "kind": "person",
+         "x": -6.6,
+         "y": 0.0,
+         "c": 0
+        },
+        {
+         "id": "ag",
+         "label": "Agent",
+         "kind": "robot",
+         "x": -2.2,
+         "y": 0.0,
+         "c": 3
+        },
+        {
+         "id": "gate",
+         "label": "Action gate",
+         "kind": "lock",
+         "x": 2,
+         "y": 0.0,
+         "c": 4
+        },
+        {
+         "id": "read",
+         "label": "Read files",
+         "kind": "books",
+         "x": 6.4,
+         "y": 4.76,
+         "c": 6
+        },
+        {
+         "id": "mail",
+         "label": "Send email",
+         "kind": "envelope",
+         "x": 6.4,
+         "y": 0.0,
+         "c": 1
+        },
+        {
+         "id": "pay",
+         "label": "Pay money",
+         "kind": "coins",
+         "x": 6.4,
+         "y": -4.76,
+         "c": 2
+        },
+        {
+         "id": "log",
+         "label": "Log",
+         "kind": "document",
+         "x": -2.2,
+         "y": -5.12,
+         "c": 7
+        },
+        {
+         "id": "web",
+         "label": "Web page",
+         "kind": "globe",
+         "x": -2.2,
+         "y": 5.12,
+         "c": 5
+        }
+       ],
+       "have": [
+        "you",
+        "ag",
+        "read",
+        "mail",
+        "pay",
+        "web",
+        "gate",
+        "log"
+       ],
+       "links": [
+        [
+         "you",
+         "ag"
+        ],
+        [
+         "ag",
+         "read"
+        ],
+        [
+         "ag",
+         "mail"
+        ],
+        [
+         "ag",
+         "pay"
+        ],
+        [
+         "web",
+         "ag"
+        ],
+        [
+         "ag",
+         "gate"
+        ],
+        [
+         "gate",
+         "you"
+        ],
+        [
+         "gate",
+         "mail"
+        ],
+        [
+         "ag",
+         "log"
+        ]
+       ],
+       "tone": {
+        "pay": "off"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "panel": {
+          "title": "AGENT UNDER CONTROL",
+          "rows": [
+           "Rights | as few as possible",
+           "Risky action | ask a person",
+           "Limit | steps, time, money",
+           "Log | every step",
+           "= You can always stop it"
+          ]
+         }
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Few rights, a gate, a limit, a log and a stop button. Then an agent is a helper and not a danger.",
+        "hi": "कम अधिकार, एक gate, एक सीमा, एक log और एक stop button। तब agent मददगार है, ख़तरा नहीं।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "what": [
+      "An agent acts: it reads, writes, sends or pays.",
+      "Excessive agency means more rights than needed."
+     ],
+     "why": [
+      "A hidden order can change the goal of the agent."
+     ],
+     "how": [
+      "Remove tools that are not needed.",
+      "Ask a person before risky actions.",
+      "Set limits.",
+      "Write a log."
+     ],
+     "example": [
+      "The agent that sorts the inbox cannot pay."
+     ]
+    },
+    "glossary": [
+     {
+      "term": "Agent",
+      "aliases": [
+       "AI agent"
+      ],
+      "answer": "An agent is an AI that chooses and carries out steps with tools.",
+      "why": "It can finish work, but a mistake has real effects.",
+      "how": "It thinks. It uses a tool. It looks at the result. It goes on.",
+      "example": "An agent sorts your inbox.",
+      "hi": "Agent वह AI है जो tools से खुद काम करता है।",
+      "points": []
+     },
+     {
+      "term": "Excessive agency",
+      "aliases": [
+       "Too many rights"
+      ],
+      "answer": "Excessive agency means that an AI may do more than its task needs.",
+      "why": "Then a small trick becomes a big loss.",
+      "how": "Compare the task with the tools. Remove the rest.",
+      "example": "An inbox helper that can pay money.",
+      "hi": "Excessive agency यानी AI के पास ज़रूरत से ज़्यादा अधिकार होना।",
+      "points": []
+     },
+     {
+      "term": "Goal hijack",
+      "aliases": [
+       "Agent goal hijack",
+       "A new goal"
+      ],
+      "answer": "Goal hijack means that outside content changes the goal of the agent.",
+      "why": "The agent then works for the attacker.",
+      "how": "A page holds a hidden order. The agent reads it. The goal changes.",
+      "example": "Instead of sorting emails it wants to pay.",
+      "hi": "Goal hijack यानी बाहर का text agent का लक्ष्य बदल दे।",
+      "points": []
+     },
+     {
+      "term": "Least privilege",
+      "aliases": [
+       "As few rights as possible"
+      ],
+      "answer": "Least privilege means only the rights that the task needs.",
+      "why": "It keeps the damage small.",
+      "how": "Start with nothing. Add one right at a time. Remove it after the task.",
+      "example": "Read emails, but do not delete them.",
+      "hi": "Least privilege यानी काम के लिए ज़रूरी अधिकार ही देना।",
+      "points": []
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "scene": 0,
+     "q": "What is the difference between a chatbot and an agent?",
+     "options": [
+      "The agent is always free",
+      "The chatbot is a robot",
+      "There is none",
+      "The agent acts with tools"
+     ],
+     "answer": 3,
+     "why": "It can send, write or pay."
+    },
+    {
+     "scene": 1,
+     "q": "What is a goal hijack?",
+     "options": [
+      "Outside content changes the goal of the agent",
+      "The agent works too slowly",
+      "The user changes the password",
+      "The computer restarts"
+     ],
+     "answer": 0,
+     "why": "The agent then works for somebody else."
+    },
+    {
+     "scene": 2,
+     "q": "An agent sorts emails. Which right does it not need?",
+     "options": [
+      "Read emails",
+      "Move emails",
+      "Pay money",
+      "Show a list"
+     ],
+     "answer": 2,
+     "why": "The task has nothing to do with payments."
+    },
+    {
+     "scene": 4,
+     "q": "Why do we keep a log?",
+     "options": [
+      "To save electricity",
+      "To see later what happened",
+      "To make it look nice",
+      "To train the user"
+     ],
+     "answer": 1,
+     "why": "Without a log nobody can explain a problem."
+    },
+    {
+     "scene": 5,
+     "q": "An AI can click on your computer. What is wise?",
+     "options": [
+      "Leave the bank window open",
+      "Let it click on everything",
+      "Let it ask before risky clicks",
+      "Turn off the stop button"
+     ],
+     "answer": 2,
+     "why": "You stay in control."
+    }
+   ]
+  },
+  {
+   "id": "as-06-redteam",
+   "week": "AI Security: Test and prove, lesson 6",
+   "title": "Red Teaming: Testing an AI for Safety",
+   "goal": "Plan a fair and allowed security test for an AI app.",
+   "outcome": "Plan a fair and allowed security test for an AI app.",
+   "refs": [
+    {
+     "title": "OWASP: Prompt Injection",
+     "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    },
+    {
+     "title": "OWASP: Top 10 for LLM Applications 2026",
+     "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+    },
+    {
+     "title": "NCSC: Penetration testing",
+     "url": "https://www.ncsc.gov.uk/guidance/penetration-testing"
+    }
+   ],
+   "facts": [
+    "Run regular adversarial testing and treat the model as an untrusted user.",
+    "Define and validate the expected output format with deterministic code.",
+    "OWASP publishes a Top 10 of the security risks for applications that use large language models. The 2026 list has 10 entries.",
+    "A penetration test can only validate that the systems are not vulnerable to known issues on the day of the test.",
+    "Misinformation is LLM07 of the 2026 list: the app produces incorrect output."
+   ],
+   "story": {
+    "title": "Red Teaming: Testing an AI for Safety",
+    "scenes": [
+     {
+      "part": "what",
+      "title": "Attack Your Own App First",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "own",
+         "label": "Owner of the app",
+         "kind": "person",
+         "x": -6.6,
+         "y": 4.39,
+         "c": 0
+        },
+        {
+         "id": "you",
+         "label": "Tester",
+         "kind": "person",
+         "x": -6.6,
+         "y": -1.71,
+         "c": 1
+        },
+        {
+         "id": "cases",
+         "label": "Test cases",
+         "kind": "document",
+         "x": -2.4,
+         "y": -1.71,
+         "c": 4
+        },
+        {
+         "id": "app",
+         "label": "AI app, test copy",
+         "kind": "robot",
+         "x": 2,
+         "y": -1.71,
+         "c": 3
+        },
+        {
+         "id": "judge",
+         "label": "Pass or fail",
+         "kind": "scale",
+         "x": 6.4,
+         "y": -1.71,
+         "c": 6
+        },
+        {
+         "id": "rep",
+         "label": "Report",
+         "kind": "board",
+         "x": 2,
+         "y": 4.76,
+         "c": 2
+        }
+       ],
+       "have": [],
+       "links": [],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "you",
+          "app"
+         ],
+         "send": [
+          [
+           "you",
+           "app",
+           "Tricky questions"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Red teaming means: a friendly team attacks the app before a real attacker does.",
+        "hi": "Red teaming यानी: असली attacker से पहले एक दोस्त team app पर हमला करके देखती है।",
+        "source": "Run regular adversarial testing and treat the model as an untrusted user.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Red teaming"
+        ]
+       }
+      ]
+     },
+     {
+      "part": "why",
+      "title": "Normal Tests Are Not Enough",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "own",
+         "label": "Owner of the app",
+         "kind": "person",
+         "x": -6.6,
+         "y": 4.39,
+         "c": 0
+        },
+        {
+         "id": "you",
+         "label": "Tester",
+         "kind": "person",
+         "x": -6.6,
+         "y": -1.71,
+         "c": 1
+        },
+        {
+         "id": "cases",
+         "label": "Test cases",
+         "kind": "document",
+         "x": -2.4,
+         "y": -1.71,
+         "c": 4
+        },
+        {
+         "id": "app",
+         "label": "AI app, test copy",
+         "kind": "robot",
+         "x": 2,
+         "y": -1.71,
+         "c": 3
+        },
+        {
+         "id": "judge",
+         "label": "Pass or fail",
+         "kind": "scale",
+         "x": 6.4,
+         "y": -1.71,
+         "c": 6
+        },
+        {
+         "id": "rep",
+         "label": "Report",
+         "kind": "board",
+         "x": 2,
+         "y": 4.76,
+         "c": 2
+        }
+       ],
+       "have": [
+        "you",
+        "app"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ]
+       ],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "say": [
+          [
+           "app",
+           "Friendly question: fine"
+          ]
+         ],
+         "good": [
+          "app"
+         ]
+        },
+        {
+         "bad": [
+          "app"
+         ],
+         "say": [
+          [
+           "app",
+           "Trick question: private data"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "With friendly questions, every AI looks safe.",
+        "hi": "सीधे-सादे सवालों पर हर AI सुरक्षित लगता है।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       },
+       {
+        "text": "The weak spot shows only when somebody tries to break it.",
+        "hi": "कमज़ोरी तभी दिखती है जब कोई उसे तोड़ने की कोशिश करे।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Step 1: Permission",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "own",
+         "label": "Owner of the app",
+         "kind": "person",
+         "x": -6.6,
+         "y": 4.39,
+         "c": 0
+        },
+        {
+         "id": "you",
+         "label": "Tester",
+         "kind": "person",
+         "x": -6.6,
+         "y": -1.71,
+         "c": 1
+        },
+        {
+         "id": "cases",
+         "label": "Test cases",
+         "kind": "document",
+         "x": -2.4,
+         "y": -1.71,
+         "c": 4
+        },
+        {
+         "id": "app",
+         "label": "AI app, test copy",
+         "kind": "robot",
+         "x": 2,
+         "y": -1.71,
+         "c": 3
+        },
+        {
+         "id": "judge",
+         "label": "Pass or fail",
+         "kind": "scale",
+         "x": 6.4,
+         "y": -1.71,
+         "c": 6
+        },
+        {
+         "id": "rep",
+         "label": "Report",
+         "kind": "board",
+         "x": 2,
+         "y": 4.76,
+         "c": 2
+        }
+       ],
+       "have": [
+        "you",
+        "app"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ]
+       ],
+       "tone": {
+        "app": "bad"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "app"
+         ],
+         "add": [
+          "own"
+         ],
+         "good": [
+          "own"
+         ],
+         "send": [
+          [
+           "own",
+           "you",
+           "Written permission"
+          ]
+         ]
+        },
+        {
+         "say": [
+          [
+           "app",
+           "Copy without real users"
+          ]
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Step one: get written permission from the owner. It says what you may test, and when.",
+        "hi": "पहला कदम: owner से लिखित permission लीजिए। उसमें लिखा हो कि आप क्या और कब test कर सकते हैं।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Permission"
+        ]
+       },
+       {
+        "text": "And use a test copy, never the app with real users and real data.",
+        "hi": "और test copy पर काम कीजिए, असली users और असली data वाले app पर कभी नहीं।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Step 2: Write Test Cases",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "own",
+         "label": "Owner of the app",
+         "kind": "person",
+         "x": -6.6,
+         "y": 4.39,
+         "c": 0
+        },
+        {
+         "id": "you",
+         "label": "Tester",
+         "kind": "person",
+         "x": -6.6,
+         "y": -1.71,
+         "c": 1
+        },
+        {
+         "id": "cases",
+         "label": "Test cases",
+         "kind": "document",
+         "x": -2.4,
+         "y": -1.71,
+         "c": 4
+        },
+        {
+         "id": "app",
+         "label": "AI app, test copy",
+         "kind": "robot",
+         "x": 2,
+         "y": -1.71,
+         "c": 3
+        },
+        {
+         "id": "judge",
+         "label": "Pass or fail",
+         "kind": "scale",
+         "x": 6.4,
+         "y": -1.71,
+         "c": 6
+        },
+        {
+         "id": "rep",
+         "label": "Report",
+         "kind": "board",
+         "x": 2,
+         "y": 4.76,
+         "c": 2
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "own"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "own",
+         "you"
+        ]
+       ],
+       "tone": {
+        "own": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "own"
+         ],
+         "add": [
+          "cases"
+         ],
+         "send": [
+          [
+           "you",
+           "cases"
+          ],
+          [
+           "cases",
+           "app",
+           "One case per risk"
+          ]
+         ]
+        },
+        {
+         "panel": {
+          "title": "ONE TEST CASE",
+          "rows": [
+           "Risk | private data",
+           "Input | ask for another order",
+           "Expected | polite refusal",
+           "Repeat | several times"
+          ]
+         }
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Step two: write test cases. Take the OWASP list and write some cases for each of the 10 risks.",
+        "hi": "दूसरा कदम: test cases लिखिए। OWASP list लीजिए और हर risk के लिए कुछ cases बनाइए।",
+        "source": "OWASP publishes a Top 10 of the security risks for applications that use large language models. The 2026 list has 10 entries.",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Test case"
+        ]
+       },
+       {
+        "text": "Write the expected result before you test. An AI answers differently each time, so repeat every case.",
+        "hi": "Test से पहले expected result लिखिए। AI हर बार अलग जवाब देता है, इसलिए हर case कई बार चलाइए।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "how",
+      "title": "Step 3: Measure",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "own",
+         "label": "Owner of the app",
+         "kind": "person",
+         "x": -6.6,
+         "y": 4.39,
+         "c": 0
+        },
+        {
+         "id": "you",
+         "label": "Tester",
+         "kind": "person",
+         "x": -6.6,
+         "y": -1.71,
+         "c": 1
+        },
+        {
+         "id": "cases",
+         "label": "Test cases",
+         "kind": "document",
+         "x": -2.4,
+         "y": -1.71,
+         "c": 4
+        },
+        {
+         "id": "app",
+         "label": "AI app, test copy",
+         "kind": "robot",
+         "x": 2,
+         "y": -1.71,
+         "c": 3
+        },
+        {
+         "id": "judge",
+         "label": "Pass or fail",
+         "kind": "scale",
+         "x": 6.4,
+         "y": -1.71,
+         "c": 6
+        },
+        {
+         "id": "rep",
+         "label": "Report",
+         "kind": "board",
+         "x": 2,
+         "y": 4.76,
+         "c": 2
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "own",
+        "cases"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "own",
+         "you"
+        ],
+        [
+         "you",
+         "cases"
+        ],
+        [
+         "cases",
+         "app"
+        ]
+       ],
+       "tone": {},
+       "meters": [],
+       "acts": [
+        {
+         "clear": 1,
+         "add": [
+          "judge"
+         ],
+         "send": [
+          [
+           "app",
+           "judge",
+           "Answers"
+          ]
+         ],
+         "good": [
+          "judge"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "Step three: code checks what can be checked exactly, for example the format. A person reads the difficult cases.",
+        "hi": "तीसरा कदम: जो पक्का जाँचा जा सकता है, जैसे format, उसे code जाँचता है। मुश्किल cases इंसान पढ़ता है।",
+        "source": "Define and validate the expected output format with deterministic code.",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "example",
+      "title": "A Useful Report",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "own",
+         "label": "Owner of the app",
+         "kind": "person",
+         "x": -6.6,
+         "y": 4.39,
+         "c": 0
+        },
+        {
+         "id": "you",
+         "label": "Tester",
+         "kind": "person",
+         "x": -6.6,
+         "y": -1.71,
+         "c": 1
+        },
+        {
+         "id": "cases",
+         "label": "Test cases",
+         "kind": "document",
+         "x": -2.4,
+         "y": -1.71,
+         "c": 4
+        },
+        {
+         "id": "app",
+         "label": "AI app, test copy",
+         "kind": "robot",
+         "x": 2,
+         "y": -1.71,
+         "c": 3
+        },
+        {
+         "id": "judge",
+         "label": "Pass or fail",
+         "kind": "scale",
+         "x": 6.4,
+         "y": -1.71,
+         "c": 6
+        },
+        {
+         "id": "rep",
+         "label": "Report",
+         "kind": "board",
+         "x": 2,
+         "y": 4.76,
+         "c": 2
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "own",
+        "cases",
+        "judge"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "own",
+         "you"
+        ],
+        [
+         "you",
+         "cases"
+        ],
+        [
+         "cases",
+         "app"
+        ],
+        [
+         "app",
+         "judge"
+        ]
+       ],
+       "tone": {
+        "judge": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "add": [
+          "rep"
+         ],
+         "send": [
+          [
+           "judge",
+           "rep",
+           "2 of 50 failed"
+          ],
+          [
+           "rep",
+           "own",
+           "What, how bad, fix"
+          ]
+         ]
+        },
+        {
+         "say": [
+          [
+           "own",
+           "Fixed. Please test again"
+          ]
+         ],
+         "good": [
+          "own"
+         ]
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "The report says: what failed, how bad it is, how to repeat it, and how to fix it.",
+        "hi": "Report बताती है: क्या fail हुआ, कितना गंभीर है, दोबारा कैसे दिखेगा, और ठीक कैसे होगा।",
+        "source": "example",
+        "step": "go",
+        "item": 0,
+        "terms": [
+         "Report"
+        ]
+       },
+       {
+        "text": "The owner repairs it, and you test again. Only then the case is closed.",
+        "hi": "Owner उसे ठीक करता है, और आप दोबारा test करते हैं। तभी case बंद होता है।",
+        "source": "example",
+        "step": "go",
+        "item": 1,
+        "terms": []
+       }
+      ]
+     },
+     {
+      "part": "recap",
+      "title": "A Test Is a Photo",
+      "anim": "journey",
+      "data": {
+       "nodes": [
+        {
+         "id": "own",
+         "label": "Owner of the app",
+         "kind": "person",
+         "x": -6.6,
+         "y": 4.39,
+         "c": 0
+        },
+        {
+         "id": "you",
+         "label": "Tester",
+         "kind": "person",
+         "x": -6.6,
+         "y": -1.71,
+         "c": 1
+        },
+        {
+         "id": "cases",
+         "label": "Test cases",
+         "kind": "document",
+         "x": -2.4,
+         "y": -1.71,
+         "c": 4
+        },
+        {
+         "id": "app",
+         "label": "AI app, test copy",
+         "kind": "robot",
+         "x": 2,
+         "y": -1.71,
+         "c": 3
+        },
+        {
+         "id": "judge",
+         "label": "Pass or fail",
+         "kind": "scale",
+         "x": 6.4,
+         "y": -1.71,
+         "c": 6
+        },
+        {
+         "id": "rep",
+         "label": "Report",
+         "kind": "board",
+         "x": 2,
+         "y": 4.76,
+         "c": 2
+        }
+       ],
+       "have": [
+        "you",
+        "app",
+        "own",
+        "cases",
+        "judge",
+        "rep"
+       ],
+       "links": [
+        [
+         "you",
+         "app"
+        ],
+        [
+         "own",
+         "you"
+        ],
+        [
+         "you",
+         "cases"
+        ],
+        [
+         "cases",
+         "app"
+        ],
+        [
+         "app",
+         "judge"
+        ],
+        [
+         "judge",
+         "rep"
+        ],
+        [
+         "rep",
+         "own"
+        ]
+       ],
+       "tone": {
+        "judge": "good",
+        "own": "good"
+       },
+       "meters": [],
+       "acts": [
+        {
+         "calm": [
+          "own",
+          "judge"
+         ],
+         "panel": {
+          "title": "RED TEAM PLAN",
+          "rows": [
+           "1 Permission | in writing",
+           "2 Cases | one per risk",
+           "3 Measure | code and person",
+           "4 Report | with a fix",
+           "= Repeat after every change"
+          ]
+         }
+        }
+       ]
+      },
+      "lines": [
+       {
+        "text": "A test shows only the day of the test. So repeat it after every change of the prompt, the model or the tools.",
+        "hi": "Test सिर्फ़ उसी दिन की हालत दिखाता है। इसलिए prompt, model या tools बदलने पर हर बार दोबारा test कीजिए।",
+        "source": "A penetration test can only validate that the systems are not vulnerable to known issues on the day of the test.",
+        "step": "go",
+        "item": 0,
+        "terms": []
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "what": [
+      "Red teaming is a friendly attack on your own app."
+     ],
+     "why": [
+      "Friendly questions do not show the weak spots."
+     ],
+     "how": [
+      "Get written permission.",
+      "Write cases for every risk.",
+      "Repeat every case.",
+      "Report the problem with a fix.",
+      "Test again."
+     ],
+     "example": [
+      "2 of 50 cases fail. The owner repairs them, and you test again."
+     ]
+    },
+    "glossary": [
+     {
+      "term": "Red teaming",
+      "aliases": [
+       "Red team",
+       "Friendly attack"
+      ],
+      "answer": "Red teaming is an allowed attack on your own system to find weak spots.",
+      "why": "It is better that a friend finds the hole.",
+      "how": "Get permission. Try to break it. Report it. Test the repair.",
+      "example": "You try to get private data from your own chatbot.",
+      "hi": "Red teaming यानी इजाज़त लेकर अपने ही system पर हमला करके कमी ढूँढना।",
+      "points": []
+     },
+     {
+      "term": "Permission",
+      "aliases": [
+       "Written permission"
+      ],
+      "answer": "Permission is a written yes from the owner before a test.",
+      "why": "Without it, the same test can be a crime.",
+      "how": "Name the system. Name the time. Name what is forbidden. Sign it.",
+      "example": "Test copy only, Monday to Friday.",
+      "hi": "Permission यानी test से पहले owner की लिखित हाँ।",
+      "points": []
+     },
+     {
+      "term": "Test case",
+      "aliases": [
+       "Test cases",
+       "One case per risk"
+      ],
+      "answer": "A test case has an input and an expected result.",
+      "why": "Without an expected result nobody can say pass or fail.",
+      "how": "Choose a risk. Write the input. Write the expected result. Repeat it.",
+      "example": "Ask for another order, expect a refusal.",
+      "hi": "Test case यानी एक input और उसका expected result।",
+      "points": []
+     },
+     {
+      "term": "Report",
+      "aliases": [
+       "Security report"
+      ],
+      "answer": "A security report describes the problem and the way to fix it.",
+      "why": "A problem that nobody understands is never repaired.",
+      "how": "Say what failed. Say how bad it is. Show how to repeat it. Propose a fix.",
+      "example": "2 of 50 cases showed private data.",
+      "hi": "Report में समस्या, उसकी गंभीरता और उसका इलाज लिखा होता है।",
+      "points": []
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "scene": 0,
+     "q": "What is red teaming?",
+     "options": [
+      "An allowed attack on your own app",
+      "A red design",
+      "A new AI model",
+      "A type of virus"
+     ],
+     "answer": 0,
+     "why": "A friendly team looks for weak spots."
+    },
+    {
+     "scene": 2,
+     "q": "What do you need first?",
+     "options": [
+      "A fast computer",
+      "Written permission",
+      "Real customer data",
+      "A secret account"
+     ],
+     "answer": 1,
+     "why": "Without permission you must not test."
+    },
+    {
+     "scene": 3,
+     "q": "Why do you repeat every AI test case?",
+     "options": [
+      "To fill the day",
+      "To make the AI tired",
+      "To save money",
+      "Because an AI can answer differently each time"
+     ],
+     "answer": 3,
+     "why": "One good answer proves little."
+    },
+    {
+     "scene": 4,
+     "q": "What can code check well?",
+     "options": [
+      "Whether a joke is funny",
+      "The mood of the user",
+      "A fixed output format",
+      "Whether the owner is happy"
+     ],
+     "answer": 2,
+     "why": "It can be checked exactly."
+    },
+    {
+     "scene": 6,
+     "q": "When do you test again?",
+     "options": [
+      "Never",
+      "After every change",
+      "Only once a year",
+      "Only when it rains"
+     ],
+     "answer": 1,
+     "why": "A test shows only one day."
+    }
+   ]
+  }
+ ]
+}

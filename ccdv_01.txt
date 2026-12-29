@@ -1,0 +1,289 @@
+@ cd-01-api | Foundation | What Is an API Call? | Follow one question from your app to Claude and back. | TOO, ERR, GUI
+N you:Customer:person@A, app:Your app:laptop@B, key:API key:i:key@F, api:Claude API:i:server@C, llm:Claude model:robot@D
+F A request to the Messages API names a model, a max_tokens value and a list of messages.
+F Every message has a role, user or assistant, and a content.
+F The system prompt gives Claude its role and its rules. It is a field of its own.
+F Error 401 is authentication_error: there is an issue with your credential, for example a malformed or revoked API key.
+F The response holds the content, a stop_reason and the usage in input and output tokens.
+F Every API response has a request ID. Support needs it to find a failed request.
+S what | The Waiter and the Kitchen
+L +you,app; >you,app,A question; %app,messages,pulse || A customer writes a question into your app. The app itself cannot answer it. || Customer आपके app में सवाल लिखता है। App खुद जवाब नहीं दे सकता। || - ||
+L +api,llm; >app,api,Request; >api,llm; %api,plug,shake || So the app sends a request to the Claude API, like a waiter who brings the order to the kitchen. || इसलिए app Claude API को request भेजता है, जैसे waiter order लेकर kitchen में जाता है। || - || API, Request
+S why | Why Not Open claude.ai?
+L %app,repeat,spin; >app,api; >app,api; >app,api || You could open a chat window yourself. But a product must answer thousands of people, day and night, by itself. || आप खुद chat खोल सकते हैं। लेकिन एक product को दिन-रात हज़ारों लोगों को अपने आप जवाब देना होता है। || - || API
+S how | Step 1: What Is Inside a Request?
+L %app,file-text,turn; "app,model + max_tokens + messages || A request has three main parts: the model, the limit for the answer, and the messages. || एक request के तीन मुख्य हिस्से हैं: model, जवाब की limit, और messages। || 0 || Request, max_tokens
+L %app,users,pulse; "app,user or assistant || Every message has a role. User is the question, assistant is the answer of Claude. || हर message का एक role होता है। User यानी सवाल, assistant यानी Claude का जवाब। || 1 || Role
+S how | Step 2: The System Prompt
+L %llm,clipboard-check,pulse; >app,llm,You are a polite helper || Before the first question, you give Claude its job. This is the system prompt: role and rules for the whole talk. || पहले सवाल से पहले आप Claude को उसका काम बताते हैं। यह system prompt है: पूरी बातचीत के लिए role और rules। || 2 || System prompt
+S how | Step 3: The Key
+L +key; >key,app; =key; %key,fingerprint,pulse || The kitchen opens only for known waiters. Your API key shows who you are. || Kitchen सिर्फ़ जान-पहचान वाले waiter के लिए खुलती है। आपकी API key बताती है कि आप कौन हैं। || - || API key
+L !key; #key; >api,app,Error 401; %api,ban,shake,bad || With a wrong or revoked key you get error 401. And never write a key into your code. || गलत या बंद की हुई key पर error 401 आता है। और key को कभी code में मत लिखिए। || 3 || Error 401, API key
+S how | Step 4: Read the Response
+L ~key; >llm,api; >api,app,content + stop_reason; %app,zoom-check,pulse,good || The response brings more than text. It says why Claude finished, and how many tokens you used. || Response सिर्फ़ text नहीं लाता। वह यह भी बताता है कि Claude ने क्यों लिखना बंद किया, और कितने tokens लगे। || 4 || Response, Stop reason
+L %app,id-badge-2,pulse; "app,request ID || It also has a request ID. Save it in your log, because support needs it to find a problem. || उसमें एक request ID भी होती है। उसे अपने log में रखिए, क्योंकि support को समस्या खोजने के लिए वही चाहिए। || 5 || Request ID
+S example | A Shop Helper
+L >you,app,Is it in stock?; >app,api; >api,llm; >llm,api; >api,app; >app,you,Yes, in blue || A customer asks a shop if a shirt is in stock. Five short trips later, the answer stands on the screen. || Customer दुकान से पूछता है कि shirt है या नहीं। पाँच छोटी यात्राओं के बाद जवाब screen पर होता है। || - ||
+S recap | One Call in One Picture
+L ~key; P ONE API CALL/model | which Claude/max_tokens | limit of the answer/messages | the conversation/system | role and rules/API key | who you are/= Read stop_reason every time || Model, limit, messages, system prompt and key. And always read the stop reason of the response. || Model, limit, messages, system prompt और key। और response का stop reason हमेशा पढ़िए। || - || Stop reason
+U what|An API call is one request to Claude and one response.|Your app sends it, not the customer.
+U why|A product must answer many people by itself.
+U how|Name the model and max_tokens.|Send the messages with their roles.|Put role and rules into the system prompt.|Show your API key.|Read content, stop_reason and usage.
+U example|A shop bot asks Claude how to answer a customer.|A test tool sends 200 test cases to Claude every night.|An email plugin sends a long mail and gets a short summary.|A school app sends a student question with the rule: give hints only.
+G API|Claude API|An API is a door through which one program talks to another.|Your app and Claude run on different computers.|Send a request. Get a response. Check it.|The waiter brings an order to the kitchen.|API वह दरवाज़ा है जिससे एक program दूसरे से बात करता है।
+G Request|model + max_tokens + messages|A request is the order that your app sends.|Claude knows only what stands in it.|Fill in the model, the limit and the messages. Send it.|An order slip with table number and dishes.|Request यानी वह order जो आपका app भेजता है।
+G max_tokens|Token limit|max_tokens is the highest length of the answer.|It protects you from very long answers.|Choose a number. If the answer is cut off, raise it.|1,024 is enough for a short answer.|max_tokens जवाब की सबसे बड़ी लंबाई है।
+G Role|user or assistant|The role says who speaks in a message.|Claude must know what is question and what is answer.|Write user for the question. Write assistant for earlier answers.|user: hello. assistant: how can I help?|Role बताता है कि message में कौन बोल रहा है।
+G System prompt|You are a polite helper|The system prompt gives Claude its role and rules.|It holds for the whole conversation.|Write it once. Keep it stable. Put changing data into the messages.|You are a polite helper of a shoe shop.|System prompt में Claude का role और rules होते हैं।
+G API key|Key|An API key is a secret that identifies your app.|Whoever has it can spend your money.|Keep it in the settings of the server. Never in the code. Change it if it leaks.|Like the key of your house.|API key आपके app की गुप्त पहचान है।
+G Error 401|401|Error 401 means that the key is wrong or no longer valid.|Repeating the call does not help.|Check the key. Create a new one if needed.|The door does not open with an old key.|Error 401 यानी key गलत है या बंद हो चुकी है।
+G Response|content + stop_reason|The response is what the API sends back.|It holds the text and useful facts about the call.|Read stop_reason. Read the content. Save usage and request ID.|The plate and the bill together.|Response यानी API का जवाब।
+G Stop reason|stop_reason|The stop reason says why Claude stopped writing.|A good looking text can still be incomplete.|end_turn is fine. max_tokens is cut off. refusal is declined.|The plate has a small label: finished.|Stop reason बताता है कि Claude ने लिखना क्यों बंद किया।
+G Request ID|ID|A request ID is the number of one single call.|With it, support can find exactly your call.|Save it in the log with the time.|Like the number on a parcel.|Request ID एक call का अपना number है।
+Q 2|Your request has a model and messages, but no limit for the answer. Which field is missing?|max_tokens|request ID|stop_reason|usage|max_tokens belongs into every request.
+Q 3|Where do you put the rule "Answer only questions about our shop"?|In the system prompt|In the API key|In the request ID|In max_tokens|The system prompt holds role and rules for the whole talk.
+Q 4|A deployment suddenly gets error 401 on every call. What do you check first?|Whether the API key is valid and set correctly|Whether max_tokens is high enough|Whether the prompt is polite|Whether the user is online|401 is about the credential.
+Q 5|A call failed yesterday and support asks for details. What helps most?|The request ID from your log|A photo of the laptop|The name of the customer|A new API key|The ID points to exactly this call.
+Q 5|Which field tells you that an answer was cut off?|stop_reason|role|model|system|The value would be max_tokens.
+R 0|Who sends the request to Claude?|Your app|The customer directly|The API key|The browser history|The app is the waiter.
+R 0|What is an API?|A door between two programs|A type of laptop|A language like Hindi|A price list|Your app knocks, the other program answers.
+R 0|What happens first?|The customer writes a question|Claude sends a bill|The key is deleted|The answer is printed|Then the app builds the request.
+R 1|Why does a company use the API instead of a chat window?|The product must answer many people by itself|The chat window has no letters|The API needs no internet|Chat is only for children|Software can call the API at any hour.
+R 1|Which task needs the API?|A bot in your own app|Asking one question for yourself|Reading a book|Printing a page|Your app must send the request by itself.
+R 1|How many people can one app serve through the API?|Many, within your limits|Only one|Exactly ten|None at night|The limits are a topic of a later lesson.
+R 2|Which three parts does every request need?|Model, max_tokens, messages|Name, phone, address|Logo, color, font|Key, lock, door|They say who answers, how long and about what.
+R 2|Whose text has the role assistant?|Claude|The customer|The developer|The support team|User is the question, assistant is the answer.
+R 2|You want Claude to know an earlier answer. What do you do?|Send it again in the messages|Call the customer|Change the key|Nothing, it remembers all calls|Claude knows only what stands in the request.
+R 3|What belongs into the system prompt?|Role and rules|The password of the user|The request ID|The bill|It is the job description.
+R 3|When does the system prompt apply?|During the whole conversation|Only for the last word|Only at night|Never|It stands above all messages.
+R 3|Today's date changes every day. Where should it better stand?|In a message, so that the system prompt stays stable|In the API key|In the model name|In the stop reason|A stable start also helps the cache later.
+R 4|Where does an API key belong?|In the secure settings of the server|In the source code|In a public chat|On the start page|It is a secret.
+R 4|Error 401 comes back. Does it help to repeat the call 10 times?|No, the key must be repaired|Yes, always|Yes, with a longer prompt|Only on Sundays|The credential stays wrong.
+R 4|Your key was posted in a public place. What now?|Revoke it and create a new one|Hope that nobody saw it|Make the prompt shorter|Send it to a friend|Anybody could use it and you would pay.
+R 5|What tells you how much a call cost?|The usage in tokens|The role|The system prompt|The name of the app|You pay for input and output tokens.
+R 5|Why do you save the request ID?|To find this call later|To make the answer longer|To log in|To change the role|Support asks for it.
+R 5|You read only the text and ignore stop_reason. What is the risk?|You show an incomplete answer|The key expires|The price doubles|Nothing can happen|The text may be cut off or declined.
+R 6|In the shop example, who writes the answer?|The Claude model|The customer|The API key|The shirt|The app only carries it.
+R 6|The shop wants true stock numbers. What must the app add?|The real stock data|A nicer color|A second key|A longer waiting time|Claude does not know your stock by itself.
+R 6|What is the right order?|Request, model, response, screen|Screen, response, key, model|Response, request, customer|Bill, model, question|The question goes in, the answer comes out.
+C The key was in the code|A developer wrote the API key into the code and put the code on a public page. Strangers used it at night.|Revoke the key at once. Keep the new one in the secret store of the server. Scan the code for keys before every release.|The next leak is found before it goes online.
+C The bot forgets everything|Every request held only the newest question. Claude never saw the earlier messages.|Send the earlier user and assistant messages again in every request.|The bot understands "and in blue?" again.
+C Answers end in the middle|The app showed the text and never read stop_reason. The value was max_tokens.|Check stop_reason on every response and raise the limit where needed.|No more half answers on the screen.
+C Support cannot help|A call failed, but nobody saved any details.|Write request ID, time, model and usage into the log.|Support finds the call in minutes.
+
+@ cd-02-tokens | Foundation | Tokens and the Context Window | Understand how much Claude can keep on its table at once. | CTX, GUI
+N txt:Your text:document@A, cut:Tokenizer:i:scissors@B, win:Context window:i:layers-intersect@C, llm:Claude model:robot@D, out:Answer:i:file-text@H, old:Old messages:books@G
+F Claude reads and writes text in tokens, small pieces of words.
+F The context window holds the system prompt, all messages, tool definitions, tool results and the output that Claude writes.
+F Most Claude models have a context window of 1 million tokens. Some have 200,000.
+F If the input alone is larger than the window, the API returns error 400 with the text: prompt is too long.
+F If input and output reach the window while Claude writes, the stop reason is model_context_window_exceeded on Claude 4.5 and newer.
+F Context rot: accuracy and recall get weaker as the number of tokens grows.
+F Cached tokens still take space in the window. Caching changes only the cost.
+F With the token counting API you can count the tokens before you send a request.
+S what | Text Becomes Tokens
+L +txt,cut; >txt,cut,Good morning; %cut,scissors,shake || Claude does not read whole sentences. The text is cut into small pieces, the tokens. || Claude पूरे वाक्य नहीं पढ़ता। Text छोटे टुकड़ों में काटा जाता है, इन्हें tokens कहते हैं। || 0 || Token
+L +win,llm; >cut,win; >win,llm; %win,layers-intersect,pulse || All tokens lie on one table in front of Claude. This table is the context window. || सारे tokens Claude के सामने एक table पर रखे जाते हैं। यही table context window है। || - || Context window
+S what | What Lies on the Table?
+L +old; >old,win,Messages; >cut,win,Tool results; "win,Everything counts || Everything needs space: the system prompt, all messages, the tools, the tool results, and even the answer. || हर चीज़ जगह लेती है: system prompt, सारे messages, tools, tool results, और जवाब भी। || 1 || Context window
+S why | A Big Table, but Not Endless
+L %win,ruler-measure,pulse; "win,1 million tokens || Most Claude models have room for 1 million tokens, some for 200,000. That is a lot, but long agents fill it. || ज़्यादातर Claude models में 1 million tokens की जगह है, कुछ में 200,000। यह बहुत है, पर लंबे काम करने वाले agents इसे भर देते हैं। || 2 || Context window
+L !llm; %llm,eye-off,shake,bad || And there is a second problem. The fuller the table, the easier Claude misses a detail. This is context rot. || और एक दूसरी समस्या भी है। Table जितनी भरी हो, Claude उतनी आसानी से कोई बात चूक जाता है। इसे context rot कहते हैं। || 5 || Context rot
+S how | When the Table Overflows
+L ~llm; !win; #win; %win,alert-triangle,shake,bad; "win,400: prompt is too long || If your input alone is too big, you get error 400. The prompt is too long. || अगर सिर्फ़ आपका input ही बहुत बड़ा है, तो error 400 आता है। Prompt बहुत लंबा है। || 3 || Prompt too long
+L +out; >llm,out,Half an answer; !out || If the table becomes full while Claude writes, the answer ends early, and a special stop reason tells you. || अगर लिखते-लिखते table भर जाए, तो जवाब बीच में खत्म होता है, और एक खास stop reason यह बताता है। || 4 || Window exceeded
+S how | Keep the Table Clean
+L ~win,out; -old; %win,trash,shake; =win || So put only useful things on the table. Remove old tool results, and send the right page instead of the whole book. || इसलिए table पर सिर्फ़ काम की चीज़ें रखिए। पुराने tool results हटाइए, और पूरी किताब की जगह सही page भेजिए। || - || Context rot
+L %cut,gauge,pulse; "cut,Count first || Count before you send. The token counting API tells you how big your request is. || भेजने से पहले गिनिए। Token counting API बताता है कि आपकी request कितनी बड़ी है। || 7 || Token counting
+S how | Exam Trap: The Cache Is Not Extra Space
+L %win,bolt,pulse; "win,Cheaper, not smaller || A cached text is cheaper, but it still lies on the table. Caching does not give you more room. || Cache किया हुआ text सस्ता होता है, पर table पर जगह उतनी ही लेता है। Caching से जगह नहीं बढ़ती। || 6 || Prompt cache
+S example | A Long Support Chat
+L +old; >old,win,300 messages; %old,messages,shake; !old || A support chat has three hundred messages. The first complaint is far down in the pile, and Claude overlooks it. || एक support chat में तीन सौ messages हैं। पहली शिकायत ढेर में बहुत नीचे है, और Claude उसे चूक जाता है। || - ||
+L ~old; -old; >cut,win,A short summary; =win,llm; %llm,circle-check,pulse,good || The team sends a short summary and the last ten messages. Now the important thing lies on top again. || Team एक छोटा सार और आखिरी दस messages भेजती है। अब ज़रूरी बात फिर सबसे ऊपर है। || - ||
+S recap | The Table in One Picture
+L ~win,llm; P CONTEXT WINDOW/Counts | everything, also the answer/Too much input | error 400/Full while writing | special stop reason/Very full | context rot/Cache | cheaper, same space/= Small and useful || Everything counts, a full table makes Claude weaker, and the cache gives no extra space. || हर चीज़ गिनी जाती है, भरी table Claude को कमज़ोर करती है, और cache से जगह नहीं बढ़ती। || - || Context window, Context rot
+U what|Tokens are small pieces of text.|The context window is all that Claude sees at once.
+U why|The window has a limit.|A very full window makes the answers weaker.
+U how|Count the tokens first.|Send only what is needed.|Remove old tool results.|Summarise long conversations.
+U example|A 700 page manual: send the right chapter, not the whole book.|An agent with 80 tool results: clear the old ones.|A chat with 300 messages: keep a summary and the last messages.|A log file: send the 50 lines around the error.
+G Token|Tokens|A token is a small piece of text.|You pay for tokens, and limits are counted in tokens.|The text is cut. Every piece gets a number. Claude works with the numbers.|"Good morning" is a few tokens.|Token यानी text का छोटा टुकड़ा।
+G Context window|Everything counts, 1 million tokens|The context window is everything Claude can see in one request.|What is not in it does not exist for Claude.|Add up system, messages, tools, results and answer. Stay below the limit.|A table with room for a limited number of papers.|Context window यानी एक request में Claude जो कुछ देख सकता है।
+G Context rot||Context rot means that answers get weaker when the context grows.|A bigger window alone does not solve it.|Remove what is old. Put the important things near the question.|The one key on a table full of papers.|Context rot यानी context बढ़ने पर जवाब कमज़ोर होना।
+G Prompt too long|400: prompt is too long|This error means that the input alone is larger than the window.|The call never reaches the model.|Count. Cut or summarise. Send again.|A parcel that does not fit into the letter box.|Prompt too long यानी सिर्फ़ input ही window से बड़ा है।
+G Window exceeded|model_context_window_exceeded|This stop reason says that the window became full while Claude was writing.|The answer is incomplete.|Treat it like a cut text. Free space, then continue.|The paper ends in the middle of the sentence.|यानी लिखते समय window भर गई और जवाब अधूरा है।
+G Token counting|Count first|Token counting tells you the size of a request before you send it.|No surprise with limits and costs.|Send the same request to the counting API. Read the number.|Weigh the parcel before you go to the post office.|Token counting से request भेजने से पहले उसका size पता चलता है।
+G Prompt cache|Cheaper, not smaller|The prompt cache stores the start of a prompt for a short time.|Repeated text becomes cheaper and faster.|Mark the stable start. Send the same start again.|Vegetables that are already cut.|Prompt cache एक जैसे शुरुआती text को थोड़ी देर के लिए रखता है।
+Q 1|Which of these does NOT take space in the context window?|The color of your app|Tool definitions|Tool results|The answer that Claude writes|Everything that Claude reads or writes counts.
+Q 3|The API returns error 400: prompt is too long. What is the right step?|Shorten or summarise the input|Raise max_tokens|Repeat with backoff|Open a new account|The input alone is bigger than the window.
+Q 3|An agent stops with model_context_window_exceeded. How do you treat the text?|As incomplete|As a refusal|As a perfect answer|As an authentication error|The window became full while Claude was writing.
+Q 5|A team turns on prompt caching to get more space for documents. Does it work?|No, cached tokens still fill the window|Yes, cached tokens do not count|Yes, but only at night|Yes, with a second key|Caching changes cost and speed, not the space.
+Q 6|A long chat gets worse although it is far below the limit. What is the likely reason?|Context rot: too much old text around the important part|The API key is old|max_tokens is too high|The network is slow|More text makes it harder to find the right detail.
+R 0|What is a token?|A small piece of text|A coin|A password|A photo|Claude reads and writes tokens.
+R 0|What is the context window like?|A table with limited space|An endless road|A locked door|A printer|What lies on it, Claude can see.
+R 0|Claude needs a fact from last week. How does it know it?|Only if you put it into the request|It remembers everything|It asks the internet by itself|It calls the user|What is not on the table does not exist.
+R 1|Do tool definitions take space?|Yes|No|Only in English|Only the first one|Many tools can fill a lot of the table.
+R 1|Does the answer of Claude count too?|Yes|No, only the question|Only pictures count|Only if it is long|Input and output share the window.
+R 1|What fills the window of an agent most quickly?|Many long tool results|The name of the agent|The system clock|The API key|Every search result stays on the table.
+R 2|How big is the window of most Claude models?|1 million tokens|1,000 tokens|100 tokens|It has no limit|Some models have 200,000.
+R 2|What is context rot?|Weaker answers in a very full context|A virus|A broken disk|An old password|Details get lost in the pile.
+R 2|What helps against context rot?|Keep only what is useful|Send everything twice|Use capital letters|Raise the temperature|Less, but better.
+R 3|Input alone is too big. What do you get?|Error 400|Error 529|A longer answer|A refusal|The request itself is the problem.
+R 3|Does it help to send the same too long prompt again?|No|Yes, after one second|Yes, three times|Yes, at night|It will be just as long.
+R 3|The window becomes full during the answer. Where do you see it?|In the stop reason|In the API key|In the role|In the logo|It is a special value.
+R 4|What can an agent remove safely first?|Old tool results that are used up|The question of the user|The system prompt|The last answer|They are big and often no longer needed.
+R 4|When do you count tokens?|Before you send|Never|Only after a crash|Once a year|Then you can still cut something.
+R 4|The answer is on page 12 of a book. What do you send?|Page 12 and its neighbours|The whole book|Only the cover|Nothing|Small and useful wins.
+R 5|What does caching change?|Cost and speed|The size of the window|The language|The rules of Claude|The text still lies on the table.
+R 5|A cached prompt has 50,000 tokens. How much space does it take?|50,000 tokens|0 tokens|5,000 tokens|25,000 tokens|Only the price is lower.
+R 5|You need more room. What helps?|A summary of old messages|A cache|A second question|A new logo|A summary makes the text shorter.
+R 6|Why did Claude miss the first complaint?|It was hidden under hundreds of messages|It was written in Hindi|It had no key|It was too friendly|This is context rot.
+R 6|What did the team send instead?|A summary and the newest messages|Only the first word|All messages twice|A photo|The important part is on top again.
+R 6|What is the danger of a summary?|A needed detail may be lost|It costs nothing|It changes the model|It deletes the key|So decide what must always stay.
+C The agent gets worse after two hours|Every tool result stayed in the context. The window was full of old search pages.|Clear old tool results, summarise the past, and keep the goal at the top.|The agent finds the right detail again and costs less.
+C Error 400 with a long contract|A 900 page file was sent in one piece to a model with a smaller window.|Count the tokens first. Choose a model with a larger window, or send only the right chapters.|The request goes through at the first try.
+C "We have a cache, so we have space"|The team filled the prompt with documents, because they were cheap.|Remember: the cache saves money, not space. Search for the right parts and send only these.|Better answers with a third of the tokens.
+
+@ cd-03-stop | Foundation | Stop Reasons: Why Claude Stopped | Read the small label on every answer and react correctly. | STO, REF, GUI
+N app:Your app:laptop@A, chk:Check in code:i:git-fork@B, llm:Claude model:robot@D, ok:Show answer:i:circle-check@E, tool:Run the tool:gear@F, more:Continue:i:player-play@G, safe:Safety path:i:shield-check@H
+F end_turn means that Claude finished in a natural way. You can use the response.
+F max_tokens means that the answer reached your max_tokens limit. Raise max_tokens or continue the response.
+F tool_use means that Claude wants a tool. Run the tool and return the result.
+F pause_turn means that a server tool loop reached its iteration limit, 10 by default. Send the content back unchanged, without a new user message.
+F refusal means that Claude declined. The status is still 200. Read stop_details and retry on a fallback model or use a safety path.
+F stop_sequence means that one of your own stop sequences was found.
+F model_context_window_exceeded means that the response must be treated as truncated.
+F An incomplete tool_use block after max_tokens must not be run. Retry with a higher limit.
+S what | The Label on the Plate
+L +app,llm; >llm,app,The answer; %llm,ticket,pulse || Every answer of Claude has a small label. It says why Claude stopped writing. This is the stop reason. || Claude के हर जवाब पर एक छोटा label होता है। वह बताता है कि Claude ने लिखना क्यों बंद किया। यही stop reason है। || - || Stop reason
+S why | A Good Text Can Be Half a Text
+L !app; %app,eye-off,shake,bad; "app,Looks fine to me || A weak app reads only the text. Then it shows half an answer, or it runs nothing although Claude asked for a tool. || कमज़ोर app सिर्फ़ text पढ़ता है। फिर वह आधा जवाब दिखाता है, या tool नहीं चलाता, जबकि Claude ने tool माँगा था। || - || Stop reason
+L ~app; +chk; >llm,chk; >chk,app; =chk; %chk,git-fork,pulse || So put a check in between. First read the label, then act. || इसलिए बीच में एक जाँच लगाइए। पहले label पढ़िए, फिर काम कीजिए। || - ||
+S how | Finished, or Cut Off?
+L +ok; >llm,chk,end_turn; >chk,ok; =ok || End turn means that Claude finished in a natural way. Show the answer. || End turn यानी Claude ने अपना जवाब पूरा किया। जवाब दिखा दीजिए। || 0 || end_turn
+L ~ok; +more; >llm,chk,max_tokens; >chk,more; %llm,scissors,shake,bad || Max tokens means that the limit was reached. The text is cut off. Raise the limit, or let Claude continue. || Max tokens यानी limit पूरी हो गई। Text बीच में कट गया। Limit बढ़ाइए, या Claude को आगे लिखने दीजिए। || 1 || max_tokens
+S how | Claude Wants a Tool
+L +tool; >llm,chk,tool_use; >chk,tool; >tool,llm,Result; %tool,refresh,spin || Tool use means: please run this tool for me. Your code runs it and sends the result back. || Tool use का मतलब है: कृपया मेरे लिए यह tool चलाइए। आपका code उसे चलाता है और result वापस भेजता है। || 2 || tool_use
+L !tool; >llm,chk,Half a tool call; %tool,hand-stop,shake,bad || Exam trap: if a tool call was cut off by the limit, never run it. Raise the limit and ask again. || Exam trap: अगर limit की वजह से tool call आधी रह गई हो, तो उसे कभी मत चलाइए। Limit बढ़ाकर फिर पूछिए। || 7 || max_tokens
+S how | A Short Break
+L ~tool; >llm,chk,pause_turn; >chk,llm,Same content back; %llm,player-pause,pulse || Pause turn is a break in a long search on the server. Send the content back unchanged, and Claude goes on. || Pause turn यानी server पर चल रही लंबी खोज में एक छोटा break। Content को वैसे ही वापस भेजिए, और Claude आगे बढ़ता है। || 3 || pause_turn
+S how | Claude Declines
+L +safe; >llm,chk,refusal; >chk,safe; !llm; =safe; %llm,hand-stop,pulse,bad || Refusal means that Claude declined. It is not an error, the status is 200. Use another allowed model or your safety path. || Refusal यानी Claude ने मना किया। यह error नहीं है, status 200 होता है। दूसरा allowed model या अपना safety path इस्तेमाल कीजिए। || 4 || refusal
+S example | A Travel Agent
+L ~llm,safe; >app,llm,Trip to Goa; >llm,chk,tool_use; >chk,tool; >tool,llm,3 hotels; >llm,chk,end_turn; >chk,ok || A travel agent gets the wish: a trip to Goa. The first label says tool use, so the hotels are searched. The second says end turn, so the answer is shown. || Travel agent को काम मिला: Goa की trip। पहला label tool use है, इसलिए hotels खोजे जाते हैं। दूसरा end turn है, इसलिए जवाब दिखाया जाता है। || - || tool_use, end_turn
+S recap | One Label, One Action
+L ~ok,chk; P STOP REASONS/end_turn | show it/max_tokens | raise limit, continue/tool_use | run the tool/pause_turn | send it back unchanged/refusal | safety path, other model/stop_sequence | your own end mark/= Never one action for all || One label, one action. An app that treats all of them alike will fail in the exam, and in production. || एक label, एक काम। जो app सबको एक जैसा समझता है, वह exam में भी fail होगा और production में भी। || - || Stop reason
+U what|The stop reason is a field in every successful response.|It says why Claude stopped.
+U why|A half answer can look complete.|Refusals are not errors, so error handlers miss them.
+U how|Read stop_reason before the text.|Give every value its own branch.|Never run an incomplete tool call.|Log the values and count them.
+U example|Summary cut off: max_tokens, so raise the limit.|Weather question: tool_use, so call the weather service.|Long web research: pause_turn, so send the content back.|Declined request: refusal, so show a clear message or use the fallback model.
+G Stop reason|stop_reason|The stop reason says why Claude stopped writing.|Every value needs another action.|Read the field. Branch. Act.|The label on the plate.|Stop reason बताता है कि Claude ने लिखना क्यों बंद किया।
+G end_turn|End turn|end_turn means that Claude finished in a natural way.|This is the normal case.|Use the text. Close the turn.|The cook puts the finished plate on the counter.|end_turn यानी जवाब पूरा हो गया।
+G max_tokens|Token limit|max_tokens as a stop reason means that the answer hit your limit.|The text is incomplete.|Raise the limit, or let Claude continue.|The paper was too short for the letter.|max_tokens यानी जवाब आपकी limit पर कट गया।
+G tool_use|Run the tool|tool_use means that Claude asks for a tool.|Claude cannot run your function itself.|Read name and input. Run it. Send the tool_result.|The cook needs tomatoes from the store room.|tool_use यानी Claude को tool चाहिए।
+G pause_turn|Same content back|pause_turn is a break in a long loop of server tools.|The work is not finished yet.|Append the content as it is. Send the request again.|The runner drinks water and goes on.|pause_turn यानी server tools के लंबे काम में break।
+G refusal|Declined|refusal means that Claude declined the request.|It comes with status 200, so monitoring can miss it.|Read stop_details. Discard partial text. Use a fallback model or a safety path.|The cook says: this dish I do not cook.|refusal यानी Claude ने मना किया।
+Q 2|The answer has the stop reason max_tokens and ends with a half tool call. What do you do?|Raise the limit and ask again, without running the call|Run the call quickly|Show it to the user|Treat it as a refusal|An incomplete call can do something wrong.
+Q 4|What do you send after pause_turn?|The same content back, without a new user message|A new question|An apology|A new API key|Then Claude continues its work.
+Q 5|A dashboard counts only HTTP errors. Which event is missing in it?|Refusals|Error 429|Error 500|Error 401|A refusal has status 200.
+Q 3|Claude returns tool_use. Who runs your own tool?|Your code|Claude itself|The customer|The browser of the customer|You return the result in a tool_result.
+Q 2|Which value means that everything is fine and complete?|end_turn|max_tokens|pause_turn|refusal|Claude finished in a natural way.
+R 0|Where do you find the stop reason?|In the response|In the API key|In the logo|In the bill|It is a field of its own.
+R 0|What does it tell you?|Why Claude stopped writing|Who the user is|How old the model is|What the weather is|Then you know what to do next.
+R 0|Does every successful answer have one?|Yes|No, only errors|Only long ones|Only in English|So your code can always read it.
+R 1|What is the danger if you read only the text?|You may show half an answer|The laptop gets hot|The key changes|None|The text alone does not say that it is cut off.
+R 1|What comes first in good code?|Reading the stop reason|Showing the text|Deleting the log|Sending a new request|First the label, then the action.
+R 1|How many actions do you need for all values?|One for each value|One for all|None|Exactly two|They mean different things.
+R 2|end_turn arrives. What now?|Show the answer|Raise the limit|Run a tool|Call support|Claude is finished.
+R 2|max_tokens arrives. What is true?|The answer is cut off|Claude declined|The network is down|Everything is complete|Raise the limit or continue.
+R 2|You want long reports. What do you plan?|A higher max_tokens and a check of the label|A lower max_tokens|No check at all|A shorter API key|Then you notice a cut text.
+R 3|What do you send back after tool_use?|The result of the tool|A new system prompt|A smiley|Nothing|Claude needs the result to go on.
+R 3|Which facts stand in the tool call?|Name and input of the tool|Your password|The price of the tool|The age of the user|Your code reads both.
+R 3|The tool failed. What is best?|Return an error result that explains it|Return nothing|Invent a result|Delete the chat|Then Claude can try another way.
+R 4|What is pause_turn?|A break in the work of server tools|The end of the answer|An attack|A wrong key|The work goes on.
+R 4|What happens if you treat pause_turn as finished?|You show an unfinished answer|The answer gets better|Nothing|The price drops|Claude was not done.
+R 4|What do you change in the content?|Nothing, it goes back as it is|All verbs|The language|The first word|Unchanged is the rule.
+R 5|Which status does a refusal have?|200|401|429|529|It is a normal response.
+R 5|Should you repeat the same request on the same model?|No, it will usually decline again|Yes, 10 times|Yes, faster|Yes, in capital letters|Use another allowed model or the safety path.
+R 5|Part of the text came before the refusal. What do you do with it?|Discard it|Show it proudly|Save it as final|Translate it|Partial output of a refusal should not be used.
+R 6|Why were there two labels in the Goa example?|First a tool was needed, then the answer was complete|Claude made an error|The user asked twice|The hotel was full|One task can need several rounds.
+R 6|How many hotels came back from the tool?|3|0|50|1|The tool returned three.
+R 6|When did the app show the answer?|After end_turn|After tool_use|Before the search|Never|end_turn is the sign that all is done.
+C Contracts with missing pages|The summary ended at page nine. Nobody noticed, because the text looked fine.|Branch on max_tokens and continue the answer. Add a test with a very long contract.|Every summary is complete.
+C The agent booked half an order|The tool call was cut off, and the code ran it with missing fields.|Never run a tool call after max_tokens. Validate the input against the schema.|Only complete orders reach the system.
+C Research always ends too early|The code treated pause_turn like end_turn.|Send the content back unchanged until end_turn arrives, with a limit for the number of rounds.|The research finishes its work.
+C The error rate is 0 percent, but users complain|Refusals have status 200 and were not counted.|Count every stop reason as its own metric and set an alarm.|The team sees the problem on the same day.
+
+@ cd-04-tools | Foundation | Tool Use: Claude Gets Hands | Let Claude ask for real data and real actions. | TOO, STO, GUI
+N you:User:person@A, app:Your code:laptop@B, llm:Claude model:robot@C, tool:Weather service:i:cloud-computing@D, def:Tool list:i:list-check@G, srv:Server tools:i:world@H
+F A tool has a name, a description and an input_schema.
+F Claude decides whether to call a tool. It returns a tool_use block with id, name and input. It does not run the tool itself.
+F Your code sends the result back in a tool_result block with the same tool_use_id.
+F Client tools run in your application. Server tools such as web_search run on the servers of Anthropic.
+F tool_choice can be auto, any, tool or none. auto is the default.
+F With strict set to true, the calls of Claude follow your schema.
+F Claude can return several tool_use blocks in one response. This is parallel tool use.
+F Tool definitions, tool_use and tool_result blocks count as tokens.
+S what | A Brain Without Hands
+L +you,app,llm; >you,app,Weather in Pune?; >app,llm; %llm,eye-off,shake || A user asks for the weather in Pune right now. Claude cannot see outside. Alone, it does not know. || User पूछता है: अभी Pune में मौसम कैसा है? Claude बाहर नहीं देख सकता। अकेले उसे नहीं पता। || - || Tool
+L +tool; >app,tool,Pune; >tool,app,29 degrees; %tool,tool,shake || A tool is a function in your code. It can fetch the real value. || Tool आपके code का एक function है। वह असली value ला सकता है। || - || Tool
+S why | Fresh Data and Real Actions
+L %tool,bolt,pulse; =tool; "tool,Search, book, send || With tools, Claude works with fresh data, and it can start real actions, for example book, send or search. || Tools से Claude ताज़ा data के साथ काम करता है, और असली काम शुरू कर सकता है, जैसे booking, भेजना या खोजना। || - || Tool
+S how | Step 1: Describe the Tool
+L ~tool; +def; >app,def; >def,llm,name + description + schema; %def,file-text,turn || First you describe the tool: a name, what it does, and which input it needs. || पहले tool का परिचय दीजिए: नाम, वह क्या करता है, और उसे कौन सा input चाहिए। || 0 || Input schema, Tool description
+L =def; "def,Clear words help || Claude chooses the tool only by this text. A weak description leads to wrong calls. || Claude tool को सिर्फ़ इसी text से चुनता है। कमज़ोर description से गलत calls होती हैं। || - || Tool description
+S how | Step 2: Claude Asks, Your Code Runs
+L ~def; >llm,app,tool_use: Pune; %llm,speakerphone,shake || Claude does not run anything. It returns a request with the name and the input. || Claude खुद कुछ नहीं चलाता। वह नाम और input के साथ सिर्फ़ एक request लौटाता है। || 1 || tool_use
+L >app,tool; >tool,app; >app,llm,tool_result; %app,refresh,spin || Your code runs the tool and sends the result back, with the same ID. Then Claude writes the answer. || आपका code tool चलाता है और उसी ID के साथ result वापस भेजता है। फिर Claude जवाब लिखता है। || 2 || tool_result
+S how | Your Tools and Server Tools
+L +srv; >llm,srv,web_search; >srv,llm; %srv,world,turn || Some tools run at Anthropic, for example web search. These are server tools. Your own functions are client tools. || कुछ tools Anthropic के server पर चलते हैं, जैसे web search। ये server tools हैं। आपके अपने functions client tools हैं। || 3 || Server tool, Client tool
+S how | Step 3: Keep Control
+L -srv; %app,adjustments,shake; "app,auto, any, tool, none || With tool choice you decide: Claude may choose, must use some tool, must use this one, or may use none. || Tool choice से आप तय करते हैं: Claude खुद चुने, कोई tool ज़रूर चलाए, यही tool चलाए, या कोई न चलाए। || 4 || tool_choice
+L %app,ruler-measure,pulse; =app; "app,strict: true || With strict mode, the input always follows your schema. The code no longer breaks on a missing field. || Strict mode में input हमेशा आपके schema जैसा होता है। Missing field से code नहीं टूटता। || 5 || Strict tools
+S example | Three Cities at Once
+L ~app; *; >llm,app,Pune; >llm,app,Delhi; >llm,app,Goa; %app,arrows-split-2,pulse || The user asks for three cities. Claude sends three calls in one answer. Your code runs them at the same time. || User तीन शहरों के बारे में पूछता है। Claude एक ही जवाब में तीन calls भेजता है। आपका code उन्हें एक साथ चलाता है। || 6 || Parallel tool use
+S recap | The Round Trip
+L P TOOL USE/1 Describe | name, text, schema/2 tool_use | Claude asks/3 Run | your code works/4 tool_result | same ID/5 Answer | Claude writes/= Claude asks, you decide || Describe, ask, run, return, answer. Claude asks, but your code decides what really happens. || Describe, ask, run, return, answer। Claude माँगता है, पर असल में क्या होगा, यह आपका code तय करता है। || - || tool_use, tool_result
+U what|Tool use lets Claude ask for functions in your code.|Claude asks, your code runs.
+U why|Claude knows no live data.|With tools it can act in real systems.
+U how|Describe name, purpose and schema.|Read the tool_use block.|Run the function with your own checks.|Send the tool_result with the same ID.
+U example|Weather: get_weather with the city.|Shop: get_order with the order number of this customer.|Bank: transfer_money only after the approval of a person.|Testing: run_test_suite and read the failures.
+G Tool|Tools, Function|A tool is a function that Claude can ask for.|It gives Claude fresh data and actions.|Describe it. Claude asks. Your code runs it.|A function get_weather.|Tool यानी वह function जिसे Claude माँग सकता है।
+G Tool description|Clear words help|The description says what a tool does and when to use it.|Claude chooses only by this text.|Say what it does, when to use it, and what it returns.|Use this for the current weather, not for forecasts.|Description बताता है कि tool क्या करता है और कब चलाना है।
+G Input schema|name + description + schema|The input schema lists the fields a tool needs.|Your code can rely on the form.|Name each field. Give its type. Mark what is required.|city: text, required.|Input schema में tool के ज़रूरी fields होते हैं।
+G tool_use|tool_use: Pune|tool_use is the block in which Claude asks for a tool.|It carries an ID, the name and the input.|Read it. Check it. Run it.|get_weather with city Pune.|tool_use यानी Claude की tool वाली request।
+G tool_result|Result|tool_result is the block with the answer of the tool.|The ID connects it with the right request.|Put the result in. Use the same ID. Send it as a user message.|29 degrees, sunny.|tool_result यानी tool का जवाब।
+G Client tool|Your own tool|A client tool runs in your application.|You have the full control.|Claude asks. You run it.|A query in your database.|Client tool आपके app में चलता है।
+G Server tool|web_search|A server tool runs at Anthropic.|You need no code to run it.|Switch it on. Claude uses it. The result comes in the answer.|Web search.|Server tool Anthropic के server पर चलता है।
+G tool_choice|auto, any, tool, none|tool_choice says how free Claude is in using tools.|Sometimes a tool must be used.|auto: Claude decides. any: some tool. tool: this one. none: no tool.|Force the tool save_form.|tool_choice तय करता है कि Claude tool कैसे चुने।
+G Strict tools|strict: true|Strict tools make every call follow your schema.|No missing fields and no wrong types.|Set strict to true in the definition.|quantity is always a number.|Strict tools में हर call schema के अनुसार होती है।
+G Parallel tool use|Three calls|Parallel tool use means several calls in one answer.|Independent calls run at the same time and save seconds.|Read all blocks. Run them together. Return all results.|Three cities at once.|यानी एक जवाब में कई tool calls।
+Q 3|Claude answered with tool_use for "delete_file". What has happened to the file so far?|Nothing, your code decides|It is deleted|It is copied|It is hidden|Claude only asks. Your code can check or say no.
+Q 2|Claude often picks the wrong one of two similar tools. What do you improve first?|The descriptions of both tools|The color of the app|max_tokens|The API key|Claude chooses by the description.
+Q 5|A form must always end with a call of save_form. Which setting fits?|tool_choice with this named tool|tool_choice none|No tools at all|A longer system prompt only|The named choice forces exactly this tool.
+Q 3|You return three results for three calls. How does Claude know which belongs to which?|By the tool_use_id|By the length|By the color|By the time of day|The ID connects call and result.
+Q 5|Your code crashes because "quantity" sometimes comes as text. What helps best?|strict: true and a clear schema|More tokens|A second model|A retry storm|Strict calls follow the types of the schema.
+R 0|Why can Claude alone not tell the weather right now?|It has no live data|It is too polite|The city is too small|It has no key|A tool must bring the value.
+R 0|What is a tool?|A function in your code|A hammer|A new model|A password|Claude can ask for it.
+R 0|Who knows the real temperature in the example?|The weather service|The user|Claude|The laptop|The tool asks this service.
+R 1|What do tools add?|Fresh data and actions|A nicer font|More colors|A longer key|Claude can work with real systems.
+R 1|Which task needs a tool?|Book a meeting room|Rewrite a sentence|Translate a word|Write a poem|Booking changes something in a real system.
+R 1|Which task needs no tool?|Shorten a given text|Read today's price|Send an email|Check the stock|All facts are already in the text.
+R 2|Which three things describe a tool?|Name, description, input schema|Price, color, size|User, password, email|Date, time, place|Claude reads all three.
+R 2|Which description is best?|Returns the current weather of one city, not forecasts|Does stuff|Tool number 7|Weather!!|It says what, and what not.
+R 2|What does the schema say?|Which input the tool needs|How old the tool is|Who wrote it|How much it costs|Fields and types.
+R 3|What does a tool_use block contain?|ID, name and input|The finished answer|Your password|The bill|Your code reads it.
+R 3|Who runs the function?|Your code|Claude|The user|Nobody|So you can add checks.
+R 3|What do you send back?|A tool_result with the same ID|A new key|A smiley|Only the ID|Then Claude goes on.
+R 4|Where does web search run?|At Anthropic|On the phone of the user|In your database|Nowhere|It is a server tool.
+R 4|Your own function get_order is a ...|client tool|server tool|stop reason|system prompt|It runs in your application.
+R 4|What is easier with a server tool?|You need no code to run it|It is always free|It needs no internet|It has no limits|The result comes with the answer.
+R 5|Which value lets Claude decide by itself?|auto|any|tool|none|auto is the default.
+R 5|Which value forbids all tools?|none|auto|any|strict|Claude answers without a tool.
+R 5|What does strict do?|The input follows your schema|Claude becomes rude|The tool becomes faster|The price is fixed|No missing fields.
+R 6|Why does it help to run three calls together?|It saves time|It saves the key|It makes the text longer|It is required by law|They do not depend on each other.
+R 6|Call B needs the result of call A. Can they run together?|No|Yes, always|Only at night|Only with web search|B must come after A.
+R 6|How many results do you return for three calls?|3|1|0|10|Every call gets its own result.
+C The bot refunds money by itself|The tool refund ran without any check, because the code trusted every call.|Check amount and customer in code. Ask a person above a limit.|Small refunds are fast, large ones are safe.
+C Wrong tool, wrong answer|Two tools were called "search" and "find". Even people did not know the difference.|Give clear names and say when to use which one. Merge what belongs together.|Claude picks the right tool.
+C The answer takes 12 seconds|Four independent queries ran one after the other.|Return all results of parallel calls together and run them at the same time.|The answer needs only as long as the slowest query.
+C An empty tool result confuses Claude|The service was down, and the code returned an empty text.|Return a clear error text: service not available, try again later.|Claude tells the user the truth instead of guessing.

@@ -1,0 +1,286 @@
+@ cd-05-loop | Foundation | The Agent Loop | Watch an agent think, act, look and repeat until the job is done. | EFF, STO, GUI
+N you:User:person@A, app:Harness:laptop@B, llm:Claude model:robot@C, tool:Tools:gear@D, lim:Limits:i:gauge@F, goal:Goal:i:target@E, ok:Approval:i:user-check@H
+F In a workflow, code decides the path. In an agent, the model directs its own steps and tool use.
+F Agents fit open problems where the number of steps cannot be predicted.
+F Agents cost more, and their errors can compound. Test them in a sandbox and add guardrails.
+F At each step an agent should get ground truth from its environment, for example a tool result.
+F Start with the simplest solution and add complexity only when it is needed.
+S what | One Question Is Not Always Enough
+L +you,app,llm; +goal; >you,goal,Find the bug; %goal,target,pulse || You give a goal, not a list of steps: find the bug in our shop. || आप कदमों की list नहीं, एक लक्ष्य देते हैं: हमारी shop में bug खोजो। || - || Goal
+L +tool; >llm,tool,Read file; >tool,llm,Result; >llm,tool,Run test; >tool,llm,Result; %llm,refresh,spin || Claude reads a file, looks at the result, and decides what comes next. It goes round and round. This is the agent loop. || Claude एक file पढ़ता है, result देखता है, और खुद तय करता है कि आगे क्या करना है। यह चक्कर चलता रहता है। यही agent loop है। || - || Agent loop
+S why | Some Paths Are Unknown
+L %llm,compass,turn; "llm,What next? || In a workflow, your code knows every step. In an agent, the model finds the way. || Workflow में आपका code हर कदम जानता है। Agent में रास्ता model खोजता है। || 0 || Workflow, Agent
+L %goal,map,pulse; =goal || That is good for open problems, when nobody can say how many steps are needed. || यह खुली समस्याओं के लिए अच्छा है, जहाँ कोई नहीं बता सकता कि कितने कदम लगेंगे। || 1 || Agent
+S how | Who Runs the Loop?
+L ~goal; =app; >llm,app,tool_use; >app,tool; >tool,app; >app,llm,tool_result; %app,repeat,spin || The loop lives in your program, the harness. It runs the tools and calls Claude again, until the stop reason says end turn. || Loop आपके program में चलता है, इसे harness कहते हैं। वह tools चलाता है और Claude को फिर बुलाता है, जब तक stop reason end turn न हो। || - || Harness
+S how | Look at Facts, Not at Hopes
+L ~app; >tool,llm,Test failed; !tool; %llm,zoom-check,pulse || After every action, the agent needs a fact from the real world: a test result or an error text. Otherwise it only believes that it works. || हर काम के बाद agent को असली दुनिया से एक तथ्य चाहिए: test का result या error। वरना उसे बस लगता है कि सब ठीक है। || 3 || Ground truth
+S how | Set Limits
+L ~tool; +lim; >lim,app,Max 20 rounds; %lim,gauge,shake; =lim || An agent can run in circles and burn money. So set a limit for rounds, time and cost. || Agent गोल-गोल घूमकर पैसा जला सकता है। इसलिए चक्करों, समय और खर्च की limit तय कीजिए। || - || Loop limit
+L +ok; >app,ok,Delete data?; >ok,app,No; =ok; %ok,user-check,pulse || Small errors can grow with every round. So a risky action needs the yes of a person. || छोटी गलती हर चक्कर में बढ़ सकती है। इसलिए जोखिम वाले काम के लिए इंसान की हाँ चाहिए। || 2 || Human approval
+S how | Exam Trap: Do You Need an Agent?
+L ~lim,ok; !llm; %llm,road,shake; "llm,Steps are always the same || If the steps never change, an agent is the wrong choice. Take the simplest solution that works. || अगर कदम कभी नहीं बदलते, तो agent गलत चुनाव है। सबसे आसान हल लीजिए जो काम करे। || 4 || Workflow
+S example | The Bug in the Shop
+L ~llm; >llm,tool,Read log; >tool,llm,Price is empty; >llm,tool,Fix and test; >tool,llm,All green; %llm,bug,shake || The agent reads the log and sees an empty price. It repairs one line and runs the tests. || Agent log पढ़ता है और देखता है कि price खाली है। वह एक line ठीक करता है और tests चलाता है। || - || Agent loop
+L >app,you,Fixed in 6 steps; =you,tool; %you,circle-check,pulse,good || All tests are green, so the loop ends. Nobody had told it these steps. || सारे tests pass हैं, इसलिए loop खत्म होता है। ये कदम उसे किसी ने नहीं बताए थे। || - || Ground truth
+S recap | The Circle in One Picture
+L ~you,tool; P AGENT LOOP/1 Think | what comes next/2 Act | ask for a tool/3 Look | read the real result/4 Repeat | or finish/Limits | rounds, time, cost/Risk | ask a person/= Simple first, agent second || Think, act, look, repeat. With facts after every step, clear limits, and a person for risky actions. || सोचो, करो, देखो, दोहराओ। हर कदम के बाद तथ्य, साफ़ limits, और जोखिम वाले काम पर इंसान। || - || Agent loop, Loop limit
+U what|An agent is a model that uses tools in a loop.|The harness is the program around it.
+U why|Open problems need steps that nobody knows before.
+U how|Give a clear goal.|Return real results after every action.|Limit rounds, time and cost.|Ask a person before risky actions.
+U example|Coding: read, change, test, repeat.|Research: search, read, search again.|Support: look up the order, check the rule, offer a solution.|Fixed monthly report: no agent, a workflow is enough.
+G Goal|Find the bug|The goal says what should be true at the end.|Without it an agent cannot know when it is finished.|Name the result. Name the limits. Name how to check it.|All tests are green and no price is empty.|Goal यानी अंत में क्या होना चाहिए।
+G Agent loop|Loop|The agent loop is think, act, look, repeat.|Each result decides the next step.|Claude asks for a tool. The harness runs it. The result goes back. Again.|Read log, fix, test.|Agent loop यानी सोचो, करो, देखो, दोहराओ।
+G Workflow|Fixed steps|A workflow is a fixed path written in code.|It is cheap, fast and easy to test.|Step one, step two, step three. The model fills single steps.|Translate, check, send.|Workflow यानी code में लिखा तय रास्ता।
+G Agent||An agent is a model that chooses its own steps and tools.|It can solve open problems.|Goal in. Loop. Result out.|A coding agent.|Agent यानी model जो अपने कदम खुद चुनता है।
+G Harness|Program around the model|The harness is the program around the model.|It runs tools, keeps the state and sets limits.|Call Claude. Run tools. Check limits. Call again.|Claude Code is a harness.|Harness यानी model के चारों ओर का program।
+G Ground truth|Real result|Ground truth is a fact from the real system.|It stops the agent from fooling itself.|Run the test. Read the output. Return it unchanged.|Three tests failed.|Ground truth यानी असली system से मिला तथ्य।
+G Loop limit|Max 20 rounds|A loop limit ends the work after a number of rounds, a time or a cost.|An agent can run in circles.|Count. Compare. Stop with a clear message.|After 20 rounds a person looks at it.|Loop limit यानी चक्करों, समय या खर्च की सीमा।
+G Human approval|Ask a person|Human approval means that a person says yes first.|Some actions cannot be taken back.|Show the action. Ask. Run only after yes.|Delete a customer account.|Human approval यानी पहले इंसान की हाँ।
+Q 6|Every invoice goes through the same four steps. What do you build?|A workflow in code|An agent with 30 tools|A team of agents|A new model|The path never changes, so the simplest solution wins.
+Q 3|An agent says "fixed", but nobody ran the tests. What is missing?|Ground truth from the environment|A longer goal|A bigger window|A second agent|Only a real result proves the fix.
+Q 4|An agent repeated the same search 300 times over night. Which control was missing?|A limit for rounds and cost|A nicer prompt|More tools|A higher temperature|Limits end circles.
+Q 2|Who runs the tools in the loop?|The harness, your program|Claude alone|The user by hand|The tokenizer|The model asks, the harness acts.
+Q 4|The agent wants to delete customer data. What is the best control?|An approval by a person before it runs|A polite sentence in the prompt|A faster server|A log entry afterwards|The action cannot be taken back.
+R 0|What do you give an agent?|A goal|Every single step|Only a password|A picture|It finds the steps itself.
+R 0|What does the agent do after a tool result?|It decides the next step|It always stops|It deletes the result|It asks for a new key|That is the loop.
+R 0|What is a loop?|Steps that repeat until the goal is reached|A type of tool|A cable|An error|Think, act, look, again.
+R 1|In a workflow, who decides the path?|The code|The model|The user|The tool|The steps are fixed.
+R 1|Which task fits an agent?|Find out why a server is slow|Add two numbers|Print a fixed letter|Copy a file each night|Nobody knows the steps before.
+R 1|What is a disadvantage of agents?|They cost more and are harder to predict|They need no tests|They cannot use tools|They work only in English|Use them when it is worth it.
+R 2|What is the harness?|The program around the model|A new model|A test|A user|It runs tools and limits.
+R 2|When does the loop end normally?|When the stop reason is end_turn|When the battery is empty|After one call|Never|Claude is finished.
+R 2|Where do your checks belong?|Into the harness|Into the logo|Nowhere|Into the API key|Code runs every time.
+R 3|Which one is ground truth?|The output of a test|The feeling of the agent|A guess|A wish|It comes from the real system.
+R 3|A tool returned an error. What do you give the agent?|The real error text|Nothing|"All fine"|A new goal|It can react only to facts.
+R 3|Why is "I think it works" not enough?|It was not checked|It is too short|It is not polite|It has no emoji|Only a check proves it.
+R 4|Which limits make sense?|Rounds, time and cost|Colors and fonts|Names and dates|None|They stop a run in circles.
+R 4|What should happen at the limit?|Stop with a clear message|Start again silently|Delete the log|Double the limit|A person can take over.
+R 4|Which action needs approval?|Send money|Read a public page|Count words|Sort a list|It has a real effect.
+R 5|The steps are always the same. What do you choose?|A workflow|Five agents|An agent without limits|Nothing works|Simple and safe.
+R 5|What is the rule of thumb?|Simplest solution first|Always an agent|Always the biggest model|Always many tools|Add complexity only when needed.
+R 5|When do you change from workflow to agent?|When the steps can no longer be predicted|When it is Monday|When the logo changes|Never|Then a fixed path breaks.
+R 6|How did the agent find the bug?|It read the log and saw an empty price|It asked the user|It guessed|It read all books|It followed the facts.
+R 6|Why did it stop?|All tests were green|It was tired|The key expired|The user left|The goal was reached.
+R 6|What would you check after such a fix?|The changed line and the test report|Only the time|Nothing|The color|A person still reviews the change.
+C The agent runs in circles|It searched the same word again and again, because the result was always empty.|Set a limit for equal calls, return a helpful error text, and stop after 20 rounds.|It asks for help after two minutes instead of two hours.
+C "Done" but nothing works|The agent had no way to test its change.|Give it a test tool and make green tests part of the goal.|Finished means checked.
+C An agent for a simple form|A company built an agent to copy five fields. It was slow and sometimes wrong.|Replace it with a workflow of three lines of code.|Faster, cheaper and always the same.
+C The agent deleted a test database|The tool delete had no check.|Separate read tools from write tools. Ask a person before deleting.|Reading stays fast, deleting is safe.
+
+@ cd-06-mcp | Foundation | MCP: One Plug for All Tools | Connect Claude to many systems with one standard. | MCP, MCO, GUI
+N host:AI app:laptop@A, cl:MCP client:i:plug@B, srv:MCP server:i:server@C, sys:Database:database@D, srv2:GitHub server:i:git-branch@G, srv3:Remote server:i:cloud@H, list:Three offers:i:list-check@F
+F MCP is an open standard. A host creates one MCP client for each MCP server.
+F An MCP server can offer three things: tools, resources and prompts.
+F Tools are functions to run. Resources are data to read. Prompts are reusable templates.
+F MCP has two transports: stdio for local processes on the same machine, and Streamable HTTP for remote servers.
+F A client asks with tools/list which tools exist, and runs one with tools/call.
+F MCP is stateless in the version 2026-07-28: every request carries the protocol version and the capabilities.
+F The MCP connector of the Messages API reaches remote servers over HTTPS. Local stdio servers cannot be connected directly.
+F MCP recommends OAuth to obtain authentication tokens.
+S what | Too Many Different Plugs
+L +host; +sys; +srv2; >host,sys; >host,srv2; !host; %host,plug-off,shake,bad || Every system speaks another language. Without a standard, you write a new connection for each app and each tool. || हर system अलग भाषा बोलता है। बिना standard के हर app और हर tool के लिए नया connection लिखना पड़ता है। || - ||
+L ~host; -sys,srv2; +cl,srv; >host,cl; >cl,srv; %cl,plug,shake; =cl || MCP is one plug for all. The app has a client, the other side has a server, and both speak the same language. || MCP सबके लिए एक ही plug है। App में client होता है, दूसरी तरफ़ server, और दोनों एक ही भाषा बोलते हैं। || - || MCP, MCP client, MCP server
+S why | Build Once, Use Everywhere
+L ~cl; +sys; >srv,sys; >sys,srv; %srv,recycle,spin; =srv || You build the server for your database once. After that, every app that knows MCP can use it. || Database के लिए server एक बार बनाइए। उसके बाद MCP जानने वाला हर app उसे इस्तेमाल कर सकता है। || - || MCP server
+S how | One Client for Each Server
+L ~srv; +srv2; >cl,srv; >cl,srv2; "host,I am the host || The AI app is the host. For every server it opens an own client. || AI app host है। हर server के लिए वह अपना एक client खोलता है। || 0 || MCP host, MCP client
+S how | Three Things a Server Offers
+L -srv2; +list; >srv,list,tools; >srv,list,resources; >srv,list,prompts; %list,list-check,pulse || A server can offer three things: tools to run, resources to read, and prompts as templates. || Server तीन चीज़ें दे सकता है: चलाने के लिए tools, पढ़ने के लिए resources, और templates के रूप में prompts। || 2 || Tools, Resources, Prompts
+S how | Ask First, Then Call
+L -list; >cl,srv,tools/list; >srv,cl,3 tools; %cl,list-search,pulse || First the client asks: which tools do you have? The server sends its list. || पहले client पूछता है: आपके पास कौन से tools हैं? Server अपनी list भेजता है। || 4 || tools/list
+L >cl,srv,tools/call; >srv,sys; >sys,srv; >srv,cl,Result; %srv,refresh,spin || Then Claude chooses one, and the client calls it. The server does the work in the real system. || फिर Claude एक tool चुनता है, और client उसे call करता है। असली system में काम server करता है। || 4 || tools/call
+S how | Near or Far
+L "srv,stdio: same machine; %srv,device-desktop,pulse || A server on your own computer talks over stdio. That is direct and fast. || आपके अपने computer वाला server stdio से बात करता है। यह सीधा और तेज़ है। || 3 || stdio
+L +srv3; >cl,srv3,Streamable HTTP; %srv3,cloud,pulse; =srv3; >srv3,cl || A remote server is reached over Streamable HTTP, with a real login such as OAuth. || दूर वाले server तक Streamable HTTP से पहुँचते हैं, OAuth जैसे असली login के साथ। || 7 || Streamable HTTP, OAuth
+S example | A Bug Becomes a Ticket
+L ~srv3; +srv2; >host,cl,Make a ticket; >cl,srv,Read the error; >srv,cl; >cl,srv2,create_issue; >srv2,cl,Issue 42 || You say: make a ticket for this error. One server reads the error in the database, another one creates the issue on GitHub. || आप कहते हैं: इस error का ticket बना दो। एक server database में error पढ़ता है, दूसरा GitHub पर issue बनाता है। || - || MCP server
+S recap | MCP in One Picture
+L P MCP/Host | the AI app/Client | one per server/Server | tools, resources, prompts/Near | stdio/Far | Streamable HTTP, OAuth/= Build once, use everywhere || Host, client, server. Ask for the list, then call. Local over stdio, remote over HTTP with a login. || Host, client, server। पहले list माँगिए, फिर call कीजिए। पास में stdio, दूर में login के साथ HTTP। || - || MCP, stdio
+U what|MCP is an open standard that connects AI apps with tools and data.
+U why|Without it, every app needs its own connection to every system.
+U how|The host opens one client per server.|The client asks for the list of tools.|Claude chooses, the client calls.|The server works in the real system.
+U example|Database server: ask questions in normal words.|GitHub server: read code and create issues.|Calendar server: find a free hour.|Test server: start the test suite and read the report.
+G MCP|Model Context Protocol|MCP is an open standard between AI apps and tools.|One connection works for many apps.|Client and server exchange clear messages.|One plug that fits every socket.|MCP यानी AI apps और tools के बीच एक खुला standard।
+G MCP host|I am the host, AI app|The host is the AI app that the user sees.|It decides which servers are connected.|It opens clients and gives Claude the tools.|Claude Desktop or Claude Code.|Host यानी वह AI app जिसे user देखता है।
+G MCP client||The client is the part of the host that talks to one server.|Each connection stays separate.|One client per server.|Five servers, five clients.|Client यानी host का वह हिस्सा जो एक server से बात करता है।
+G MCP server||The server offers tools and data of one system.|You build it once.|It answers tools/list and tools/call.|A server for your order database.|Server किसी एक system के tools और data देता है।
+G Tools||Tools are functions that Claude can ask for.|They act or search.|Name, description, schema.|create_issue|Tools यानी चलाए जा सकने वाले functions।
+G Resources||Resources are data that can be read.|They give context without an action.|The client reads them by address.|The schema of a database.|Resources यानी पढ़ने वाला data।
+G Prompts||Prompts are ready templates from the server.|Users start good requests faster.|Choose a template, fill the blanks.|A template for a bug report.|Prompts यानी तैयार templates।
+G tools/list|3 tools|tools/list asks a server which tools it has.|The list can change over time.|Send it. Read names and schemas.|The menu of the restaurant.|tools/list से पता चलता है कि कौन से tools हैं।
+G tools/call|Result|tools/call runs one tool on the server.|This is the moment when something happens.|Name and arguments go in. Content comes out.|create_issue with a title.|tools/call एक tool चलाता है।
+G stdio|stdio: same machine|stdio connects two programs on the same machine.|No network is needed.|The host starts the server and talks over input and output.|A server for local files.|stdio एक ही computer के दो programs को जोड़ता है।
+G Streamable HTTP|HTTP|Streamable HTTP connects to a remote server.|Many users can share one server.|Requests go over HTTPS, with a login.|A company server for the calendar.|Streamable HTTP दूर के server से जोड़ता है।
+G OAuth|Login|OAuth is a safe login that gives a limited token.|The app never sees your password.|You approve. The app gets a token. It can expire.|Allow this app to read your calendar.|OAuth यानी सुरक्षित login जो सीमित token देता है।
+Q 2|An app is connected to four MCP servers. How many clients does the host create?|4|1|2|8|One client for each server.
+Q 5|Many employees should use one MCP server in the cloud. Which transport fits?|Streamable HTTP|stdio|A USB stick|Email|stdio is for processes on the same machine.
+Q 3|You want to offer the schema of a database for reading only. What is the best form?|A resource|A tool that writes|A stop reason|A system crash|Resources are data to read.
+Q 5|You use the MCP connector of the Messages API. Which server can NOT be connected directly?|A local stdio server|A remote server over HTTPS|A server with OAuth|A server with three tools|The connector needs a server that is reachable over HTTPS.
+Q 4|Which request comes before the first tools/call if the client does not know the tools?|tools/list|end_turn|max_tokens|delete/all|First the menu, then the order.
+R 0|What problem does MCP solve?|Many different connections|Slow keyboards|Long passwords|High electricity cost|One standard replaces them.
+R 0|Which two sides talk in MCP?|Client and server|User and printer|Cache and token|Judge and tester|They speak the same protocol.
+R 0|Is MCP only for one company?|No, it is an open standard|Yes, only for banks|Yes, only for games|Only for phones|Every app can use it.
+R 1|Your database server is ready. Who can use it?|Every app that knows MCP|Only one laptop|Nobody|Only the developer|Build once, use everywhere.
+R 1|What is the server connected to?|A real system, such as a database|Only a picture|The API key|The token counter|It does the work there.
+R 1|What do you save with MCP?|Writing the same connection again and again|Electricity|Paper|Tests|One server serves many apps.
+R 2|Which part is Claude Desktop?|The host|The server|The database|The transport|The user sees it.
+R 2|A host has five servers. How many clients?|5|1|10|0|One per server.
+R 2|Why is there one client per server?|Each connection stays separate|It looks nice|It is cheaper|It is random|They do not mix.
+R 3|Which three offers does a server have?|Tools, resources, prompts|Users, keys, logs|Host, client, server|Red, green, blue|Run, read, template.
+R 3|Creating a ticket is a ...|tool|resource|prompt|transport|It is an action.
+R 3|A ready template for a bug report is a ...|prompt|tool|resource|token|It helps the user to start.
+R 4|What does tools/list return?|Names, descriptions and schemas|The bill|All passwords|A video|Claude chooses from it.
+R 4|Who does the real work in tools/call?|The server|The user|The tokenizer|The logo|It is connected to the system.
+R 4|A new tool was added to the server. How does the client learn about it?|It asks for the list again|It never does|By post|By a new password|Servers can also send a notice.
+R 5|Which transport is for the same machine?|stdio|Streamable HTTP|OAuth|JSON|No network is needed.
+R 5|Why does a remote server need a login?|Everybody could reach it otherwise|It is faster|It is a decoration|It saves tokens|OAuth is recommended.
+R 5|What does OAuth avoid?|Giving your password to the app|Using the internet|Reading data|Writing code|The app gets only a token.
+R 6|How many servers worked in the ticket example?|2|0|1|9|One for the database, one for GitHub.
+R 6|Who combined both results?|Claude in the host|The database|GitHub|The user by hand|The host gives it all tools.
+R 6|What should you check before you allow create_issue?|Which rights this server has|The weather|The font|The age of the laptop|Give only the rights it needs.
+C Five apps, five different connections|Every team wrote its own code for the same database. A change broke all five.|One MCP server for the database, owned by one team.|A change is made once and tested once.
+C The cloud app cannot reach the local server|The server spoke only stdio on one laptop.|Publish it as a remote server with Streamable HTTP and OAuth.|All employees can use it, and access can be taken away.
+C Claude sees 80 tools and is confused|Ten servers were connected, although two were needed.|Connect only the servers for the task, or load tools with tool search.|Fewer wrong calls and fewer tokens.
+
+@ cd-07-claudecode | Foundation | Claude Code: Memory, Skills, Hooks | Know which part guides Claude and which part forces a rule. | HOO, SKI, GUI
+N you:Developer:person@A, cc:Claude Code:laptop@B, code:Project files:books@C, md:CLAUDE.md:document@E, skill:Skill:i:book@F, hook:Hook:i:webhook@G, sub:Subagent:robot@H, ci:Night job:i:moon@D
+F Hooks are shell commands that Claude Code runs at fixed points. They give deterministic control: the action always happens.
+F PreToolUse hooks run before a tool call and can block it. PostToolUse hooks run after a tool call.
+F A hook that exits with code 2 blocks the action, and its error text goes back to Claude.
+F A skill is a folder with a SKILL.md file. Claude first sees only the name and the description, and loads the rest when it is needed.
+F A subagent works in its own context window and returns only its result.
+F With the flag -p, Claude Code runs without a conversation, for example in a script or in CI.
+F Plugins package skills, hooks, subagents and MCP servers so that teams can share them.
+S what | A Colleague in Your Project
+L +you,cc,code; >you,cc,Fix the login; >cc,code; >code,cc; %cc,terminal-2,pulse || Claude Code is an agent for developers. It reads your project, changes files and runs tests. || Claude Code developers के लिए एक agent है। वह project पढ़ता है, files बदलता है और tests चलाता है। || - || Claude Code
+S why | It Must Know Your Rules
+L !cc; %cc,question-mark,shake,bad; "cc,Which style? Which tests? || A new colleague does not know your rules. Without help, it guesses. So you give it memory, know-how and fixed borders. || नया साथी आपके rules नहीं जानता। मदद के बिना वह अंदाज़ा लगाता है। इसलिए उसे memory, तरीका और पक्की सीमाएँ दीजिए। || - ||
+S how | CLAUDE.md: The Note on the Wall
+L ~cc; +md; >md,cc,Our rules; =md || The file CLAUDE dot md is the note on the wall. Claude reads it at the start: style, commands, important places. || CLAUDE dot md file दीवार पर लगा note है। Claude इसे शुरू में पढ़ता है: style, commands, ज़रूरी जगहें। || - || CLAUDE.md
+S how | Skill: A Recipe for a Special Job
+L ~md; +skill; >skill,cc,Only the title; %skill,book,turn || A skill is a recipe for a special job. At first Claude sees only the title and a short description. || Skill किसी खास काम की recipe है। शुरू में Claude सिर्फ़ नाम और छोटा description देखता है। || 3 || Skill
+L >skill,cc,The full recipe; =skill || When the job comes, it opens the whole recipe. So a hundred recipes do not fill the table. || जब वह काम आता है, तब पूरी recipe खुलती है। इसलिए सौ recipes से भी table नहीं भरती। || 3 || Skill
+S how | Hook: The Rule That Always Runs
+L ~skill; +hook; >cc,hook,Change .env?; !hook; >hook,cc,Blocked: exit 2; %hook,webhook,shake || A hook is code at a fixed point. Before a tool call it can say no, with exit code 2. Claude cannot argue with it. || Hook एक तय जगह पर चलने वाला code है। Tool call से पहले वह exit code 2 के साथ मना कर सकता है। Claude उससे बहस नहीं कर सकता। || 2 || Hook, PreToolUse
+L ~hook; =hook; "cc,CLAUDE.md asks; >hook,cc,The hook forces || Exam trap: a note is a request, a hook is a guarantee. If something must always happen, use a hook. || Exam trap: note एक विनती है, hook एक गारंटी। जो हमेशा होना ही चाहिए, उसके लिए hook लगाइए। || 0 || Hook, CLAUDE.md
+S how | Helpers and Night Work
+L ~hook; +sub; >cc,sub,Search all logs; >sub,cc,Only the result; #sub || A subagent has its own table. It reads a thousand lines and brings back only the result. || Subagent की अपनी अलग table होती है। वह हज़ार lines पढ़ता है और सिर्फ़ नतीजा वापस लाता है। || 4 || Subagent
+L +ci; >ci,cc,claude -p; %ci,moon,pulse || And with the flag minus p, it works without a chat, for example every night in your pipeline. || और minus p flag के साथ यह बिना chat के चलता है, जैसे हर रात आपकी pipeline में। || 5 || Headless mode
+S example | A Safe Change
+L -sub,ci; >you,cc,Add a field; >md,cc; >skill,cc,Migration recipe; >cc,code; >cc,hook,Run the tests; >hook,cc,Green; =code,hook || You ask for a new field. The note gives the style, the skill gives the steps, and the hook runs the tests after every change. || आप नया field माँगते हैं। Note से style मिलती है, skill से कदम, और hook हर बदलाव के बाद tests चलाता है। || - || PostToolUse
+S recap | Which Part for Which Job?
+L ~code,hook; P CLAUDE CODE/CLAUDE.md | always read, guides/Skill | recipe, loaded when needed/Hook | code, always runs/Subagent | own context/claude -p | without a chat/Plugin | all of it, to share/= Must happen? Use a hook || Guide with notes and skills, force with hooks, and give big searches to subagents. || Notes और skills से रास्ता दिखाइए, hooks से पक्का कराइए, और बड़ी खोज subagents को दीजिए। || - || Hook, Skill, Subagent
+U what|Claude Code is an agent for software work.|CLAUDE.md, skills, hooks and subagents shape it.
+U why|It must follow your rules, also when nobody looks.
+U how|Write stable rules into CLAUDE.md.|Put special jobs into skills.|Force safety with hooks.|Use subagents for big searches.
+U example|CLAUDE.md: run the tests with npm test.|Skill: how we write a database migration.|Hook: never change the file .env.|Night job: claude -p checks the new errors.
+G Claude Code||Claude Code is an agent that works in your code project.|It can read, change and test.|Give a task. It plans. It edits. It tests.|Fix the login page.|Claude Code आपके code project में काम करने वाला agent है।
+G CLAUDE.md|CLAUDE.md asks, Our rules|CLAUDE.md is a file with rules and hints for your project.|Claude reads it at the start of the work.|Keep it short. Write commands, style and places.|Run the tests before you finish.|CLAUDE.md में project के rules और hints होते हैं।
+G Skill|The full recipe, Recipe|A skill is a folder with instructions for one kind of job.|It is loaded only when it is needed.|Write SKILL.md with name and description. Add files if useful.|How we write release notes.|Skill यानी एक खास काम की instructions का folder।
+G Hook|The hook forces, Blocked: exit 2|A hook is a command that runs at a fixed point.|It always runs, whatever the model thinks.|Choose the event. Write the command. Exit 2 blocks.|Format every file after a change.|Hook यानी तय जगह पर हमेशा चलने वाली command।
+G PreToolUse|Before a tool|PreToolUse is the moment before a tool runs.|Here a dangerous call can still be blocked.|Check the input. Exit 2 to block.|Block rm on the data folder.|PreToolUse यानी tool चलने से ठीक पहले।
+G PostToolUse|After a tool|PostToolUse is the moment after a tool ran.|Good for tests and formatting.|The change is made. The hook checks it.|Run the linter.|PostToolUse यानी tool चलने के बाद।
+G Subagent|Only the result|A subagent is a helper with its own context.|The main talk stays clean.|Give it one clear task. Read its result.|Search all logs for error 500.|Subagent यानी अपने अलग context वाला helper।
+G Headless mode|claude -p|Headless mode runs Claude Code without a chat.|Scripts and pipelines can use it.|Call claude -p with a task. Read the output.|Explain the failed build.|Headless mode यानी बिना chat के चलना।
+Q 4|The file .env must never be changed by the agent. What is the most effective control?|A PreToolUse hook that blocks the change|A friendly sentence in CLAUDE.md|A longer prompt|A log entry after the change|The hook runs always and before the change.
+Q 3|You have 60 recipes for special jobs. How do you keep the context small?|Skills, because only name and description are loaded first|Put all recipes into CLAUDE.md|Paste them into every message|Use a smaller screen|The full text comes only when it is needed.
+Q 5|A search reads 5,000 lines, but you need one fact. What fits best?|A subagent with its own context|A hook|A new CLAUDE.md|A bigger font|Only the result comes back.
+Q 5|A pipeline should ask Claude Code every night without a person. What do you use?|claude -p|A chat window|A sticky note|OAuth in the browser|The flag -p runs without a conversation.
+Q 4|A hook ends with exit code 2 before a tool call. What happens?|The call is blocked and Claude sees the reason|The tool runs twice|Nothing|The project is deleted|Claude can then choose another way.
+R 0|What is Claude Code?|An agent for software projects|A programming language|A keyboard|A database|It works with files and tests.
+R 0|What can it do after a change?|Run the tests|Pay the bill|Print money|Sleep|Then it sees if the change works.
+R 0|Who gives the task?|The developer|The hook|The database|The file .env|The agent works on it.
+R 1|Why does it need rules?|It does not know your project habits|It is lazy|The law says so|To be faster|Like a new colleague.
+R 1|What happens without rules?|It guesses|It refuses all work|It becomes free|Nothing changes|The result may not fit your style.
+R 1|Which three things help?|Memory, recipes, fixed borders|Music, light, coffee|Logo, name, color|Key, token, bill|CLAUDE.md, skills, hooks.
+R 2|What belongs into CLAUDE.md?|Commands and style rules|Passwords|All old chats|The whole code|It is read at the start.
+R 2|How long should it be?|Short and clear|As long as possible|Exactly 100 pages|Empty|It takes space in the context.
+R 2|Is a sentence in CLAUDE.md a guarantee?|No, it is guidance|Yes, always|Yes, on Mondays|Only in English|For a guarantee you need code.
+R 3|What does Claude see first of a skill?|Name and description|All files|Nothing|Only the date|The rest comes when needed.
+R 3|Why is the description of a skill important?|Claude decides by it when to use the skill|It is printed on paper|It sets the price|It is the password|Say clearly when it fits.
+R 3|Which job fits a skill?|How we write a migration|The current time|A single typo|The API key|It is a repeatable special job.
+R 4|What does deterministic mean here?|It happens every time|It happens by chance|It happens slowly|It never happens|Code does not forget.
+R 4|Which hook can still stop an action?|PreToolUse|PostToolUse|Both only read|None|It runs before the call.
+R 4|Which job fits a PostToolUse hook?|Format the file after a change|Block a delete|Choose a model|Write CLAUDE.md|The change is already made.
+R 5|What comes back from a subagent?|Its result|All 5,000 lines|A new key|Nothing|The main context stays clean.
+R 5|What does headless mean?|Without a chat window|Without a model|Without internet|Without rules|Good for scripts.
+R 5|What do you need for unattended runs?|Narrow permissions and a check of the result|No limits|All rights|A louder fan|Nobody is watching.
+R 6|Which part gave the steps in the example?|The skill|The hook|The user|The database|It was the migration recipe.
+R 6|Which part made sure that the tests ran?|The hook|CLAUDE.md alone|Luck|The font|It runs after every change.
+R 6|All three parts agree. Who reviews the change at the end?|A person|Nobody|The .env file|The printer|The review stays important.
+C The agent changed a secret file|The rule stood only in CLAUDE.md, and in a long session it was missed.|A PreToolUse hook blocks every change of this file.|It cannot happen again, whatever the prompt says.
+C The context is full at the start|CLAUDE.md had 900 lines with recipes for rare jobs.|Keep 60 lines. Move each recipe into a skill.|More room for the real work.
+C Every team has other rules|Hooks and skills were copied by hand and became old.|Package them as a plugin and share it with all teams.|One update reaches everybody.
+
+@ cd-08-cache | Foundation | Prompt Caching: Do Not Cut the Onions Twice | Make repeated prompts cheaper and faster. | CAC, CDI, GUI
+N app:Your app:laptop@A, pre:Stable start:books@B, new:New question:i:message-circle@F, api:Claude API:i:server@C, cache:Cache:i:device-floppy@G, bill:Bill:coins@D
+F A cache hit needs an identical prefix. The order is tools, then system, then messages.
+F The normal lifetime of a cache entry is 5 minutes, and each use refreshes it. A 1-hour cache is also possible.
+F A cache write costs 1.25 times the base input price for 5 minutes, and 2 times for 1 hour.
+F Cache reads cost 0.1 times the base input price on most models, and even less on some new ones.
+F Any change in the tool definitions breaks the cache for tools, system and messages.
+F A timestamp in the system prompt changes the text, so it is a cache miss every time.
+F Below a minimum length, for example 512 or 1,024 tokens, a prompt is processed without caching and without an error.
+F The usage shows cache_creation_input_tokens and cache_read_input_tokens.
+F Cache hits are not counted against your input token rate limit on most models.
+S what | The Same Onions Every Time
+L +app,pre,api; +bill; >pre,api,50 pages of rules; >api,bill; !bill; %pre,repeat,spin || Every request sends the same fifty pages of rules again. Claude reads them again, and you pay again. || हर request वही पचास पन्नों के rules फिर भेजती है। Claude उन्हें फिर पढ़ता है, और आप फिर पैसे देते हैं। || - || Input tokens
+L ~bill; +cache; >api,cache,Keep it; %cache,device-floppy,pulse; =cache || With prompt caching, the kitchen keeps the prepared onions. The next order starts from there. || Prompt caching में kitchen कटे हुए प्याज़ संभालकर रखती है। अगला order वहीं से शुरू होता है। || - || Prompt caching
+S why | Cheaper and Faster
+L >cache,api; >api,bill; =bill; %bill,trending-down,pulse,good || Reading from the cache costs about 0.1 times the normal price on most models. And the answer starts sooner. || Cache से पढ़ना ज़्यादातर models पर सामान्य कीमत का लगभग 0.1 गुना है। और जवाब जल्दी शुरू होता है। || 3 || Cache read
+S how | Step 1: Stable Things First
+L ~cache,bill; +new; >pre,api,tools, system; >new,api,messages; %pre,sort-descending,pulse || The cache compares from the beginning: tools, then system, then messages. So put stable text first and the new question last. || Cache शुरू से तुलना करता है: tools, फिर system, फिर messages। इसलिए पक्का text पहले, और नया सवाल आखिर में रखिए। || 0 || Prefix
+S how | Step 2: Know the Price
+L >api,cache,First time: write; !bill; "bill,1.25 times || The first time, the text is written into the cache. That costs a little more, 1.25 times. || पहली बार text cache में लिखा जाता है। इसमें थोड़ा ज़्यादा लगता है, 1.25 गुना। || 2 || Cache write
+L ~bill; =cache; "api,Lives 5 minutes; %api,clock-hour-4,spin || An entry lives for 5 minutes, and each use starts the clock again. For longer pauses there is a 1-hour cache. || एक entry 5 minutes रहती है, और हर इस्तेमाल पर घड़ी फिर से शुरू होती है। लंबे pause के लिए 1-hour cache है। || 1 || TTL
+S how | Step 3: Do Not Break It
+L ~cache; >pre,api,Today is 10:42:07; !pre,cache; #cache; %pre,alert-triangle,shake,bad || One changed letter at the start breaks everything behind it. The classic mistake is a timestamp in the system prompt. || शुरू में एक भी अक्षर बदला, तो पीछे का सब बेकार। सबसे आम गलती है system prompt में timestamp। || 5 || Cache miss
+L "pre,A new tool added; >pre,api || Changed tools are even worse. They stand first, so the whole cache is lost. || Tools बदलना और भी बुरा है। वे सबसे पहले आते हैं, इसलिए पूरा cache चला जाता है। || 4 || Cache miss, Prefix
+S how | Step 4: Measure It
+L ~pre,cache; >api,app,usage; %app,gauge,pulse; "app,cache_read = 48,000 || Look at the usage. If the cache read tokens are zero, something is wrong. Cache diagnostics show where the text changed. || Usage देखिए। अगर cache read tokens शून्य हैं, तो कुछ गड़बड़ है। Cache diagnostics बताता है कि text कहाँ बदला। || - || Cache diagnostics
+S example | A Help Bot with a Big Manual
+L >pre,api,Manual; >api,cache; >new,api,Question 1; >cache,api; >new,api,Question 2; >cache,api; =cache,bill; %bill,report-money,pulse,good || A help bot has a big manual. The first customer pays for the writing. The next hundred customers read it from the cache. || एक help bot के पास बड़ा manual है। पहले customer पर लिखने का खर्च आता है। अगले सौ customers के लिए वह cache से पढ़ा जाता है। || - || Prompt caching
+S recap | The Cache Rules
+L ~cache,bill; P PROMPT CACHING/Order | tools, system, messages/Write | a little more/Read | much less/Life | 5 minutes or 1 hour/Breaks by | any change before it/Check | cache_read tokens/= Stable first, new last || Stable first, new last. Never a timestamp at the start. And check the cache read tokens. || पक्का text पहले, नया आखिर में। शुरू में timestamp कभी नहीं। और cache read tokens ज़रूर देखिए। || - || Cache read, Prefix
+U what|Prompt caching keeps the stable start of a prompt for a short time.
+U why|Repeated input becomes cheaper and the answer starts sooner.
+U how|Put stable text first.|Mark the end of the stable part.|Keep it identical in every request.|Check cache_read_input_tokens.
+U example|Help bot with a long manual.|Agent that sends the same tools in every round.|Many questions about one contract.|A test run with the same 200 examples.
+G Input tokens|50 pages of rules|Input tokens are the tokens that you send.|You pay for them in every request.|Count them. Cache what repeats.|A manual in every request.|Input tokens यानी जो tokens आप भेजते हैं।
+G Prompt caching|Keep it, Cache|Prompt caching stores a prepared start of the prompt.|The same text need not be processed again.|Mark a point. Send the same start again within the lifetime.|Onions that are already cut.|Prompt caching prompt के तैयार हिस्से को थोड़ी देर रखता है।
+G Prefix|tools, system|The prefix is everything from the start up to a point.|The cache compares only from the start.|Tools, system, messages, in this order.|The first 40 pages are the same.|Prefix यानी शुरू से किसी जगह तक का text।
+G Cache write|First time: write, 1.25 times|A cache write stores the text for the first time.|It costs a little more than normal input.|First request writes. Later requests read.|You cut the onions once.|Cache write यानी पहली बार store करना।
+G Cache read|cache_read|A cache read uses the stored text.|It costs only a small part of the normal price.|Send an identical prefix in time.|You take the cut onions from the fridge.|Cache read यानी रखे हुए text को इस्तेमाल करना।
+G TTL|Lives 5 minutes, Lifetime|TTL is the time that an entry lives.|After it, you pay for the writing again.|5 minutes as normal, 1 hour as an option.|The onions stay fresh for a while.|TTL यानी entry कितनी देर ज़िंदा रहती है।
+G Cache miss|A new tool added|A cache miss means that the stored text did not fit.|You pay the full price.|Something before the point changed, or the time was over.|A timestamp in the first line.|Cache miss यानी रखा हुआ text काम नहीं आया।
+G Cache diagnostics||Cache diagnostics compare two requests and show the first difference.|You find the reason in minutes.|Send the ID of the previous message. Read the miss reason.|system_changed|Cache diagnostics बताता है कि cache क्यों नहीं लगा।
+Q 4|The hit rate is zero. The system prompt starts with "Current time: 10:42:07". What do you do?|Move the time into the last user message|Use the 1-hour cache|Raise max_tokens|Add more tools|The start must be identical every time.
+Q 2|In which order does the cache read a request?|Tools, system, messages|Messages, system, tools|System, tools, output|By length|A change in the tools breaks all of it.
+Q 3|Requests come every 20 minutes with the same long manual. What fits?|The 1-hour cache|The 5-minute cache|No caching is possible|A timestamp|5 minutes would always be over.
+Q 5|Both cache numbers in the usage are 0, and there is no error. What is a likely reason?|The prompt is below the minimum length|The key is wrong|Claude declined|The bill was not paid|Short prompts are processed without caching.
+Q 4|A team adds one tool in the middle of a long agent run. What happens to the cache?|It is lost, because tools stand first|Nothing|It becomes bigger|It lasts for one hour|Everything after the change must be processed again.
+R 0|What repeats in every request of the help bot?|The long rules|The answer|The customer|The key only|It costs money every time.
+R 0|What does the cache keep?|The prepared start of the prompt|The password|The finished answers|The logo|Not the answers of Claude.
+R 0|Do you get the same answer from the cache?|No, only the input is reused|Yes, always the same|Yes, but shorter|No answer at all|Claude still writes a new answer.
+R 1|What is cheaper with a cache hit?|The repeated input|The output|The laptop|The internet|Output has the normal price.
+R 1|What else gets better?|The answer starts sooner|The window grows|Claude gets smarter|The key is safer|Less text must be processed.
+R 1|When does caching help most?|Long and stable start, many requests|One single short question|Only images|Never|Repetition is the point.
+R 2|Where do you put the new question?|At the end|At the very start|Between the tools|In the key|Everything before it stays the same.
+R 2|What is a prefix?|The text from the start up to a point|The last word|A phone code|A tool|The cache compares from there.
+R 2|The first line changes in each request. What is the result?|No cache hit|A better hit|A longer life|A lower price|All that follows is new.
+R 3|What does the first write cost?|A little more than normal|Nothing|Ten times more|Half|It pays off with the next reads.
+R 3|How long does the normal cache live after its last use?|5 minutes|5 seconds|5 days|Forever|Each use refreshes it.
+R 3|Customers write every minute. Is the 5 minute cache enough?|Yes, each use starts the clock again|No, never|Only with images|Only at night|It stays warm.
+R 4|Which change is worst for the cache?|A change in the tools|A new last question|A longer answer|A new user|Tools stand at the very beginning.
+R 4|Where can the current time stand?|In the newest user message|In the first line|In the tool names|Nowhere|It is behind the stable part.
+R 4|Two developers sort the tools differently. What happens?|The text differs, so there is no hit|Nothing|The price drops|Claude asks why|Keep a fixed order.
+R 5|Which number shows real savings?|cache_read_input_tokens|max_tokens|request ID|the price of the laptop|It counts the reused tokens.
+R 5|What do cache diagnostics tell you?|Where the prompt changed first|Who is online|Which key is old|How old Claude is|For example system_changed.
+R 5|The read tokens fell to zero after a release. What do you do?|Compare the prompt before and after|Buy more tokens|Do nothing|Change the logo|The release changed the start.
+R 6|Who pays the higher write price in the example?|The first request|Every request|The last request|Nobody|Later ones only read.
+R 6|The manual gets a new version. What happens?|One new write, then reads again|The old answers change|Caching ends forever|An error|The text is different now.
+R 6|There was no customer for two hours. What now?|The next request writes again|The cache still lives|Claude forgets the manual forever|The bot is broken|The lifetime was over.
+C The bill doubled after a release|A developer added the user name to the first line of the system prompt. Every user had an own prefix.|Move the name into the user message. Watch the cache read tokens after every release.|The hit rate is back, and an alarm shows the next mistake.
+C A slow agent|In every round, the harness sorted the tools in a different order.|Send tools in a fixed order and add nothing in the middle of a run.|Each round reads the cache, and the answers start sooner.
+C Caching costs more than it saves|A report runs once a day and always wrote the cache, but nobody read it.|Turn caching off for this job, or put many reports together.|No useless write price.

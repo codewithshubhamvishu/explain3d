@@ -1,0 +1,442 @@
+@ cd-14-scale | Production and Reliability | Rate Limits, Queues and Many Customers | Serve thousands of users without breaking your limits. | RAT, BAT, GUI
+N a:Customer A:person@A, b:Customer B:person@E, gw:Gateway:i:traffic-lights@B, q:Queue:i:list-details@C, api:Claude API:i:server@D, meter:Token bucket:i:bucket@G, batch:Batch API:i:truck@H, quo:Quota per customer:i:chart-pie@F
+F Limits are set as requests per minute, input tokens per minute and output tokens per minute: RPM, ITPM and OTPM.
+F The API uses a token bucket. The capacity refills all the time, not at fixed moments. A short burst can cause a 429.
+F Cache reads do not count toward ITPM on most models. Input tokens and cache writes do count.
+F Response headers show the limit, what remains and when it resets.
+F A sharp rise of traffic can bring a 429 with the code ramp_limit_exceeded, even below the normal limits.
+F A tier spend cap brings a 429 without a retry-after header. Repeating does not help until access resumes.
+F The Batch API costs 50 percent of the normal price. Most batches finish in less than 1 hour, at the latest after 24 hours.
+F Batch results can come in any order. Match them with the custom_id.
+F Admins can set limits for each workspace, below the limit of the organization.
+S what | A Bucket with a Hole
+L +a,gw,api; +meter; >a,gw; >gw,api; >meter,api; %meter,bucket,pulse; "gw,RPM, ITPM, OTPM || Your account has a bucket of tokens. It refills all the time. There are limits for requests, input tokens and output tokens. || आपके account में tokens की एक बाल्टी है। वह लगातार भरती रहती है। Requests, input tokens और output tokens, तीनों की limit है। || 0 || Rate limit, Token bucket
+L >gw,api; >gw,api; >gw,api; !meter; #meter; %api,urgent,shake,bad || Many requests in one second empty the bucket, although the minute is not over. Then you get a 429. || एक ही सेकंड में बहुत सारी requests बाल्टी खाली कर देती हैं, भले ही मिनट पूरा न हुआ हो। तब 429 आता है। || - || Token bucket, Error 429
+S why | One Customer Can Block All
+L ~meter; +b; >a,gw,5,000 files; >a,gw; >b,gw,One question; !b,a; %gw,alert-triangle,shake,bad || Customer A uploads thousands of files. Customer B has one small question and gets nothing. This is the noisy neighbour. || Customer A हज़ारों files डालता है। Customer B का एक छोटा सवाल है, और उसे कुछ नहीं मिलता। इसे noisy neighbour कहते हैं। || - || Noisy neighbour
+S how | Step 1: A Quota for Each Customer
+L ~a,b; +quo; >gw,quo; >quo,gw,A: 60, B: 60; =quo; %quo,chart-pie,pulse || Give each customer a fair share. The gateway counts, and who is over the share has to stand in line. || हर customer को उचित हिस्सा दीजिए। Gateway गिनता है, और जो अपने हिस्से से ऊपर है, वह line में लगता है। || - || Quota, Gateway
+S how | Step 2: A Queue Smooths the Rush
+L ~quo; +q; >gw,q; >gw,q; >q,api,One by one; %q,list-details,pulse; =q || A queue takes the rush, and workers send at a steady speed. The kitchen cooks one order after the other. || Queue भीड़ को संभालती है, और workers एक बराबर speed से भेजते हैं। Kitchen एक के बाद एक order बनाती है। || - || Queue
+L %q,phone-call,shake; "q,Chat first, reports later || Put live chats in front and reports behind. If the queue gets too long, say so early instead of failing late. || Live chats आगे, reports पीछे रखिए। Queue बहुत लंबी हो जाए, तो देर से fail होने के बजाय पहले ही बता दीजिए। || - || Priority, Backpressure
+S how | Step 3: Batch for Work That Can Rest
+L ~q; +batch; >q,batch,Night reports; >batch,api; =batch; #batch || Reports for tomorrow go to the Batch API. It costs 50 percent, and most batches are ready in less than 1 hour. || कल की reports Batch API को दीजिए। खर्च 50 percent है, और ज़्यादातर batches 1 hour से पहले तैयार हो जाते हैं। || 6 || Batch API
+L >batch,q,Result 3, 1, 2; %q,id-badge-2,pulse; "q,custom_id || Exam trap: the results come in any order. Only the custom ID tells you which one belongs to which question. || Exam trap: results किसी भी क्रम में आते हैं। कौन सा result किस सवाल का है, यह सिर्फ़ custom ID बताती है। || 7 || custom_id
+S how | Step 4: Not Every 429 Is the Same
+L ~batch; >api,gw,429 with retry-after; %gw,clock-hour-4,spin; "gw,Then pause || Some have a retry-after header: pause that long. A sudden jump in traffic also brings one, so grow slowly. || कुछ में retry-after header होता है: उतनी देर ठहरिए। अचानक बढ़ा traffic भी 429 लाता है, इसलिए धीरे-धीरे बढ़िए। || 4 || Error 429, Ramp limit
+L >api,gw,429, no header; !gw; %gw,credit-card-off,shake,bad || But if the spend cap is reached, repeating is useless. Raise the cap or inform the customers. || लेकिन अगर खर्च की सीमा पूरी हो गई है, तो दोहराना बेकार है। सीमा बढ़ाइए या customers को बताइए। || 5 || Spend cap
+S example | The First of the Month
+L ~gw; >a,gw,10,000 invoices; >gw,batch; >b,gw,Chat; >gw,q; >q,api; =a,b,api; %b,circle-check,pulse,good || On the first of the month, ten thousand invoices arrive. They go to the batch. The chat of customer B stays fast. || महीने की पहली तारीख को दस हज़ार invoices आते हैं। वे batch में जाते हैं। Customer B की chat तेज़ रहती है। || - || Batch API, Queue
+S recap | Plan for the Rush
+L ~a,b,api; P SCALE/Fair share | quota per customer/Rush | queue, steady workers/Can rest | Batch API/Order of results | custom_id/429 + header | pause/429 spend cap | do not repeat/= Separate live and later || Fair shares, a queue for the rush, and the batch for later. And read which kind of 429 you have. || उचित हिस्सा, भीड़ के लिए queue, और बाद के काम के लिए batch। और देखिए कि 429 किस तरह का है। || - || Queue, Quota
+U what|Rate limits cap requests, input tokens and output tokens per minute.
+U why|One big customer or one short rush can block everybody.
+U how|Count usage per customer.|Smooth the rush with a queue.|Send work that can rest to the Batch API.|Read headers and error codes.
+U example|10,000 invoices at night: Batch API.|Live chat: small share always kept free.|New customer: raise the traffic step by step.|Long shared prompt: caching saves input limit.
+G Rate limit|RPM, ITPM, OTPM|A rate limit is the highest speed that you may use.|It protects the service for all.|Requests per minute, input tokens per minute, output tokens per minute.|60 requests per minute can mean one per second.|Rate limit यानी अधिकतम speed।
+G Token bucket|Bucket|A token bucket refills all the time and is emptied by requests.|It explains why a short rush fails.|Each request takes some out. It fills up steadily.|A water bucket under a tap.|Token bucket लगातार भरता है और requests से खाली होता है।
+G Error 429|429 with retry-after, 429|Error 429 means that you went over a limit.|There are several reasons.|Read the header and the code. Pause, or raise the cap.|Too many requests in one second.|Error 429 यानी आप किसी limit से ऊपर गए।
+G Noisy neighbour||A noisy neighbour uses so much that others get nothing.|Customers pay for a stable service.|Give shares. Limit each customer.|One upload blocks all chats.|Noisy neighbour यानी एक ग्राहक जो सबको रोक दे।
+G Quota|Quota per customer, A: 60, B: 60|A quota is the share of one customer.|Nobody can take it all.|Count per customer. Compare. Let the rest stand in line.|60 calls per minute for each customer.|Quota यानी एक ग्राहक का हिस्सा।
+G Gateway||A gateway is the one door for all calls.|Here you can count, limit and log.|All apps call the gateway. It calls Claude.|The reception of a hotel.|Gateway यानी सारी calls का एक दरवाज़ा।
+G Queue|One by one|A queue keeps orders until a worker is free.|A rush becomes a steady flow.|Put in. Take out at a steady speed.|The line at the bank.|Queue orders को तब तक रखती है जब तक worker खाली न हो।
+G Priority|Chat first, reports later|Priority says who goes first.|People feel a slow chat at once, a report not.|Two lines: live and later.|Ambulance before truck.|Priority यानी पहले किसे।
+G Backpressure||Backpressure means to slow down new work when you are full.|Early honesty is better than a late crash.|Queue too long: say so, or offer a later time.|The restaurant says: one hour until a table is free.|Backpressure यानी भर जाने पर नया काम धीमा करना।
+G Batch API|Night reports|The Batch API works on many requests later and at half price.|Good for work without hurry.|Send a list. Come back later. Match by custom_id.|Ten thousand invoices.|Batch API बाद में, आधी कीमत पर काम करता है।
+G custom_id|Result 3, 1, 2|The custom_id is your own name for one request in a batch.|Results come in any order.|Give each request a unique name. Match the results.|invoice-1042|custom_id यानी batch की हर request का आपका अपना नाम।
+G Ramp limit||A ramp limit caps how fast your traffic may grow.|A sudden jump can fail below the normal limits.|Raise the traffic step by step.|From 10 to 20 percent, not from 0 to 100.|Ramp limit यानी traffic कितनी तेज़ी से बढ़ सकता है।
+G Spend cap|429, no header|The spend cap is the highest amount of money per month.|After it, calls fail until access resumes.|Watch the spend. Raise the cap in time.|A prepaid phone without credit.|Spend cap यानी महीने की खर्च सीमा।
+Q 5|50,000 product texts must be ready by tomorrow. What is the best way?|The Batch API with a custom_id for each product|50,000 live calls at once|A longer prompt|One call with all texts|No hurry, half the price, clear matching.
+Q 3|One customer uses the whole limit, and others get 429 errors. What do you add?|A quota per customer at the gateway|A longer retry|A bigger font|A second model for all|Fair shares stop the noisy neighbour.
+Q 6|A 429 has no retry-after header and the code says that the spend cap is reached. What helps?|Raise the cap, retries are useless|Retry 10 times|Add jitter|Shorten the prompt|Access comes back only after the cap changes or resets.
+Q 1|You are allowed 60 requests per minute and send 60 in one second. Why can you get a 429?|The bucket refills steadily, a burst empties it|The key is wrong|Claude declined|The model is too small|Limits can work over shorter time spans.
+Q 2|A long shared system prompt eats up your input token limit. What helps on most models?|Prompt caching, because cache reads do not count toward ITPM|More output tokens|A second system prompt|Sending it twice|Less counted input, more room.
+R 0|What does ITPM mean?|Input tokens per minute|Internet time per month|Items to print|Input time per model|It is one of three speed limits.
+R 0|How does the bucket refill?|Steadily|Once a day|Only on Sundays|Never|So spread your requests.
+R 0|Which header helps you to plan?|The one that shows what remains|The one with the logo|None|The language header|You can slow down before the limit.
+R 1|Who suffers from a noisy neighbour?|All other customers|Only the neighbour|Nobody|The printer|They share the same limit.
+R 1|How do you notice it?|Look at usage per customer|Look at the clock|Ask Claude|Change the key|Only numbers per customer show it.
+R 1|Is a bigger limit alone a solution?|No, one customer can fill that too|Yes, always|Yes, in summer|Only for chat|You need fair shares.
+R 2|Where do you count the usage?|At the gateway|In the browser of the user|Nowhere|In the prompt|It is the door for all calls.
+R 2|What happens above the share?|The request stands in line or gets a clear message|It goes first|It is paid twice|It changes the model name|Others are protected.
+R 2|What is a workspace limit good for?|Keep one team below a fixed share|Make answers longer|Save the key|Turn off logs|Admins can set it.
+R 3|What does a queue do?|It turns a rush into a steady flow|It deletes orders|It writes answers|It raises the limit|Workers take one after the other.
+R 3|Which work goes first?|A live chat|A yearly report|A test of tomorrow|A backup|A person sits in front of it.
+R 3|The queue has 2 hours of work. What is honest?|Tell the user early or offer a later time|Say nothing|Delete half|Accept more|This is backpressure.
+R 4|What does the Batch API cost?|50 percent of the normal price|Double|Nothing|90 percent|It is for work without hurry.
+R 4|How long can a batch take at most?|24 hours|24 minutes|24 days|1 second|Then it expires.
+R 4|Result number 7 arrives first. How do you know its question?|By the custom_id|By the order|By the length|By chance|Order is not guaranteed.
+R 5|The traffic jumps from 0 to 100 percent at a launch. What can happen?|A 429 because of the ramp limit|Nothing ever|A free day|A refusal|Grow step by step.
+R 5|A 429 has retry-after 15. What do you do?|Pause 15 seconds|Pause 1 second|Stop forever|Send 15 more|Follow the header.
+R 5|Which 429 should you NOT repeat?|The one for the spend cap|The one with retry-after|The one after a burst|Every one can be repeated|It fails until access resumes.
+R 6|Why did the chat stay fast on the first of the month?|The invoices went to the batch|The chat was turned off|There were no invoices|The key changed|Live and later were separated.
+R 6|Which number do you watch on such a day?|Length of the queue|Color of the invoice|Age of the customer|Size of the logo|It shows trouble early.
+R 6|When do you check that this works?|Before the first of the month, with a load test|Never|Afterwards only|During lunch|Test the rush before it comes.
+C Every month end is a crash|Reports and chats shared one limit. The reports won.|Move the reports to the Batch API and keep a fixed share for the chat.|The month end feels like any other day.
+C Results are mixed up|The code assumed that batch results come in the same order.|Use a unique custom_id and match by it. Test with a mixed order.|Each customer gets his own invoice.
+C The launch failed after five minutes|All users were switched on at once.|Raise the traffic in steps and watch the 429 rate.|A calm launch in one hour.
+C Endless retries at the spend cap|The code repeated each 429, also the ones for the cap.|Branch by error code, stop the retries and alert the owner.|No useless traffic, and a person can react.
+
+@ cd-15-mcpops | Production and Reliability | Change MCP Tools and Prompts Safely | Roll out a new version in small steps and go back fast. | MCO, MCP, GUI
+N app:Agent app:laptop@A, reg:Version list:i:versions@B, old:Tool server v1:i:server@C, neu:Tool server v2:i:server@G, us:Users:person@D, test:Test suite:i:test-pipe@F, back:Rollback:i:arrow-back-up@H
+F The exam guide lists remote deployment, versioning, migration testing, prompt versioning and progressive rollout.
+F A client reads the tool list from the server with tools/list. A server can tell its clients that the list has changed.
+F With an allowlist, all tools are off by default and only named tools are on.
+F An unknown tool name in the configuration of the MCP connector is accepted without an error.
+F Tool descriptions are read by the model. A changed description can change the behaviour.
+S what | A Small Change with a Big Effect
+L +app,old,us; >us,app; >app,old,get_order(id); >old,app; =old || Your agent uses a tool on a remote server. It works well for a thousand users. || आपका agent एक remote server का tool इस्तेमाल करता है। हज़ार users के लिए सब ठीक चलता है। || - || Remote server
+L +neu; >app,neu,get_order(id); !neu; >neu,app,Unknown field; #neu; %app,alert-triangle,shake,bad || Now somebody renames one field on the server. No app was changed, but every order fails. || अब कोई server पर एक field का नाम बदल देता है। किसी app में बदलाव नहीं हुआ, फिर भी हर order fail होता है। || - || Breaking change
+S why | The Model Reads the Text
+L ~neu; %app,language,turn; "app,New words, new behaviour || Even a new sentence in the description is a change. The model reads it and may choose another tool. || Description में एक नया वाक्य भी बदलाव है। Model उसे पढ़ता है और शायद दूसरा tool चुन ले। || 4 || Tool description
+S how | Step 1: Give Everything a Version
+L +reg; >app,reg,Which version?; >reg,app,Tool v1, prompt 12; %reg,versions,pulse; =reg || Tools, prompts and models get a version number, all in one list. Then you always know what was running. || Tools, prompts और models को version number मिलता है, सब एक list में। तब हमेशा पता होता है कि क्या चल रहा था। || - || Versioning
+S how | Step 2: Add, Do Not Rename
+L ~reg; "app,Old and new side by side; >app,old; >app,neu; =old,neu || Do not change the old tool. Put the new one next to it, move the apps over, and remove the old one at the end. || पुराने tool को मत बदलिए। नया उसके साथ रखिए, apps को धीरे-धीरे ले जाइए, और अंत में पुराना हटाइए। || - || Backward compatible
+S how | Step 3: Test Before You Move
+L ~old,neu; +test; >test,neu,100 real cases; >neu,test,97 correct; !test; %test,test-pipe,shake || Run your test cases against the new version. Not only: does it answer? But: does the agent still do the right thing? || नए version पर अपने test cases चलाइए। सिर्फ़ यह नहीं कि जवाब आता है, बल्कि यह कि agent अब भी सही काम करता है। || - || Migration test
+S how | Step 4: Small Steps
+L ~test; =neu; >us,app; >app,old,95 percent; >app,neu,5 percent; %app,percentage-50,pulse || Start with five percent of the users. Compare errors, cost and quality. Then go to twenty, fifty, and all. || पाँच percent users से शुरू कीजिए। Errors, खर्च और quality की तुलना कीजिए। फिर बीस, पचास, और सब। || - || Canary, Progressive rollout
+L +back; !neu; >app,back,Back to v1; >back,old; ~neu; =back,old; #back || If a number gets worse, go back at once. The way back must be one switch, and tested before. || कोई number बिगड़े, तो तुरंत वापस जाइए। वापसी का रास्ता एक switch होना चाहिए, और पहले से test किया हुआ। || - || Rollback
+S how | Exam Trap: Allow Only What You Know
+L ~back,old; %app,list-check,pulse; "app,Off by default; >app,neu || A server may add a new tool, for example delete. With an allowlist it stays off until you turn it on. || Server कभी नया tool जोड़ सकता है, जैसे delete। Allowlist हो, तो वह तब तक बंद रहता है जब तक आप उसे चालू न करें। || 2 || Allowlist
+S example | A New Search Tool
+L >test,neu,Tests are green; =neu,test; >app,neu,5, 20, 50, 100 percent; >neu,us; =us; %us,circle-check,pulse,good || A shop changes its search tool. The tests are green, five percent run for one day, and after three days all users have it. || एक shop अपना search tool बदलती है। Tests pass हैं, पाँच percent एक दिन चलता है, और तीन दिन बाद सब users के पास नया tool है। || - || Progressive rollout
+S recap | Change Without Fear
+L ~neu,test,us; P SAFE CHANGE/Version | tool, prompt, model/Add | do not rename/Test | the whole agent/Canary | 5 percent first/Watch | errors, cost, quality/Rollback | one switch/= Small steps, fast way back || Version, test, small steps, fast way back. A prompt is code, so treat it like code. || Version, test, छोटे कदम, तेज़ वापसी। Prompt भी code है, इसलिए उसके साथ code जैसा ही बर्ताव कीजिए। || - || Versioning, Rollback
+U what|Change management brings new tools and prompts to users in a safe way.
+U why|One renamed field or one new sentence can break many agents.
+U how|Give tools, prompts and models a version.|Run old and new side by side.|Test the whole agent.|Roll out in steps with a tested way back.
+U example|New field: add it, keep the old one for a month.|New prompt: 5 percent of the chats first.|New model: run the golden set, then a canary.|New tool on a server: off by default.
+G Remote server|MCP server|A remote server offers tools over the network.|Others can change it without telling you.|Connect over HTTPS with a login.|The calendar server of the company.|Remote server network से tools देता है।
+G Breaking change|Unknown field|A breaking change makes old callers fail.|Users see errors although nothing changed in the app.|Renamed or removed fields, new required fields.|id becomes order_id.|Breaking change यानी ऐसा बदलाव जिससे पुराने callers टूटें।
+G Tool description|New words, new behaviour|The description tells the model what the tool does.|A new text can change the choice of the model.|Version it. Test it. Then roll it out.|"Use this first" changes everything.|Description model को बताता है कि tool क्या करता है।
+G Versioning|Tool v1, prompt 12, Version list|Versioning gives each state a number.|You can compare and go back.|Number. Date. Reason. Owner.|Prompt 12 from 3 May.|Versioning यानी हर state को number देना।
+G Backward compatible|Old and new side by side|Backward compatible means that old callers still work.|Nobody has to change on the same day.|Only add. Keep the old one for some time.|A new optional field.|Backward compatible यानी पुराने callers भी चलते रहें।
+G Migration test|100 real cases|A migration test checks the whole agent with the new version.|A tool can answer and the agent can still fail.|Same cases, old and new. Compare.|97 of 100 are correct.|Migration test नए version पर पूरे agent को जाँचता है।
+G Canary|5 percent|A canary is a small first group of users.|Few people see a mistake.|Send 5 percent. Compare. Go on or go back.|One branch of the bank first.|Canary यानी पहले users का छोटा समूह।
+G Progressive rollout|5, 20, 50, 100 percent|A progressive rollout raises the share in steps.|You see problems early.|5, 20, 50, 100 percent, with a check each time.|A new menu in one restaurant first.|Progressive rollout यानी कदम-कदम पर बढ़ाना।
+G Rollback|Back to v1|A rollback goes back to the last good version.|It is the fastest repair.|One switch. Test it before you need it.|Back to prompt 11.|Rollback यानी पिछले अच्छे version पर लौटना।
+G Allowlist|Off by default|An allowlist names what is allowed. All the rest is off.|New and unknown tools stay off.|Off by default. Turn on by name.|Only search and read.|Allowlist यानी सिर्फ़ नाम लिए हुए tools चालू।
+Q 5|A new prompt looks better in ten hand tests. What is the next step?|Run the test suite, then a small canary|Give it to all users|Delete the old prompt|Raise the temperature|Hand tests are too few.
+Q 2|The error rate rises, but no app was changed. What do you check first?|Whether a tool server or its descriptions changed|The keyboard|The office network of the users|The logo|The tool list can change on the server.
+Q 4|A field "id" must become "order_id". What is the safest way?|Accept both for some time, then remove the old one|Rename it at night|Rename it and tell nobody|Ask the model to guess|Old callers keep working.
+Q 6|The canary shows worse quality, but no errors. What do you do?|Roll back and look for the reason|Go on to 100 percent|Turn off the metric|Wake all users|Quality counts, not only errors.
+Q 7|A remote server gets a new tool "delete_all". How do you make sure that agents cannot use it?|Allowlist: off by default, only named tools on|Hope that the model is careful|A longer prompt|A new logo|New tools stay off.
+R 0|Why did all orders fail?|A field was renamed on the server|The users slept|The model was too old|The price was wrong|A breaking change.
+R 0|Who can change a remote tool?|Its owner, also without telling you|Only you|Nobody|The user|So watch the versions.
+R 0|What is a breaking change?|Old callers stop working|A new color|A faster answer|A test|Renaming is a typical one.
+R 1|Can a new description change the behaviour?|Yes, the model reads it|No, never|Only in Hindi|Only in tests|The text is part of the prompt.
+R 1|So a description should be ...|versioned and tested|secret|as long as possible|random|Like code.
+R 1|Who else reads the description?|Developers|The printer|Nobody|The bank|Clear words help both.
+R 2|What gets a version?|Tools, prompts and models|Only the logo|Only the code|Nothing|All can change the result.
+R 2|A customer reports a bad answer from Tuesday. What helps?|The list of versions that ran on Tuesday|The weather of Tuesday|A new model|A guess|You can repeat the case.
+R 2|What belongs next to a version?|Date, reason, owner|A smiley|The price of coffee|Nothing|Then others understand it.
+R 3|What is safer than renaming?|Adding a new one next to the old|Deleting first|Changing all at night|Not telling anyone|Both work for some time.
+R 3|When do you remove the old tool?|When nobody uses it any more|On the same day|Never|Before the test|Check the usage.
+R 3|What is a backward compatible change?|A new optional field|A removed field|A renamed tool|A new required field|Old callers are not touched.
+R 4|What does a migration test check?|The behaviour of the whole agent|Only if the server is on|The font|The price of the server|An answer alone is not enough.
+R 4|Which cases do you use?|Real cases from production|Only easy ones|None|Only new ones|They show what users do.
+R 4|97 of 100 are correct, before it was 99. What now?|Look at the lost cases before you go on|All is fine|Delete the two cases|Go live at once|It got worse.
+R 5|Why only 5 percent at the start?|Few users see a mistake|It is the law|It is cheaper to print|The rest sleeps|Small risk first.
+R 5|Which numbers do you compare?|Errors, cost, quality|Names, ages, cities|Only the date|Nothing|Old group and new group.
+R 5|What makes a rollback fast?|One switch, tested before|A long meeting|A new contract|Luck|Practise it.
+R 6|What does an allowlist say?|What is allowed|What is forbidden|Who is hungry|What it costs|All the rest is off.
+R 6|You mistyped a tool name in the connector configuration. What is the danger?|There is no error, so check it yourself|The server explodes|The price doubles|The model gets angry|Unknown names are accepted.
+R 6|Which is safer for a read-only assistant?|Only read tools on|All tools on|Write tools on|No list|Least privilege.
+R 7|How long did five percent run in the example?|1 day|1 minute|1 year|Not at all|Long enough to see real use.
+R 7|What came before the canary?|Green tests|A party|The rollback|All users|First test, then users.
+R 7|What stays ready until the end?|The way back|The party|The old logo|Nothing|You may need it.
+C Friday evening, all agents are down|Another team renamed a field on the shared MCP server.|A contract: only additions, notice before removal, and a test that compares the tool list every day.|Changes are seen before users see them.
+C Nobody knows which prompt was live|Prompts were changed directly in a web form.|Keep prompts in version control with review, number and owner.|Every answer can be traced to its prompt.
+C The new prompt was cheaper but worse|Only the cost was watched during the rollout.|Watch quality with samples and a judge, next to cost and errors.|The bad prompt stops at five percent.
+C The rollback did not work|The old version needed a database field that was already deleted.|Test the way back, and remove old fields only after some weeks.|Going back takes one minute.
+
+@ cd-16-retrieval | Production and Reliability | Retrieval and Grounding | Give Claude the right page and make it show the source. | RET, CIT, GUI
+N q:Question:envelope@A, emb:Meaning search:i:brain@B, bm:Word search:i:abc@F, db:Documents:books@C, rr:Reranker:i:sort-descending@G, llm:Claude model:robot@D, ans:Answer + source:i:quote@H
+F Embeddings find similar meaning. BM25 finds exact words such as error codes. Hybrid search uses both and joins the results.
+F Contextual retrieval puts a short explanation of 50 to 100 tokens in front of each chunk before it is stored.
+F Contextual embeddings with contextual BM25 cut failed retrievals by 49 percent. With reranking the cut was 67 percent.
+F A reranker takes about 150 candidates, scores them against the question and keeps the best 20.
+F If the knowledge base is smaller than 200,000 tokens, you can put all of it into the prompt and use caching.
+F With citations turned on, the answer points to the exact place in the document.
+F Citations cannot be combined with structured outputs. The API returns error 400.
+F Chunk size, boundaries and overlap change the result, so test them.
+S what | Without a Page, Claude Guesses
+L +q,llm; >q,llm,Error E-417?; !llm; %llm,question-mark,shake,bad; "llm,Maybe the cable? || A technician asks for error code E 417. Claude has never seen your manual, so it can only guess. || एक technician error code E 417 के बारे में पूछता है। Claude ने आपका manual कभी नहीं देखा, इसलिए वह सिर्फ़ अंदाज़ा लगा सकता है। || - || Grounding
+L ~llm; +db; >db,llm,Page 88; =llm; %llm,book,turn || Retrieval brings the right page. Then Claude answers from facts. This is called grounding. || Retrieval सही page लाता है। तब Claude तथ्यों से जवाब देता है। इसे grounding कहते हैं। || - || Retrieval, Grounding
+S why | Do You Need a Search at All?
+L ~llm; %db,ruler-measure,pulse; "db,Under 200,000 tokens? || If all your documents are smaller than 200,000 tokens, put them into the prompt and use the cache. No search is needed. || अगर सारे documents 200,000 tokens से छोटे हैं, तो उन्हें prompt में डालिए और cache इस्तेमाल कीजिए। खोज की ज़रूरत नहीं। || 4 || Long context
+S how | Step 1: Two Searches Are Better
+L +emb; >q,emb,Machine stops; >emb,db; =emb; %emb,brain,pulse || The first search looks for meaning. It finds a page about a standstill, although you wrote stops. || पहली खोज मतलब देखती है। आपने stops लिखा, फिर भी वह standstill वाला page ढूँढ लेती है। || - || Embedding
+L ~emb; +bm; >q,bm,E-417; >bm,db; =bm; %bm,abc,shake || The second search looks for exact words. Codes and names are its strength. Together this is hybrid search. || दूसरी खोज ठीक वही शब्द ढूँढती है। Codes और नाम इसकी ताक़त हैं। दोनों मिलकर hybrid search कहलाते हैं। || 0 || BM25, Hybrid search
+S how | Step 2: Cut with Care
+L ~bm; %db,scissors,shake; "db,It stops after 3 seconds. || Documents are cut into chunks. But this one says only: it stops after three seconds. What is it? || Documents को chunks में काटा जाता है। लेकिन इसमें बस लिखा है: यह तीन सेकंड बाद बंद होता है। यह, यानी क्या? || - || Chunk
+L "db,Pump P2, safety chapter: it stops ...; =db; %db,tag,pulse || So put a short explanation in front of every chunk: which machine, which chapter. This is contextual retrieval. || इसलिए हर chunk के आगे एक छोटा परिचय लिखिए: कौन सी machine, कौन सा chapter। इसे contextual retrieval कहते हैं। || 1 || Contextual retrieval
+S how | Step 3: Sort Again
+L ~db; +rr; >db,rr,150 candidates; >rr,llm,Best 20; =rr; %rr,sort-descending,pulse || The search brings about 150 candidates. A reranker compares each one with the question and keeps the best 20. || खोज लगभग 150 candidates लाती है। Reranker हर एक को सवाल से मिलाता है और सबसे अच्छे 20 रखता है। || 3 || Reranker
+S how | Step 4: Show the Source
+L ~rr; +ans; >llm,ans,Page 88, line 4; =ans; %ans,quote,pulse || With citations, each statement points to its place in the document. The user can check it. || Citations के साथ हर बात document में अपनी जगह दिखाती है। User उसे जाँच सकता है। || 5 || Citations
+L !ans; %llm,alert-triangle,shake,bad; "llm,Error 400 || Exam trap: citations and structured outputs do not work together. The API answers with error 400. || Exam trap: citations और structured outputs साथ में नहीं चलते। API error 400 देता है। || 6 || Citations, Structured outputs
+S example | The Technician at Night
+L ~ans; >q,emb; >q,bm; >emb,db; >bm,db; >db,rr; >rr,llm; >llm,ans,Replace the sensor; =ans; %llm,circle-check,pulse,good || At night, the technician types the code. The word search finds page eighty-eight, and the answer names the sensor, with the page number. || रात में technician code लिखता है। Word search page अट्ठासी ढूँढती है, और जवाब sensor बताता है, page number के साथ। || - || Hybrid search, Citations
+L >q,llm,Best pizza?; "llm,I do not know; ~ans; %llm,hand-stop,pulse || And if no page fits, the right answer is: I do not know. Set a lowest score for this. || और अगर कोई page मेल न खाए, तो सही जवाब है: मुझे नहीं पता। इसके लिए सबसे कम score तय कीजिए। || - || Confidence threshold
+S recap | From Question to Source
+L P RETRIEVAL/Small library | all in the prompt/Meaning | embeddings/Codes, names | BM25/Lonely chunks | add context/Too many hits | reranker/Proof | citations/= No page? Say so || Search by meaning and by words, add context, sort again, and show the source. || मतलब और शब्द दोनों से खोजिए, context जोड़िए, फिर से छाँटिए, और source दिखाइए। || - || Hybrid search, Reranker
+U what|Retrieval finds the right pages, grounding means to answer from them.
+U why|Claude does not know your private or newest documents.
+U how|Small library: put all into the prompt.|Combine meaning search and word search.|Add context to the chunks and rerank.|Show citations and allow "I do not know".
+U example|Error code in a manual: word search.|"Machine does not start": meaning search.|Law texts: citations with paragraph.|200 page handbook: no search, prompt with cache.
+G Retrieval|Page 88|Retrieval finds the fitting pages for a question.|The model gets only what it needs.|Question in. Search. Best pages out.|Find page 88 of the manual.|Retrieval यानी सवाल के लिए सही page ढूँढना।
+G Grounding||Grounding means that the answer rests on given sources.|Less guessing, and it can be checked.|Give pages. Answer only from them. Show the place.|The sensor stands on page 88.|Grounding यानी जवाब दिए गए source पर टिका हो।
+G Long context|Under 200,000 tokens?|Long context means that all documents fit into the prompt.|No search, no missed page.|Count the tokens. Put them in. Use caching.|A handbook of 200 pages.|Long context यानी सारे documents prompt में।
+G Embedding|Meaning search, Machine stops|An embedding is a list of numbers for the meaning of a text.|Similar meanings lie close together.|Turn texts into numbers. Compare the distance.|stops and standstill are neighbours.|Embedding यानी मतलब के numbers।
+G BM25|Word search, E-417|BM25 is a search for exact words.|Codes and names are found exactly.|Count rare words. Rank the texts.|E-417|BM25 ठीक वही शब्द ढूँढता है।
+G Hybrid search||Hybrid search joins meaning search and word search.|Each one finds what the other misses.|Run both. Join the lists. Remove doubles.|Code and description in one question.|Hybrid search यानी दोनों खोज एक साथ।
+G Chunk|It stops after 3 seconds.|A chunk is a small part of a document.|The search works on chunks.|Cut at good borders. Add some overlap. Test the size.|One section of the manual.|Chunk यानी document का छोटा हिस्सा।
+G Contextual retrieval|Pump P2, safety chapter: it stops ...|Contextual retrieval adds a short explanation to each chunk.|A lonely sentence gets its meaning back.|Claude writes the note. Store note and chunk together.|This is about pump P2.|Contextual retrieval हर chunk में छोटा परिचय जोड़ता है।
+G Reranker|Best 20, 150 candidates|A reranker sorts the hits again with a closer look.|The best pages come to the top.|Take many hits. Score each with the question. Keep the best.|20 of 150.|Reranker hits को दोबारा छाँटता है।
+G Citations|Page 88, line 4|Citations point from the answer to the exact source.|People can check the answer.|Turn them on for the documents. Show the place.|Page 88.|Citations यानी जवाब से source तक का निशान।
+G Structured outputs|JSON output|Structured outputs force an answer into a fixed form.|Code can read it safely.|Give a schema. The answer follows it.|A field name and a field price.|Structured outputs यानी तय ढाँचे में जवाब।
+G Confidence threshold|I do not know|A confidence threshold is the lowest score that a hit needs.|A search always finds something, even rubbish.|Below the line: say that you do not know.|No page about pizza.|Confidence threshold यानी सबसे कम ज़रूरी score।
+Q 3|Users search for part numbers, and the meaning search misses them. What do you add?|BM25 word search|A longer answer|More users|A higher temperature|Exact words are the strength of BM25.
+Q 2|The whole handbook has 120,000 tokens and rarely changes. What is the simplest good solution?|Put it into the prompt with caching|Build a vector database with five services|Fine-tune a model|Ask the users|Below 200,000 tokens no search is needed.
+Q 5|The right page is often on place 40 of the hits. What helps?|A reranker|A smaller font|Fewer documents in the store|A new key|It moves the best pages up.
+Q 6|You turn on citations and a JSON schema together. What happens?|Error 400|Better citations|A faster answer|Nothing special|The two do not work together.
+Q 7|The search always returns something, and the bot answers questions about pizza from the machine manual. What is missing?|A lowest score and the answer "I do not know"|More pages about pizza|A bigger model|More chunks|A bad hit is not a source.
+R 0|Why did Claude guess at first?|It had never seen the manual|It was tired|The code was too long|It was night|It needs the page.
+R 0|What does grounding mean?|Answer from given sources|Turn off the power|A longer prompt|A new model|Facts first.
+R 0|What does retrieval bring?|The fitting page|The bill|A new user|The key|Then Claude can answer.
+R 1|Up to which size can you skip the search?|About 200,000 tokens|200 tokens|20 million tokens|Never|Put it into the prompt.
+R 1|What makes the big prompt cheap?|Caching|A smaller screen|Citations|Voting|The stable part is reused.
+R 1|When do you need retrieval in any case?|When the library is far bigger than the window|When it has 3 pages|When it is in English|Always|Then you must choose pages.
+R 2|"stops" finds "standstill". Which search was it?|Meaning search|Word search|No search|A guess|Similar meaning.
+R 2|"E-417" is found exactly. Which search is best?|Word search|Meaning search|Voting|Streaming|Codes have no meaning to compare.
+R 2|What is hybrid?|Both searches together|Half a page|A car|Two models vote|The lists are joined.
+R 3|What is wrong with "It stops after 3 seconds"?|Nobody knows what "it" is|It is too long|It is a lie|It has a number|The chunk lost its context.
+R 3|How do you repair it?|Add a short note about machine and chapter|Delete it|Translate it|Make it bold|This is contextual retrieval.
+R 3|How do you find the best chunk size?|Test it with real questions|Take 1 word|Take the whole book|Roll a dice|It depends on your documents.
+R 4|What does a reranker compare?|Each hit with the question|Two users|Prices|Colors|A closer look.
+R 4|What is the cost of reranking?|Some more time and money|Nothing|A lost page|A new window|Measure if it is worth it.
+R 4|How many good chunks worked better in the study?|20 instead of 5|5 instead of 20|1|1,000|More good material helped.
+R 5|What do citations give the user?|A way to check|A discount|A password|A joke|The exact place.
+R 5|You need citations and a fixed form. What can you do?|Ask for simple lines and read them with code|Turn on both|Give up|Use two keys|Citations work with normal text.
+R 5|A citation points to page 88. Is the answer surely right?|Check if page 88 really says it and fits the question|Yes, always|No, never|Only in English|The page can be the wrong one.
+R 6|Which search found the page at night?|The word search|The phone|The user|Nobody|It was a code.
+R 6|What should the bot say about pizza?|I do not know|A recipe|The sensor|Error 529|No page fits.
+R 6|What do you measure?|How often the right page is among the hits|The length of the night|The price of pizza|Nothing|Measure search and answer separately.
+C "The bot invents steps"|The right page was not found, but the bot answered anyway.|Set a lowest score and let it say "I do not know". Log these questions.|Fewer wrong repairs, and a list of missing pages.
+C Part numbers are never found|Only meaning search was used.|Add BM25 and join both result lists.|Part numbers are found on the first place.
+C Old rules in the answer|The library held three versions of the same rule.|Store date and version, search only valid documents, and delete old ones.|One question, one valid rule.
+C Nobody trusts the answers|There was no source.|Turn on citations and open the page with one click.|Users check once or twice and then trust it.
+
+@ cd-17-traces | Observability | Traces and Telemetry | Follow one order through the whole kitchen. | MON, CDI, RTN, GUI
+N us:User:person@A, app:Agent app:laptop@B, llm:Claude call:robot@C, tool:Tool call:gear@D, tr:Trace:i:timeline@F, met:Metrics:i:chart-bar@G, log:Logs:document@H, priv:Privacy filter:i:mask@E
+F The exam guide lists traces, token and cost metrics, cache diagnostics, structured logs and content capture under privacy rules.
+F The usage of a response shows input tokens, output tokens and cache tokens.
+F Claude Code can export metrics and events with OpenTelemetry.
+F With zero data retention, prompts and responses are not stored after the response. Some features, such as the Batch API, are not covered.
+F Every API response has a request ID that support can look up.
+S what | Where Did 14 Seconds Go?
+L +us,app,llm,tool; >us,app; >app,llm; >llm,app; >app,tool; >tool,app; >app,us,After 14 seconds; !us; %us,clock-hour-4,spin || A user complains: the answer took fourteen seconds. The app says only: finished. Where was the time lost? || User शिकायत करता है: जवाब में चौदह सेकंड लगे। App सिर्फ़ कहता है: finished। समय कहाँ गया? || - || Observability
+L ~us; +tr; >app,tr,Start and end of each step; =tr; %tr,timeline,pulse || A trace is like a GPS for one order. It shows every step with its start, its end and its result. || Trace एक order का GPS है। वह हर कदम को शुरू, अंत और नतीजे के साथ दिखाता है। || - || Trace
+S why | Agents Take a New Way Each Time
+L >app,llm; >llm,app; >app,tool; >tool,app; >app,llm; %app,route,shake || Normal software always takes the same way. An agent does not. Without a trace, you cannot say why it did something. || साधारण software हमेशा एक ही रास्ता लेता है। Agent नहीं। Trace के बिना आप नहीं बता सकते कि उसने ऐसा क्यों किया। || - || Trace
+S how | Step 1: One Trace, Many Spans
+L >llm,tr,2 s; >tool,tr,11 s; !tool; %tool,hourglass,flip; "tr,Span: search, 11 s || Every step is a span: one Claude call, one tool call. Now it is clear: the search tool needed eleven seconds. || हर कदम एक span है: एक Claude call, एक tool call। अब साफ़ है: search tool ने ग्यारह सेकंड लिए। || - || Span
+S how | Step 2: Write the Right Facts
+L ~tool; +log; >app,log,model, version, tokens; =log; %app,tags,pulse || Each span needs facts: model, prompt version, tokens, stop reason, request ID and the error, if there was one. || हर span में तथ्य चाहिए: model, prompt version, tokens, stop reason, request ID, और अगर error था तो वह भी। || - || Structured log, Request ID
+S how | Step 3: Numbers Over All Orders
+L ~log; +met; >tr,met; >log,met; =met; %met,chart-bar,pulse; "met,Cost per task || Metrics add up many traces: time, cost, errors, cache hits. The most useful number is the cost of one finished task. || Metrics बहुत सारे traces को जोड़ते हैं: समय, खर्च, errors, cache hits। सबसे काम का number है एक पूरे हुए काम का खर्च। || - || Metric, Cost per task
+S how | Step 4: Protect the People
+L ~met; +priv; >app,priv,Name, phone; >priv,log,[NAME]; =priv; %priv,mask,pulse || Prompts can hold private data. So mask it before you store it, keep it for a short time, and limit who can read it. || Prompts में private data हो सकता है। इसलिए store करने से पहले उसे छिपाइए, कम समय रखिए, और तय कीजिए कि कौन पढ़ सकता है। || - || Content capture
+L ~priv; "log,Zero data retention?; %app,shield-lock,pulse || Exam trap: with zero data retention, check every feature. The Batch API, for example, is not covered. || Exam trap: zero data retention हो, तो हर feature जाँचिए। जैसे Batch API उसमें शामिल नहीं है। || 3 || Zero data retention
+S example | The Expensive Tuesday
+L >met,app,Cost x 3; !met; %app,trending-up,shake,bad; >app,tr || On Tuesday the cost is three times higher. The metric gives the alarm, but not the reason. || मंगलवार को खर्च तीन गुना है। Metric alarm देता है, पर वजह नहीं बताता। || - || Metric
+L ~met; >tr,app,Cache read = 0; =tr; %app,bulb,pulse,good || One trace shows it: the cache read tokens are zero. A new prompt version has a date in the first line. || एक trace सब दिखा देता है: cache read tokens शून्य हैं। नए prompt version की पहली line में तारीख है। || - || Trace, Span
+S recap | See What Happens
+L ~tr; P OBSERVABILITY/Trace | one order, all steps/Span | one step/Log | facts of the step/Metric | sum of many/Must have | version, tokens, request ID/Privacy | mask, keep short/= Metric says that, trace says why || The metric tells you that something is wrong. The trace tells you why. You need both. || Metric बताता है कि कुछ गड़बड़ है। Trace बताता है कि क्यों। दोनों चाहिए। || - || Metric, Trace
+U what|Observability means that you can see from outside what happens inside.
+U why|Agents take a different way each time, so a simple log is not enough.
+U how|Open a trace for each task.|Record every call as a span.|Write model, versions, tokens, stop reason, request ID.|Mask private data.
+U example|Slow answer: one span shows the slow tool.|High cost: cache read tokens fell to zero.|Wrong answer: the trace shows the wrong page.|Support case: the request ID finds the call.
+G Observability||Observability means to understand the inside from the signals outside.|You cannot repair what you cannot see.|Traces, logs, metrics.|The dashboard of a car.|Observability यानी बाहर के signals से अंदर समझना।
+G Trace|Start and end of each step|A trace shows one task from start to end.|It explains why something happened.|Open it at the start. Add each step. Close it at the end.|The way of one parcel.|Trace एक काम को शुरू से अंत तक दिखाता है।
+G Span|Span: search, 11 s|A span is one step inside a trace.|You see time and result of each step.|Name, start, end, facts.|One tool call.|Span यानी trace का एक कदम।
+G Structured log|model, version, tokens|A structured log writes facts in fixed fields.|Machines can search it.|Field and value, not a long sentence.|tokens: 1200|Structured log यानी तय fields में तथ्य।
+G Request ID|ID|The request ID names one API call.|Support can find it.|Read it from the response. Store it in the span.|req_...|Request ID एक API call का नाम है।
+G Metric|Cost x 3|A metric is a number over many events.|It shows trends and starts alarms.|Count or add up. Show per hour.|Errors per minute.|Metric यानी बहुत सारी घटनाओं का number।
+G Cost per task||Cost per task is the money for one finished job.|Cheap calls can still make an expensive task.|Add all calls of one trace. Divide by finished tasks.|3 rupees per solved ticket.|Cost per task यानी एक पूरे काम का खर्च।
+G Content capture|[NAME]|Content capture means to store prompts and answers.|It helps in debugging, but holds private data.|Mask. Limit the time. Limit the readers.|[NAME] instead of Ravi.|Content capture यानी prompts और जवाब store करना।
+G Zero data retention|Zero data retention?, ZDR|Zero data retention means that content is not stored after the response.|Some companies need it by contract.|It is set up for the organization. Check every feature.|Batch and Files are not covered.|ZDR यानी जवाब के बाद content store नहीं होता।
+Q 2|The metric shows a slow Monday. How do you find the reason?|Open some slow traces and compare the spans|Look at the metric longer|Restart all|Ask the users to be patient|The trace shows which step was slow.
+Q 3|Which fact is NOT useful in a span?|The favourite color of the user|The prompt version|The stop reason|The number of tokens|Write what explains the behaviour.
+Q 4|Two versions cost the same per call, but one needs twice as many calls. Which metric shows it?|Cost per finished task|Cost per call|Number of users|Size of the log|Add up all calls of a task.
+Q 6|A hospital has zero data retention and wants to use the Batch API. What do you say?|Check first, the Batch API is not covered|No problem|Batch is always safe|Turn off the logs|Not each feature is eligible.
+Q 5|Debugging needs prompts, but they hold phone numbers. What is the best way?|Mask them, store for a short time, limit access|Store everything forever|Store nothing at all|Send them by email|Help for debugging and protection for people.
+R 0|What did the app say?|Only: finished|The slow step|The cost|The model|That is not enough.
+R 0|What is a trace like?|A GPS for one order|A map of the city|A password|A photo|It shows the whole way.
+R 0|How many tasks does one trace show?|1|All|0|100|One task, all steps.
+R 1|Why are agents hard to follow?|They take another way each time|They are silent|They are old|They have no tools|The model decides.
+R 1|What question does a trace answer?|Why did it do this?|Who is the president?|What is the weather?|How old is it?|You see the steps and results.
+R 1|Can you debug an agent by the last answer only?|No, you need the steps|Yes, always|Yes, on Mondays|Only short ones|The mistake may be far before.
+R 2|What is a span?|One step with start and end|A bridge|A user|A bill|For example one tool call.
+R 2|Which span was slow?|The search tool|The Claude call|The user|The log|11 seconds.
+R 2|What do you improve first?|The slowest part|The fastest part|The logo|Nothing|There is the most to win.
+R 3|Why store the prompt version?|To know which text was used|To make it longer|To save tokens|For fun|Then you can repeat the case.
+R 3|Why fixed fields and not free text?|You can search and count them|They look nicer|They are shorter to say|No reason|Machines read fields.
+R 3|What does support need?|The request ID|Your password|A photo|The logo|It finds the call.
+R 4|What is a metric?|A number over many events|One single step|A story|A tool|Good for trends.
+R 4|Which one is a metric?|Errors per hour|The text of one answer|The name of a user|One span|It adds up events.
+R 4|Average time is fine, but some users suffer. What do you look at?|The slowest 5 percent|The fastest ones|Only the average|The weather|An average hides bad cases.
+R 5|When do you mask private data?|Before you store it|After a leak|Never|Once a year|Then it is never in the log.
+R 5|What is a good rule for the time?|Keep content only as long as needed|Keep it forever|Delete after one second|Print it|Less data, less risk.
+R 5|Who should read captured prompts?|Few people with a reason|Everyone|Nobody ever|The public|Limit the access.
+R 6|What gave the alarm on Tuesday?|The metric|The trace|The user|The tool|Cost three times higher.
+R 6|What gave the reason?|One trace|The logo|The weather|A guess|Cache read was zero.
+R 6|How do you stop it from coming back?|An alarm on the cache hit rate|A new logo|No more releases|A longer prompt|Next time you see it in minutes.
+C "It is slow sometimes"|Nobody knew which part was slow, because only the total time was stored.|Record each model call and each tool call as a span.|The slow search is found in five minutes.
+C A leak in the logs|Full prompts with names and numbers were stored for two years.|Mask before storing, keep 30 days, and give access only to the on-call team.|Debugging still works, and the risk is small.
+C Bad answers cannot be repeated|The team did not know which prompt and model were used.|Write model, prompt version and tool version into each trace.|Any case can be played again.
+C The cost report comes once a month|A bug burned money for three weeks.|Show cost per task every hour with an alarm.|The bug is found on the same day.
+
+@ cd-18-slo | Observability | SLIs, SLOs, Alerts and Drift | Know when to worry, and when to sleep. | SLO, SRE, GUI
+N us:Users:person@A, svc:AI service:laptop@B, sli:SLI:i:gauge@C, bud:Error budget:i:coins@F, al:Alarm:i:bell-ringing@D, mod:Model update:i:versions@E, gold:Golden set:i:list-check@G
+F An SLO is a target in percent. The error budget is 100 percent minus the SLO.
+F With an SLO of 99.9 percent, the budget is 0.1 percent of all requests.
+F Burn rate says how fast the service uses its error budget. A burn rate of 1 uses the whole budget exactly in the period.
+F An alert on every small error has low precision: it fires on events that do not threaten the SLO.
+F Postmortems should be blameless and look at process and technology, not at people.
+F The exam guide lists SLIs, SLOs, alerting and drift after model updates.
+S what | How Good Is Good Enough?
+L +us,svc; >us,svc; >svc,us; %svc,heartbeat,pulse || Is your AI service healthy? The boss says yes, one user says no. You need a number that both accept. || आपकी AI service ठीक है? Boss कहता है हाँ, एक user कहता है नहीं। ऐसा number चाहिए जिसे दोनों मानें। || - || SLI
+L +sli; >svc,sli,99.2 percent good; %sli,gauge,shake; =sli; "sli,Target: 99 || The SLI is what you measure: the share of good answers. The SLO is the target for it. || SLI वह है जो आप नापते हैं: अच्छे जवाबों का हिस्सा। SLO उसका target है। || - || SLI, SLO
+S why | 100 Percent Is the Wrong Goal
+L ~sli; +bud; >sli,bud,The rest; =bud; %bud,coins,pulse || Nobody reaches 100 percent. The difference to your target is a budget for errors. You may spend it on new things. || 100 percent तक कोई नहीं पहुँचता। Target से जो फर्क है, वह errors का budget है। इसे आप नई चीज़ों पर खर्च कर सकते हैं। || 0 || Error budget
+S how | Step 1: Choose SLIs for an AI
+L ~bud; %sli,adjustments,shake; "sli,Fast, correct, safe || For an AI, an answer with status 200 is not enough. Measure also: is it correct, is it safe, is it fast, what does it cost? || AI के लिए status 200 काफ़ी नहीं है। यह भी नापिए: सही है? सुरक्षित है? तेज़ है? कितना खर्च हुआ? || - || SLI
+S how | Step 2: Wake People Only for Real Danger
+L +al; >sli,al,One error!; >sli,al,One error!; !al; #al; %al,bell-ringing,shake,bad || An alarm for each small error is a mistake. After a week, nobody listens any more. || हर छोटी गलती पर alarm लगाना गलती है। एक हफ़्ते बाद कोई ध्यान नहीं देता। || 3 || Alert fatigue
+L ~al; >bud,al,Burning fast; =al; %bud,flame,shake || Better: look how fast the budget burns. If it would be empty tomorrow, wake somebody. If it lasts a month, write a ticket. || बेहतर: देखिए budget कितनी तेज़ी से जल रहा है। कल तक खत्म होने वाला हो, तो किसी को जगाइए। महीने भर चलेगा, तो ticket लिखिए। || - || Burn rate
+S how | Step 3: What Does the Budget Decide?
+L ~al; "svc,Budget empty: only repairs; !bud; %svc,hand-stop,pulse,bad || When the budget is empty, new features stop, and the team repairs. That is a rule, not a quarrel. || Budget खाली हो जाए, तो नए features बंद, और team सिर्फ़ मरम्मत करती है। यह नियम है, झगड़ा नहीं। || - || Error budget
+S how | Step 4: Drift After a Model Update
+L ~bud; +mod; >mod,svc,New model; %svc,arrows-diff,shake; !svc; "svc,No error, other style || A new model version can answer differently without one single error. This slow or sudden change is called drift. || नया model version बिना किसी error के अलग जवाब दे सकता है। इस धीमे या अचानक बदलाव को drift कहते हैं। || - || Drift
+L ~svc; +gold; >gold,svc,Same 200 questions; >svc,gold; =gold; %gold,list-check,pulse || So ask the same test questions every night, and pin the model version. Then you see the drift before your users do. || इसलिए हर रात वही test सवाल पूछिए, और model version तय रखिए। तब drift users से पहले आपको दिखता है। || - || Golden set, Pinned version
+S example | A Quiet Night
+L >svc,sli,2 errors; >sli,bud,Tiny; =bud,svc; %al,moon,pulse || At night there are two errors. The budget hardly moves, so nobody is woken. In the morning there is a ticket. || रात में दो errors आते हैं। Budget लगभग नहीं हिलता, इसलिए किसी को नहीं जगाया जाता। सुबह एक ticket मिलता है। || - || Burn rate
+L ~bud,svc; >mod,svc,Update; >gold,al,Quality 94 to 81; !svc,al; %al,phone-call,shake,bad || One week later an update comes. The golden set falls from ninety-four to eighty-one. Now the phone rings, and for a good reason. || एक हफ़्ते बाद update आता है। Golden set चौरानवे से इक्यासी पर गिरता है। अब phone बजता है, और सही वजह से। || - || Drift, Golden set
+S recap | Numbers That Help
+L ~svc,al; P SLO/SLI | what you measure/SLO | the target/Error budget | 100 minus SLO/Burn rate | how fast it goes/Fast burn | wake somebody/Slow burn | ticket/= Watch quality, not only errors || Measure what users feel, alarm on the burn rate, and test every night for drift. || वही नापिए जो users महसूस करते हैं, alarm burn rate पर लगाइए, और drift के लिए हर रात test कीजिए। || - || SLO, Burn rate
+U what|An SLI is a measurement, an SLO is its target.
+U why|Without a target, every error is a quarrel or nothing is.
+U how|Choose what users feel.|Set a target below 100 percent.|Alarm on the burn rate.|Run a golden set every night.
+U example|99 percent of answers in less than 5 seconds.|95 percent of sampled answers are correct.|Less than 0.1 percent unsafe answers.|Cost per solved ticket below 4 rupees.
+G SLI|99.2 percent good, Fast, correct, safe|An SLI is a number that shows how good the service is.|It should show what users feel.|Good events divided by all events.|Correct answers of 100.|SLI यानी service कितनी अच्छी है, इसका number।
+G SLO|Target: 99|An SLO is the target for an SLI.|The team knows when to act.|SLI, target, time span.|99 percent in 30 days.|SLO यानी SLI का target।
+G Error budget|The rest, Tiny|The error budget is the number of errors that you can accept.|It allows changes without fear.|100 percent minus the SLO.|1 of 100 may fail.|Error budget यानी कितनी गलतियाँ चल सकती हैं।
+G Alert fatigue|One error!|Alert fatigue means that people ignore alarms because there are too many.|Then the real one is missed.|Fewer alarms. Each needs an action.|The boy who cried wolf.|Alert fatigue यानी ज़्यादा alarms से ध्यान खत्म होना।
+G Burn rate|Burning fast|The burn rate says how fast the error budget is used up.|It separates danger from noise.|High and fast: wake somebody. Low: write a ticket.|The fuel gauge falls quickly.|Burn rate यानी budget कितनी तेज़ी से खत्म हो रहा है।
+G Drift|No error, other style|Drift is a change in quality over time.|There is no error message for it.|Same questions every night. Compare.|Answers get longer after an update.|Drift यानी समय के साथ quality बदलना।
+G Golden set|Same 200 questions, Quality 94 to 81|A golden set is a fixed list of test questions with good answers.|You can compare yesterday and today.|Run it. Score it. Compare.|200 real questions.|Golden set यानी test सवालों की पक्की list।
+G Pinned version||A pinned version is a fixed model version.|Nothing changes behind your back.|Name the exact version. Test before you change it.|Not "latest".|Pinned version यानी तय किया हुआ model version।
+Q 3|The on-call person gets 80 alarms a night, and none needs an action. What do you change?|Alarm on the burn rate of the error budget|More people for the phone|A louder alarm|Alarms only by day|Only real danger should wake somebody.
+Q 5|After a model update there are no errors, but customers complain about the style. What was missing?|A quality check with a golden set before and after|A higher rate limit|A faster server|A new key|Drift has no error code.
+Q 2|Which SLI fits an AI assistant best?|Share of sampled answers that are correct and safe|Number of servers|Lines of code|Size of the logo|It shows what users feel.
+Q 4|The error budget of the month is used up on day 12. What does the rule say?|Stop new features and work on stability|Raise the SLO|Ignore it|Hide the metric|The budget decides.
+Q 1|The SLO is 99 percent. How big is the error budget?|1 percent|99 percent|10 percent|0 percent|100 minus 99.
+R 0|What is an SLI?|A measured number|A promise with money|A person|A tool|For example the share of good answers.
+R 0|What is an SLO?|The target for the number|The number of today|A log|A model|Measured value against target.
+R 0|The SLI is 99.2, the target is 99. What is true?|The target is reached|The target is missed|The service is down|Nothing|99.2 is above 99.
+R 1|Why not 100 percent?|It is not reachable and blocks every change|It is too easy|It is forbidden|It is a bad number|You need some room.
+R 1|What can you do with the budget?|Try new things|Buy lunch|Nothing|Delete tests|That is its purpose.
+R 1|What does a full budget at the end of the month show?|You could take a bit more risk|The team was lazy|The service was down|An error|There was room for changes.
+R 2|Status 200, but a wrong answer. What does a classic error rate show?|Nothing|A big problem|A warning|A refusal|So measure quality too.
+R 2|Which four things matter?|Correct, safe, fast, affordable|Big, blue, new, loud|Old, slow, long, red|Up, down, left, right|Users feel all of them.
+R 2|How do you measure correctness in production?|Check samples|Check nothing|Ask the model if it is right|Count the words|A share of answers is enough.
+R 3|What is alert fatigue?|People ignore alarms|The alarm is broken|People sleep well|The bell is tired|Too many false ones.
+R 3|The budget would be empty tomorrow. What do you do?|Wake somebody|Write a ticket for next month|Nothing|Raise the budget|Fast burn is danger.
+R 3|Which alarm is good?|One that needs an action|One for each click|One without a text|One that nobody owns|Otherwise it is noise.
+R 4|What happens when the budget is empty?|Only repairs|More features|A party|A new SLO at once|The rule protects the users.
+R 4|Who agrees on the rule?|Product and engineering together|Only the intern|Nobody|The model|Before the trouble starts.
+R 4|Why is a rule better than a discussion?|It works also in stress|It is longer|It is funny|It costs more|All know what to do.
+R 5|What is drift?|A change in quality without an error|A type of cache|A queue|A refusal|Hard to see without tests.
+R 5|What does pinning a version do?|The model does not change by itself|It makes it faster|It saves the key|It hides errors|You choose the moment.
+R 5|How often do you run the golden set?|Every night and at every change|Once|Never|Only after complaints|Then you see drift early.
+R 6|Why was nobody woken for two errors?|The budget hardly moved|The phone was broken|They were asleep|It was forbidden|A ticket is enough.
+R 6|What did the golden set show?|Quality fell from 94 to 81|All was fine|The price|A new user|A clear drop after the update.
+R 6|What is the first action now?|Go back to the old model version|Write a poem|Wake all users|Delete the golden set|First stop the damage.
+C 80 alarms every night|Each single 429 rang the phone.|Two alarms only: fast burn wakes a person, slow burn writes a ticket.|The phone rings twice a month, and it matters.
+C Everything is green, users are angry|Only uptime was measured.|Check 1 percent of the answers for correctness, and show it next to uptime.|The dashboard now agrees with the users.
+C The silent change|The team used the newest model automatically.|Pin the version, run the golden set, then change on purpose.|No surprise on a Monday morning.
+
+@ cd-19-cohorts | Observability | Reading Thousands of Traces | Find the pattern in a mountain of failures. | MUL, GUI
+N tr:All traces:books@A, smp:Sampling:i:filter@B, tag:Label:i:tags@C, c1:Group 1:box@F, c2:Group 2:box@G, c3:Group 3:box@H, ana:Engineer:person@D, fix:New test:i:test-pipe@E
+F The exam guide lists sampling, failure cohorts and trace analysis at scale.
+F Decision patterns can be watched without reading single conversations, to protect privacy.
+F Full tracing of the production system helped to find out why agents failed.
+S what | Too Many to Read
+L +tr,ana; >tr,ana; >tr,ana; >tr,ana; !ana; %ana,mood-sad,shake,bad || Ten thousand traces a day. No person can read them all. And a single bad one tells you nothing about the rest. || दिन के दस हज़ार traces। कोई इंसान सब नहीं पढ़ सकता। और एक खराब trace बाकी के बारे में कुछ नहीं बताता। || - || Trace analysis
+S why | One Story Is Not a Pattern
+L ~ana; %ana,speakerphone,shake; "ana,The boss saw ONE bad answer || Often a team repairs what was complained about most loudly. The most common problem stays hidden. || अक्सर team वही ठीक करती है जिसकी शिकायत सबसे ज़ोर से हुई। सबसे आम समस्या छिपी रहती है। || - || Failure cohort
+S how | Step 1: Take a Good Sample
+L +smp; >tr,smp; >smp,ana,200 traces; =smp; %smp,filter,shake || Take a sample. A random part shows the normal day. || एक sample लीजिए। Random हिस्सा सामान्य दिन दिखाता है। || - || Random sample
+L >tr,smp,All errors; >tr,smp,Slow ones; >tr,smp,Thumbs down; %smp,zoom-exclamation,pulse || And add the interesting ones on purpose: errors, very slow runs, thumbs down. But keep the two parts separate. || और दिलचस्प traces जानबूझकर जोड़िए: errors, बहुत धीमे runs, thumbs down। लेकिन दोनों हिस्सों को अलग रखिए। || - || Targeted sample
+S how | Step 2: Write Down What Went Wrong
+L ~smp; +tag; >smp,tag; %tag,tags,pulse; =tag; "tag,Wrong page found || Read a few dozen by hand and write one short label for the first mistake in each. The first one, not the last. || कुछ दर्जन traces खुद पढ़िए, और हर एक की पहली गलती के लिए एक छोटा label लिखिए। पहली, आखिरी नहीं। || - || Failure label
+S how | Step 3: Build Groups
+L ~tag; +c1,c2,c3; >tag,c1,Wrong page: 61; >tag,c2,Wrong tool: 24; >tag,c3,Too long: 15; !c1; #c1 || Now put equal labels together. Such a group is called a cohort. Sixty-one of a hundred failures have the same root. || अब एक जैसे labels साथ रखिए। ऐसे समूह को cohort कहते हैं। सौ में से इकसठ failures की जड़ एक ही है। || - || Failure cohort
+L %ana,target,pulse; >c1,ana,Start here; =ana || So the work has an order: first the biggest and most harmful group, then the next one. || अब काम का क्रम साफ़ है: पहले सबसे बड़ा और सबसे नुकसान करने वाला समूह, फिर अगला। || - || Prioritise
+S how | Step 4: What Do They Have in Common?
+L ~ana; %c1,zoom-check,pulse; "c1,All: German questions; !c1 || Compare the group with the good runs. Which version, which tool, which language? Here, all are questions in German. || इस समूह की तुलना अच्छे runs से कीजिए। कौन सा version, कौन सा tool, कौन सी भाषा? यहाँ सब सवाल German में हैं। || - || Slice
+S how | Step 5: Let Claude Help, but Check It
+L ~c1; %tag,robot,pulse; >tr,tag,The other 9,800; =tag; "tag,Claude labels, you check 50 || When the labels are clear, Claude can sort the rest. Check fifty of them by hand, so that you can trust the numbers. || Labels साफ़ हो जाएँ, तो बाकी traces Claude छाँट सकता है। उनमें से पचास खुद जाँचिए, ताकि numbers पर भरोसा हो। || - || Automatic labelling
+S example | From Failure to Test
+L ~tag; +fix; >c1,fix,20 cases; >fix,ana,Now always tested; =fix,ana; %fix,test-pipe,pulse || The team adds a German word search. Twenty cases of the group become tests, so this failure cannot come back unseen. || Team German word search जोड़ती है। इस समूह के बीस cases tests बन जाते हैं, इसलिए यह गलती चुपके से वापस नहीं आ सकती। || - || Regression test
+S recap | From Mountain to Plan
+L ~fix,ana; P TRACE ANALYSIS/Sample | random + targeted/Label | the first mistake/Cohort | same root/Slice | what is common?/Order | big and harmful first/Finish | cases become tests/= Count before you repair || Sample, label, group, compare, repair, test. Count before you repair. || Sample, label, समूह, तुलना, मरम्मत, test। ठीक करने से पहले गिनिए। || - || Failure cohort, Slice
+U what|Trace analysis at scale finds patterns in many runs.
+U why|The loudest complaint is not always the biggest problem.
+U how|Take a random and a targeted sample.|Label the first mistake.|Group equal roots and count.|Turn cases into tests.
+U example|61 of 100: wrong page for German questions.|Thumbs down after version 14 only.|All slow runs use the same tool.|Refusals only in one country.
+G Trace analysis||Trace analysis reads many traces to find causes.|One trace is a story, many are a pattern.|Sample. Label. Group. Compare.|10,000 runs of a day.|Trace analysis यानी बहुत सारे traces से वजह ढूँढना।
+G Random sample|200 traces|A random sample is chosen by chance.|It shows how often something really happens.|Take 200 by chance. Count.|Every fiftieth run.|Random sample यानी बिना चुने लिया गया हिस्सा।
+G Targeted sample|All errors, Slow ones, Thumbs down|A targeted sample takes the interesting cases on purpose.|You see failures faster.|Errors, slow runs, bad feedback.|All thumbs down of the week.|Targeted sample यानी जानबूझकर चुने cases।
+G Failure label|Wrong page found, Label|A failure label names the first mistake in a few words.|Equal names can be counted.|Read. Find the first wrong step. Write it.|Wrong page found.|Failure label यानी पहली गलती का छोटा नाम।
+G Failure cohort|Cohort|A failure cohort is a group of failures with the same root.|One repair helps all of them.|Group by label. Count. Sort.|61 cases with the wrong page.|Failure cohort यानी एक ही जड़ वाली गलतियों का समूह।
+G Prioritise|Start here|To prioritise means to choose what comes first.|Time is limited.|How often, and how harmful?|61 before 15.|Prioritise यानी तय करना कि पहले क्या।
+G Slice|All: German questions|A slice is a part of the data with one common property.|Problems often sit in one slice.|Compare by version, tool, language, customer.|Only German questions fail.|Slice यानी एक समान गुण वाला हिस्सा।
+G Automatic labelling|Claude labels, you check 50|Automatic labelling lets a model sort the traces.|Thousands in minutes.|Clear labels. Let it sort. Check a part by hand.|9,800 traces over night.|Automatic labelling यानी model से छँटवाना।
+G Regression test|Now always tested|A regression test makes sure that an old failure does not come back.|Repairs can be lost with the next change.|Take the real case. Write the expected result. Run it always.|20 German questions.|Regression test यानी पुरानी गलती वापस न आए, इसका test।
+Q 3|A run has five mistakes in a row. Which one do you label?|The first one|The last one|The longest one|None|The others often follow from the first.
+Q 2|You read only runs with thumbs down. Which question can you NOT answer?|How often this failure happens overall|What went wrong in these runs|Which tool was used|Which version ran|For this you need a random sample.
+Q 5|61 of 100 failures are questions in German. What do you call this view?|A slice|A backoff|A cache|A quota|One property that all share.
+Q 6|Claude labelled 9,800 traces. What do you do before you use the numbers?|Check a part of them by hand|Publish them|Delete them|Ask Claude if it is sure|Trust needs a check.
+Q 4|Group A has 60 harmless style mistakes, group B has 9 wrong payments. What comes first?|Group B, because the harm is bigger|Group A, always|Neither|The older group|Look at number and harm.
+R 0|How many traces were there in a day?|10,000|10|100|1|Too many to read.
+R 0|What does one bad trace prove?|Only that it can happen|That all are bad|Nothing at all|That the model is broken|How often is another question.
+R 0|What is the goal of the analysis?|Find patterns|Read all|Save paper|Blame someone|One repair for many cases.
+R 1|What do teams often repair first?|The loudest complaint|The biggest group|Nothing|The oldest bug|That can be the wrong one.
+R 1|What protects you from this?|Counting|Shouting|Guessing|A new logo|Numbers instead of volume.
+R 1|The boss shows one bad answer. What do you do?|Check how often it happens|Change all prompts|Ignore him|Restart|Then decide.
+R 2|What does a random sample show?|The normal day|Only errors|Only Mondays|The future|It is chosen by chance.
+R 2|What belongs into a targeted sample?|Errors and thumbs down|Only good runs|Only short names|Nothing|Interesting on purpose.
+R 2|Why keep both separate?|Otherwise the numbers are wrong|It looks better|To save space|No reason|The targeted part has too many errors.
+R 3|Who writes the first labels?|A person who reads traces|The printer|Nobody|The customer|You must understand the failures.
+R 3|What is a good label?|Wrong page found|Bad|Hmm|Error 7 of 9 in file x|Short and clear.
+R 3|How many do you read at the start?|A few dozen|All 10,000|1|None|Until no new kinds appear.
+R 4|What is a cohort here?|Failures with the same root|A team|A model|A price|One repair for all.
+R 4|61, 24 and 15. Where do you begin, if the harm is equal?|61|15|24|With all three|The biggest group.
+R 4|What do you need besides the number?|How harmful it is|The color|The name of the boss|The day of the week|Both decide the order.
+R 5|What do you compare the bad group with?|With good runs|With last year|With nothing|With other companies|The difference shows the reason.
+R 5|Which property do you look at?|Version, tool, language|Shoe size|Weather|Font|These often explain it.
+R 5|All bad runs use prompt 14. What do you think?|Prompt 14 is probably the reason|It is chance|The users are wrong|The API is down|Compare with prompt 13.
+R 6|When can Claude label the rest?|When the labels are clear|Before you read anything|Never|Only on Sundays|First understand, then automate.
+R 6|How many do you check by hand?|A part, for example 50|All|0|1|Enough to trust it.
+R 6|Your check finds 20 of 50 wrong labels. What now?|Make the labels clearer and try again|Use the numbers|Give up|Hide it|The labels are not good enough yet.
+R 7|What became of the 20 cases?|Tests|Nothing|A poster|A bill|They run at each change.
+R 7|Why is that important?|The failure cannot come back unseen|It looks good|It is cheaper to print|It is a law|This is a regression test.
+R 7|How do you prove that the repair helped?|The group is smaller in the next sample|The boss is happy|The code is longer|The logo is new|Measure again.
+C The wrong repair|The team changed the tone for three weeks, because one customer complained. 60 percent of the failures were wrong pages.|Label 100 failures, count them, and start with the biggest group.|One change removes more than half of the failures.
+C "The AI got worse"|Nobody could say where. The average fell only a little.|Slice by language, version and customer.|Only German questions after version 14 were bad.
+C The same bug three times|It was repaired by hand, but no test was written.|Each cohort leaves at least ten test cases.|The bug is caught before the release.

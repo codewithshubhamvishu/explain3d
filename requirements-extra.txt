@@ -1,0 +1,9 @@
+chromadb==1.5.9
+redis==8.2.1
+pypdf==7.4.2
+openpyxl==3.1.5
+ddgs==9.16.1
+youtube-transcript-api==1.2.6
+sherpa-onnx==1.13.8
+sherpa-onnx-core==1.13.8
+onnxruntime

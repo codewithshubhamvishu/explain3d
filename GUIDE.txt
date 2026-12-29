@@ -1,0 +1,49 @@
+EXPLAIN3D 3.3
+
+START
+1. Double-click start.bat. The first time it installs everything by itself (about 900 MB).
+2. The page opens in the browser: http://127.0.0.1:8799
+Use Chrome or Edge if you want to say "Wait".
+
+THE COURSE
+The start page has 31 videos. Week 1 has one video for each of the 18 playlist lessons, one for the Google course, six for the LinkedIn path and one overview.
+"Make the missing previews" makes them one after the other. The list survives when you close the app or the computer restarts: it goes on from the same place.
+Every video has two sound tracks, English and Hindi, and two speakers. In the app you switch at the top. In VLC: Audio, Audio track.
+
+THE SECOND COURSE: AGENTIC AI AND MULTI-AGENT SYSTEMS
+10 lessons. Each one follows one real question through one fixed 3D stage, step by step. The film stops after every step. Press "Next" to go on, or untick "Stop after each step".
+After each lesson: "Assessment", 5 questions, 80% to pass. A wrong answer shows the step to watch again.
+"Run the real agent team" starts the team that the lessons show: LangGraph (MIT licence), MCP, SQLite, Redis and your free AI model.
+  you > supervisor > up to 3 researchers at the same time > writer > checker (at most 2 corrections) > your approval > file in Explain3D_data\agents
+The first start installs LangGraph into its own folder (about 10 MB). The times and numbers in the lessons come from real runs on 26 December 2026.
+
+OFFICIAL DOCUMENTS (the knowledge base)
+The app stores the public documents of Anthropic, OpenAI and Google Gemini on this computer and updates them every 7 days (Settings, Update now).
+  llms.txt list of each vendor > pages > chunks at chapters > SQLite file + Chroma vector database (Explain3D_data\knowledge)
+  question > Redis > Chroma vectors + full-text search > ranked together > AI answer with links to the official pages
+It is an MCP server. Other programs can use it while Explain3D is open: http://127.0.0.1:8798/mcp
+Claude Desktop: Settings, Developer, Edit Config, then add (with your own Windows user name and folder):
+  {"mcpServers": {"official-ai-docs": {"command": "C:\\Users\\<name>\\AppData\\Local\\Explain3D\\env\\Scripts\\python.exe", "args": ["<folder of this app>\\kb.py", "--stdio"]}}}
+
+WHILE YOU WATCH
+- Draw a rectangle on the picture: the video stops, the live chat explains that part.
+- Turn on "Wait" at the top, then say "Wait". Ask. The app listens until you are quiet. Say "Continue" to go on.
+- Summary: top right corner of the picture.
+- Keys: Space play, Q type a question, W speak, R rectangle, S summary, arrows for lines.
+Every answer has the same form: What is, Why is, How, Example. If there is no sure answer: I Do not Know.
+
+IF SOMETHING FAILS (it switches by itself and writes it into the log)
+AI:      Gemini > OpenRouter > Groq > Ollama > the video's own glossary
+Voice:   online neural voice > offline voice on this computer
+Speech:  browser recognition > Gemini listens > typing
+Documents: MCP server > full-text search in the local file; no internet > the stored copy stays
+Search:  Chroma vectors + keywords > built-in vectors > keywords only
+Memory:  Redis > SQLite file > working memory
+Sources: Wikipedia > web search > your own notes, PDF, YouTube or web page
+3D:      graphics card (EEVEE) > graphics card (Cycles) > processor
+
+LOGS: button "Log" at the top. Files: Explain3D_data\logs\app.log, errors.log and knowledge.log
+WORDS SPOKEN WRONGLY: write them into Explain3D_data\say.json, for example {"en": {"Tokri": "Toe kree"}, "hi": {}}
+YOUR FILES: C:\Users\<name>\Explain3D_data
+
+The symbols in the lessons (icons3d.json) come from Tabler Icons, MIT licence, Copyright (c) 2020-2026 Pawel Kuna, https://tabler.io/icons
